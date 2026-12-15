@@ -1,14 +1,14 @@
 {
- "checked_at": "2026-12-15 17:20",
+ "checked_at": "2026-12-15 17:15",
  "sources": {
   "kict_pumsem": {
    "name": "건설공사 표준품셈",
    "org": "국토교통부 · 한국건설기술연구원",
    "board": "https://cost.kict.re.kr/#/notice/file/calculation",
-   "status": "manual",
+   "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:20",
-   "last_ok": "2026-12-15 17:20",
+   "checked_at": "2026-12-15 17:15",
+   "last_ok": "2026-12-15 17:15",
    "latest": {
     "title": "2026년 적용 건설공사 표준품셈 개정사항 정오표 및 원문",
     "date": "2026-01-26",
@@ -27,6 +27,47 @@
       "2026 건설공사표준품셈_원문(정오표1차 반영).pdf",
       "2026년_건설공사표준품셈_개정사항_정오표1차.pdf"
      ]
+    },
+    {
+     "title": "2026년 건설공사 표준품셈 원문",
+     "date": "2025-12-23",
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/44520;page=0;category=calculation",
+     "files": [
+      "2._(공고자료)_2026년_건설공사_표준품셈.pdf",
+      "3._(공고자료)_2026년_건설공사_표준품셈_개정사항.pdf",
+      "1._(공고문)_2026년_적용_건설공사_표준품셈_개정_공고(국토교통부_공고_제2025-1574호",
+      "_2025.12.23).pdf"
+     ]
+    },
+    {
+     "title": "2025년 하반기 적용 건설공사 표준품셈 원문",
+     "date": "2025-07-31",
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/43269;page=0;category=calculation",
+     "files": [
+      "1._[공고문]_건설공사_표준품셈_개정_공고.pdf",
+      "2._[공고자료]_건설공사_표준품셈_개정사항.pdf",
+      "3._[공고자료]_건설공사_표준품셈_원문.pdf"
+     ]
+    },
+    {
+     "title": "2025년 건설공사 표준품셈 원문",
+     "date": "2024-12-27",
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/41054;page=0;category=calculation",
+     "files": [
+      "1._[공고문]_2025년_적용_건설공사_표준품셈_개정_공고(국토교통부_공고_제2024-1782호",
+      "_2024.12.27) (1).pdf",
+      "2. [공고자료]_2025년 적용_표준품셈_개정사항.pdf",
+      "3. 2025_건설공사_표준품셈_원문.pdf"
+     ]
+    },
+    {
+     "title": "2024년 적용 건설공사 표준품셈 개정사항 정오표 및 원문",
+     "date": "2024-01-12",
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/37866;page=0;category=calculation",
+     "files": [
+      "2024년_건설공사표준품셈_정오표1차.pdf",
+      "2024 건설공사 표준품셈_원문(1차정오표 반영).pdf"
+     ]
     }
    ],
    "changed_at": ""
@@ -35,20 +76,73 @@
    "name": "건설공사 표준시장단가",
    "org": "국토교통부 · 한국건설기술연구원",
    "board": "https://cost.kict.re.kr/#/notice/file/price",
-   "status": "manual",
+   "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:20",
-   "last_ok": "2026-12-15 17:20",
+   "checked_at": "2026-12-15 17:15",
+   "last_ok": "2026-12-15 17:15",
    "latest": {
     "title": "2026년도 하반기 건설공사 표준시장단가 적용공종 및 단가 공고 안내",
     "date": "2026-05-08",
-    "url": "https://cost.kict.re.kr/#/notice/file/detail/45943;page=0;category=price"
+    "url": "https://cost.kict.re.kr/#/notice/file/detail/45943;page=0;category=price",
+    "files": [
+     "(공고문)_2026년_하반기_건설공사_표준시장단가_적용공종_및_단가_공고(국토교통부_공고_제2026-652호).pdf",
+     "(공고자료)_2026년_하반기_건설공사_표준시장단가_적용공종_및_단가.hwp",
+     "(공고자료)_2026년_하반기_건설공사_표준시장단가_적용공종_및_단가.pdf",
+     "(공고자료)_2026년_하반기_건설공사_표준시장단가_적용공종_및_단가(부록_BIM단가_상세설명서).pdf"
+    ]
    },
    "items": [
     {
      "title": "2026년도 하반기 건설공사 표준시장단가 적용공종 및 단가 공고 안내",
      "date": "2026-05-08",
-     "url": "https://cost.kict.re.kr/#/notice/file/detail/45943;page=0;category=price"
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/45943;page=0;category=price",
+     "files": [
+      "(공고문)_2026년_하반기_건설공사_표준시장단가_적용공종_및_단가_공고(국토교통부_공고_제2026-652호).pdf",
+      "(공고자료)_2026년_하반기_건설공사_표준시장단가_적용공종_및_단가.hwp",
+      "(공고자료)_2026년_하반기_건설공사_표준시장단가_적용공종_및_단가.pdf",
+      "(공고자료)_2026년_하반기_건설공사_표준시장단가_적용공종_및_단가(부록_BIM단가_상세설명서).pdf"
+     ]
+    },
+    {
+     "title": "2026년도 상반기 건설공사 표준시장단가 적용공종 및 단가 공고 안내",
+     "date": "2025-12-23",
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/44518;page=0;category=price",
+     "files": [
+      "1._(공고문)_2026년_상반기_건설공사_표준시장단가_적용공종_및_단가_공고(국토교통부_공고_제2025-1573호",
+      "_2025.12.23).pdf",
+      "2._(공고자료)_2026년_상반기_건설공사_표준시장단가_적용공종_및_단가.pdf",
+      "2-1._(공고자료)_2026년_상반기_건설공사_표준시장단가_적용공종_및_단가(부록_BIM단가_상세설명서).pdf",
+      "3._(공고자료)_2026년_상반기_적용_건설공사_표준시장단가_신구대비표.pdf",
+      "2._(공고자료)_2026년_상반기_건설공사_표준시장단가_적용공종_및_단가.hwp"
+     ]
+    },
+    {
+     "title": "2025년도 하반기 적용 건설공사 표준시장단가 적용공종 및 단가 정오표 및 원문",
+     "date": "2025-09-17",
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/43795;page=0;category=price",
+     "files": [
+      "2025년 하반기 적용 표준시장단가 정오표.pdf",
+      "(공고자료)_2025년_하반기_적용_건설공사_표준시장단가_적용공종_및_단가(수정).hwp",
+      "(공고자료)_2025년_하반기_적용_건설공사_표준시장단가_적용공종_및_단가(수정).pdf",
+      "(공고자료)_2025년_하반기_적용_건설공사_표준시장단가_적용공종_및_단가(부록",
+      "_BIM단가_상세설명서).pdf"
+     ]
+    },
+    {
+     "title": "2025년 하반기 적용 건설공사 표준시장단가 적용공종 및 단가 공고 안내",
+     "date": "2025-04-30",
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/42428;page=0;category=price",
+     "files": []
+    },
+    {
+     "title": "\"2025년도 상반기 적용 건설공사 표준시장단가 적용공종 및 단가\" 정오표 및 원문",
+     "date": "2025-02-19",
+     "url": "https://cost.kict.re.kr/#/notice/file/detail/41714;page=0;category=price",
+     "files": [
+      "2025년 상반기 적용 표준시장단가 정오표.pdf",
+      "2-1._(공고자료)_2025년_상반기_적용_건설공사_표준시장단가(수정 원문).hwp",
+      "2-1._(공고자료)_2025년_상반기_적용_건설공사_표준시장단가(수정 원문).pdf"
+     ]
     }
    ],
    "changed_at": ""
@@ -57,10 +151,10 @@
    "name": "전기공사 표준품셈",
    "org": "대한전기산업연합회",
    "board": "https://sec.kea.kr/sub_news/notice.php",
-   "status": "manual",
+   "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:20",
-   "last_ok": "2026-12-15 17:20",
+   "checked_at": "2026-12-15 17:15",
+   "last_ok": "2026-12-15 17:15",
    "latest": {
     "title": "2026년도 하반기 적용 전기부문 표준품셈 제ㆍ개정 공표",
     "date": "2026-07-01",
@@ -71,6 +165,26 @@
      "title": "2026년도 하반기 적용 전기부문 표준품셈 제ㆍ개정 공표",
      "date": "2026-07-01",
      "url": "https://sec.kea.kr/sub_news/notice.php?mode=view&number=18&b_name=notice"
+    },
+    {
+     "title": "2026년도 상반기 적용 전기부문 표준품셈 제ㆍ개정 공표 첨부파일",
+     "date": "2025-12-31",
+     "url": "https://sec.kea.kr/sub_news/notice.php?mode=view&number=16&b_name=notice"
+    },
+    {
+     "title": "2025년도 하반기 적용 전기부문 표준품셈 제ㆍ개정 공표 첨부파일",
+     "date": "2025-06-30",
+     "url": "https://sec.kea.kr/sub_news/notice.php?mode=view&number=15&b_name=notice"
+    },
+    {
+     "title": "2025년도 상반기 적용 전기부문 표준품셈 제ㆍ개정 공표 첨부파일",
+     "date": "2024-12-31",
+     "url": "https://sec.kea.kr/sub_news/notice.php?mode=view&number=12&b_name=notice"
+    },
+    {
+     "title": "2024년도 하반기 적용 전기부문 표준품셈 제ㆍ개정 공표 첨부파일",
+     "date": "2024-06-28",
+     "url": "https://sec.kea.kr/sub_news/notice.php?mode=view&number=10&b_name=notice"
     }
    ],
    "changed_at": ""
@@ -79,22 +193,46 @@
    "name": "정보통신공사 표준품셈",
    "org": "한국정보통신산업연구원",
    "board": "https://www.kici.re.kr/page/support/cost/norm.html",
-   "status": "manual",
+   "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:20",
-   "last_ok": "2026-12-15 17:20",
+   "checked_at": "2026-12-15 17:15",
+   "last_ok": "2026-12-15 17:15",
    "latest": {
     "title": "2026년 적용 정보통신공사 표준품셈 안내(2026.1.1일부터 적용)",
-    "date": "2025-12-23",
+    "date": "2026-01-01",
     "url": "https://www.kici.re.kr/page/support/view.html?board_id=norm_library&post_id=2162",
     "download": "https://www.kici.re.kr/page/support/download_zip.html?post_id=2162"
    },
    "items": [
     {
      "title": "2026년 적용 정보통신공사 표준품셈 안내(2026.1.1일부터 적용)",
-     "date": "2025-12-23",
+     "date": "2026-01-01",
      "url": "https://www.kici.re.kr/page/support/view.html?board_id=norm_library&post_id=2162",
      "download": "https://www.kici.re.kr/page/support/download_zip.html?post_id=2162"
+    },
+    {
+     "title": "2025년 적용 정보통신공사 표준품셈 안내",
+     "date": "2024-12-31",
+     "url": "https://www.kici.re.kr/page/support/view.html?board_id=norm_library&post_id=1623",
+     "download": "https://www.kici.re.kr/page/support/download_zip.html?post_id=1623"
+    },
+    {
+     "title": "2024년 적용 정보통신공사 표준품셈 안내",
+     "date": "2023-12-28",
+     "url": "https://www.kici.re.kr/page/support/view.html?board_id=norm_library&post_id=1466",
+     "download": "https://www.kici.re.kr/page/support/download_zip.html?post_id=1466"
+    },
+    {
+     "title": "2023년 하반기 적용 정보통신공사 표준품셈 안내(2023. 7. 1일부터)",
+     "date": "2023-07-03",
+     "url": "https://www.kici.re.kr/page/support/view.html?board_id=norm_library&post_id=1368",
+     "download": "https://www.kici.re.kr/page/support/download_zip.html?post_id=1368"
+    },
+    {
+     "title": "정보통신공사 표준품셈 삭제 항목(2023.1.1 시행 기준)",
+     "date": "2023-01-01",
+     "url": "https://www.kici.re.kr/page/support/view.html?board_id=norm_library&post_id=1302",
+     "download": "https://www.kici.re.kr/page/support/download_zip.html?post_id=1302"
     }
    ],
    "changed_at": ""
@@ -103,10 +241,9 @@
    "name": "소방공사 표준품셈",
    "org": "한국소방시설협회",
    "board": "https://www.ekffa.or.kr/fe/bbs/37/NR_list.do",
-   "status": "manual",
-   "error": "",
-   "checked_at": "2026-12-15 17:20",
-   "last_ok": "2026-12-15 17:20",
+   "status": "fail",
+   "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "checked_at": "2026-12-15 17:15",
    "latest": {
     "title": "2026년 적용 소방공사 표준품셈(타공종 개정사항 반영)",
     "date": "2026-01-02",
@@ -119,16 +256,16 @@
      "url": "https://www.ekffa.or.kr/fe/bbs/37/NR_view.do?bbsSeq=20982"
     }
    ],
-   "changed_at": ""
+   "changed_at": "",
+   "last_ok": "2026-12-15 17:20"
   },
   "pps": {
    "name": "원가계산 제비율(간접공사비)",
    "org": "조달청",
    "board": "https://www.pps.go.kr/kor/bbs/list.do?key=00038",
-   "status": "manual",
-   "error": "",
-   "checked_at": "2026-12-15 17:20",
-   "last_ok": "2026-12-15 17:20",
+   "status": "fail",
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='www.pps.go.kr', port=443): Max retries exceeded with url: /kor/bbs/list.do?key=00038&pageIndex=1 (Caused by ConnectTimeoutError(<HTTPS",
+   "checked_at": "2026-12-15 17:15",
    "latest": {
     "title": "2026년 조달청 시설공사 원가계산 간접공사비(제비율) 적용기준 변경 알림",
     "date": "2026-04-07",
@@ -141,16 +278,16 @@
      "url": "https://www.pps.go.kr/kor/bbs/view.do?bbsSn=2604070010&key=00038"
     }
    ],
-   "changed_at": ""
+   "changed_at": "",
+   "last_ok": "2026-12-15 17:20"
   },
   "seoul": {
    "name": "서울형 품셈",
    "org": "서울시 재무국 계약심사과",
    "board": "https://news.seoul.go.kr/gov/?s=%EC%84%9C%EC%9A%B8%ED%98%95+%ED%92%88%EC%85%88",
-   "status": "manual",
-   "error": "",
-   "checked_at": "2026-12-15 17:20",
-   "last_ok": "2026-12-15 17:20",
+   "status": "fail",
+   "error": "RuntimeError: 게시글을 찾지 못함",
+   "checked_at": "2026-12-15 17:15",
    "latest": {
     "title": "2026년 서울형 품셈 2.0",
     "date": "2026-04-03",
@@ -163,7 +300,8 @@
      "url": "https://news.seoul.go.kr/gov/archives/574235"
     }
    ],
-   "changed_at": ""
+   "changed_at": "",
+   "last_ok": "2026-12-15 17:20"
   }
  }
 }
