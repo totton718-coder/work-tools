@@ -367,6 +367,8 @@ def main():
             rec.update(status="fail", error=f"{type(e).__name__}: {str(e)[:160]}", checked_at=now,
                        latest=prev.get("latest"), items=prev.get("items", []), files=prev.get("files", []),
                        body=prev.get("body", ""), changed_at=prev.get("changed_at", ""), last_ok=prev.get("last_ok", ""))
+            if prev.get("manual_at"):  # 사람이 넣은 값은 자동 확인이 실패해도 '수동 확인'으로 유지
+                rec.update(status="manual", manual_at=prev["manual_at"])
         out[key] = rec
         nf = len([f for f in rec.get("files", []) if f.get("path")])
         print(f"[{rec['status']}] {key}: {(rec.get('latest') or {}).get('title', '-')} 파일 {nf}개 {rec.get('error', '')} {rec.get('file_error', '')}")

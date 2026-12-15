@@ -323,9 +323,9 @@
    "name": "소방공사 표준품셈",
    "org": "한국소방시설협회",
    "board": "https://www.ekffa.or.kr/fe/bbs/37/NR_list.do",
-   "status": "fail",
-   "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
-   "checked_at": "2026-12-15 17:46",
+   "status": "manual",
+   "error": "",
+   "checked_at": "2026-12-15 23:40",
    "latest": {
     "title": "2026년 적용 소방공사 표준품셈(타공종 개정사항 반영)",
     "date": "2026-01-02",
@@ -338,10 +338,33 @@
      "url": "https://www.ekffa.or.kr/fe/bbs/37/NR_view.do?bbsSeq=20982"
     }
    ],
-   "files": [],
-   "body": "",
+   "files": [
+    {
+     "name": "2026년_소방공사_표준품셈(타공종_반영).pdf",
+     "src": "https://www.ekffa.or.kr/common/file/NR_download.do?id=ee8d6333-215d-456a-a219-5d07dae88ccb",
+     "path": "files/ekffa/1.pdf",
+     "size": 2957620,
+     "ext": "pdf"
+    },
+    {
+     "name": "2026년_소방공사_표준품셈_제·개정_대비표.pdf",
+     "src": "https://www.ekffa.or.kr/common/file/NR_download.do?id=b603155d-25fb-47c5-a2c5-4192fc4ea8fe",
+     "path": "files/ekffa/2.pdf",
+     "size": 472917,
+     "ext": "pdf"
+    },
+    {
+     "name": "2026년_소방공사_표준품셈_제·개정_대비표(타공종_반영사항).pdf",
+     "src": "https://www.ekffa.or.kr/common/file/NR_download.do?id=14b334ce-4071-4cd9-b01c-086d11a131f9",
+     "path": "files/ekffa/3.pdf",
+     "size": 678244,
+     "ext": "pdf"
+    }
+   ],
+   "body": "□ 2026년 적용 소방공사 표준품셈입니다.\n□ 예정가격 산정 업무에 적극 활용하여 주시기 바랍니다.\n□ 시행일 : 2026년 1월 1일 부터\n  ○ 타공종 표준품셈 2026년 개정사항 반영(2026. 1. 12.)",
    "changed_at": "",
-   "last_ok": "2026-12-15 17:20"
+   "last_ok": "2026-12-15 17:20",
+   "manual_at": "2026-12-15 23:40"
   },
   "pps": {
    "name": "원가계산 제비율(간접공사비)",

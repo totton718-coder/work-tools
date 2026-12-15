@@ -83,7 +83,7 @@ const local=s=>(s.files||[]).filter(f=>f.path);
 function mainFile(s){const L=local(s);return L.find(f=>f.ext==='pdf'&&/원문|전문|공고자료|품셈/.test(f.name))||L.find(f=>f.ext==='pdf')||L.find(f=>f.preview)||L[0]}
 function status(s){return s.status==='ok'?`<span class="st ok"><i></i>자동 확인 ${esc(s.checked_at)}</span>`
  :s.status==='fail'?`<span class="st fail"><i></i>확인 실패 ${esc(s.checked_at)}${s.last_ok?' · 마지막 성공 '+esc(s.last_ok):''}</span>`
- :`<span class="st"><i></i>수동 확인 ${esc(s.checked_at)}</span>`}
+ :`<span class="st"><i></i>수동 확인 ${esc(s.manual_at||s.checked_at)}</span>`}
 function card(kind,key,note){const s=S[key];if(!s)return '';const L=s.latest||{},m=mainFile(s);
  const isNew=L.url&&seen[key]!==L.url&&(daysAgo(s.changed_at)<45||daysAgo(L.date)<45);
  const dl=m?`<a class="btn" href="${esc(m.path)}" download="${esc(m.name)}" data-dl="${esc(key)}">파일 다운받기</a>`
