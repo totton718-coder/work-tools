@@ -175,8 +175,30 @@ def pdf_sections(path):
     return out
 
 
+HEAD_RX = re.compile(r"^(제\s*\d+\s*[장절편]\s*.{1,30}|\d{1,2}(?:-\d{1,3}){1,4}\.?\s+[^\d\s·.…].{0,60})$")
+
+
+def page_heads(raw):
+    """쪽 글자(줄 단위)에서 장 제목·항목 제목과 그 위치(공백을 하나로 줄인 글자 기준)를 뽑는다."""
+    text, heads, off = [], [], 0
+    for line in raw.replace("\r", "").split("\n"):
+        ln = re.sub(r"\s+", " ", line).strip()
+        if not ln:
+            continue
+        if HEAD_RX.match(ln) and not re.search(r"[·.…]{4,}|-{5,}", ln):
+            lvl = 0 if ln.startswith("제") else 1
+            title = re.sub(r"\s*(\|\s*)?\d{1,4}$", "", ln) if lvl == 0 else ln  # 머리글 쪽번호 떼기
+            title = re.sub(r"\s*\((?:'\d\d[^)]*|[^)]*신설[^)]*|[^)]*보완[^)]*)\)", "", title)  # ('20년 보완) 같은 연혁
+            title = re.sub(r"\s+", " ", title).strip()[:48]
+            if len(title) >= 3:
+                heads.append([off, lvl, title])
+        text.append(ln)
+        off += len(ln) + 1
+    return " ".join(text), heads
+
+
 def build_search(sources):
-    """통합 검색용: 각 PDF(엑셀은 미리보기 PDF)의 쪽별 글자를 search.json으로 저장."""
+    """통합 검색용: 각 PDF(엑셀은 미리보기 PDF)의 쪽별 글자와 항목 제목을 search.json으로 저장."""
     try:
         import pypdfium2 as pdfium
     except Exception as e:  # noqa: BLE001
@@ -190,12 +212,16 @@ def build_search(sources):
                 continue
             try:
                 doc = pdfium.PdfDocument(str(DATA.parent / path))
-                pages = [re.sub(r"\s+", " ", doc[n].get_textpage().get_text_range()).strip() for n in range(len(doc))]
+                pages, heads = [], []
+                for n in range(len(doc)):
+                    tx, hd = page_heads(doc[n].get_textpage().get_text_range())
+                    pages.append(tx)
+                    heads.append(hd)
                 doc.close()
             except Exception as e:  # noqa: BLE001
                 print("  검색 목록 실패", path, e)
                 continue
-            files.append({"k": key, "f": i, "p": pages})
+            files.append({"k": key, "f": i, "p": pages, "h": heads})
     (DATA.parent / "search.json").write_text(json.dumps({"files": files}, ensure_ascii=False, separators=(",", ":")),
                                              encoding="utf-8")
     print(f"  검색 목록: 파일 {len(files)}개, {sum(len(x['p']) for x in files)}쪽")
