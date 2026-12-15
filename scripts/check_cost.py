@@ -44,6 +44,61 @@ def rows(page):
     return re.split(r"<tr[\s>]", page)[1:]
 
 
+FILES = DATA.parent / "files"
+KEEP_EXT = {"pdf", "hwp", "hwpx", "xlsx", "xls", "zip"}
+MAX_BYTES = 60 * 1024 * 1024
+
+
+def disp_name(r, fallback):
+    cd = r.headers.get("Content-Disposition", "")
+    m = re.search(r"filename\*=UTF-8''([^;]+)", cd, re.I) or re.search(r'filename="?([^";]+)"?', cd, re.I)
+    if not m:
+        return fallback
+    raw = requests.utils.unquote(m.group(1))
+    try:
+        raw = raw.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        try:
+            raw = raw.encode("latin-1").decode("cp949")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            pass
+    return raw.replace("+", " ").strip()
+
+
+def fetch_files(key, files):
+    """files: [{name?, src}] → 저장소에 받아 두고 [{name, src, path, size, ext}] 반환."""
+    folder = FILES / key
+    folder.mkdir(parents=True, exist_ok=True)
+    out, keep = [], set()
+    for i, f in enumerate(files, 1):
+        try:
+            r = S.get(f["src"], timeout=120, stream=True)
+            r.raise_for_status()
+            name = f.get("name") or disp_name(r, f"첨부{i}")
+            ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+            if ext not in KEEP_EXT:
+                r.close()
+                continue
+            data, size = bytearray(), 0
+            for chunk in r.iter_content(1 << 16):
+                data += chunk
+                size += len(chunk)
+                if size > MAX_BYTES:
+                    raise RuntimeError("파일이 너무 큼")
+            if data[:5] == b"<!DOC" or data[:5].lower() == b"<html":
+                raise RuntimeError("파일 대신 웹페이지가 옴")
+            fn = f"{len(out) + 1}.{ext}"
+            (folder / fn).write_bytes(bytes(data))
+            keep.add(fn)
+            out.append({"name": name, "src": f["src"], "path": f"files/{key}/{fn}", "size": size, "ext": ext})
+        except Exception as e:  # noqa: BLE001
+            out.append({"name": f.get("name") or f"첨부{i}", "src": f["src"], "error": str(e)[:80]})
+    for old in folder.iterdir():
+        if old.name not in keep:
+            old.unlink()
+    return out
+
+
 # ---------- 기관별 ----------
 
 def kict(category, must):
@@ -67,6 +122,19 @@ def kict(category, must):
     return out
 
 
+def kict_detail(item):
+    base = "https://cost.kict.re.kr"
+    bid = re.search(r"detail/(\d+)", item["url"]).group(1)
+    token = S.cookies.get("XSRF-TOKEN", "")
+    r = S.post(base + "/archive/get", json={"board_id": bid}, timeout=TIMEOUT,
+               headers={"X-XSRF-TOKEN": requests.utils.unquote(token)})
+    r.raise_for_status()
+    j = r.json()
+    files = [{"name": f["file_nm"], "src": f"{base}/file/download?fileId={j['file_id']}&fileSeq={f['file_seq']}"}
+             for f in (j.get("fileList") or [])]
+    return clean(j.get("board_cont")), files
+
+
 def kea():
     """대한전기산업연합회 표준품셈 관리시스템 공지사항."""
     base = "https://sec.kea.kr"
@@ -81,6 +149,22 @@ def kea():
             url = base + html.unescape(m.group(1)).replace("&page=1", "")
             out.append({"title": t, "date": norm_date(tr[m.end():]), "url": url})
     return out
+
+
+def kea_detail(item):
+    base = "https://sec.kea.kr"
+    page = get(item["url"])
+    files = []
+    full = get(base + "/sub_data/all.php?pcode=A")
+    m = re.search(r"viewer\.html\?file=([^\"'&]+\.pdf)", full)
+    t = re.search(r"pcode=A[^>]*>(.*?)</a>", full, re.S)
+    if m:
+        files.append({"name": (clean(t.group(1)) if t else "전기공사 표준품셈 전문") + ".pdf", "src": base + m.group(1)})
+    for a in re.finditer(r'href="([^"]*download\.v2\.php[^"]+)"[^>]*>(.*?)</a>', page, re.S):
+        nm = re.sub(r"\s*\[[\d.,]+\s*[kKmM][bB].*$", "", clean(a.group(2)))
+        files.append({"name": nm, "src": requests.compat.urljoin(item["url"], html.unescape(a.group(1)))})
+    body = re.search(r"(\d\.\s*표준품셈[\s\S]*?)첨부파일", clean(page))
+    return (body.group(1).strip() if body else ""), files
 
 
 def kici():
@@ -99,6 +183,18 @@ def kici():
                         "url": f"{base}/page/support/view.html?board_id=norm_library&post_id={pid}",
                         "download": f"{base}/page/support/download_zip.html?post_id={pid}"})
     return out
+
+
+def kici_detail(item):
+    page = get(item["url"])
+    files = [{"src": requests.compat.urljoin(item["url"], html.unescape(m.group(1)))}
+             for m in re.finditer(r'href="(download\.html\?file_id=\d+)"', page)]
+    seen, uniq = set(), []
+    for f in files:
+        if f["src"] not in seen:
+            seen.add(f["src"])
+            uniq.append(f)
+    return "", uniq
 
 
 def ekffa():
@@ -135,6 +231,17 @@ def pps():
     return out
 
 
+def pps_detail(item):
+    page = get(item["url"])
+    files, seen = [], set()
+    for m in re.finditer(r'href="(/common/fileDown\.do\?[^"]+)"', page):
+        src = "https://www.pps.go.kr" + html.unescape(m.group(1))
+        if src not in seen:
+            seen.add(src)
+            files.append({"src": src})
+    return "", files
+
+
 def seoul():
     """서울시 재무국 계약심사과 서울형 품셈."""
     out = []
@@ -154,24 +261,32 @@ def seoul():
     return [o for o in out if o["date"]] or out
 
 
+def seoul_detail(item):
+    page = get(item["url"])
+    files = []
+    for m in re.finditer(r'href="([^"]+\.pdf)"[^>]*>(.*?)</a>', page, re.S):
+        files.append({"name": (clean(m.group(2)) or item["title"]).removesuffix(".pdf") + ".pdf", "src": html.unescape(m.group(1))})
+    return "", files[:3]
+
+
 SOURCES = {
     "kict_pumsem": {"name": "건설공사 표준품셈", "org": "국토교통부 · 한국건설기술연구원",
                     "board": "https://cost.kict.re.kr/#/notice/file/calculation",
-                    "fn": lambda: kict("calculation", r"표준품셈")},
+                    "fn": lambda: kict("calculation", r"표준품셈"), "detail": kict_detail},
     "kict_price": {"name": "건설공사 표준시장단가", "org": "국토교통부 · 한국건설기술연구원",
                    "board": "https://cost.kict.re.kr/#/notice/file/price",
-                   "fn": lambda: kict("price", r"표준시장단가")},
+                   "fn": lambda: kict("price", r"표준시장단가"), "detail": kict_detail},
     "kea": {"name": "전기공사 표준품셈", "org": "대한전기산업연합회",
-            "board": "https://sec.kea.kr/sub_news/notice.php", "fn": kea},
+            "board": "https://sec.kea.kr/sub_news/notice.php", "fn": kea, "detail": kea_detail},
     "kici": {"name": "정보통신공사 표준품셈", "org": "한국정보통신산업연구원",
-             "board": "https://www.kici.re.kr/page/support/cost/norm.html", "fn": kici},
+             "board": "https://www.kici.re.kr/page/support/cost/norm.html", "fn": kici, "detail": kici_detail},
     "ekffa": {"name": "소방공사 표준품셈", "org": "한국소방시설협회",
               "board": "https://www.ekffa.or.kr/fe/bbs/37/NR_list.do", "fn": ekffa},
     "pps": {"name": "원가계산 제비율(간접공사비)", "org": "조달청",
-            "board": "https://www.pps.go.kr/kor/bbs/list.do?key=00038", "fn": pps},
+            "board": "https://www.pps.go.kr/kor/bbs/list.do?key=00038", "fn": pps, "detail": pps_detail},
     "seoul": {"name": "서울형 품셈", "org": "서울시 재무국 계약심사과",
               "board": "https://news.seoul.go.kr/gov/?s=%EC%84%9C%EC%9A%B8%ED%98%95+%ED%92%88%EC%85%88",
-              "fn": seoul},
+              "fn": seoul, "detail": seoul_detail},
 }
 
 
@@ -186,7 +301,7 @@ def main():
     out = {}
     for key, src in SOURCES.items():
         prev = old.get(key, {})
-        rec = {k: v for k, v in src.items() if k != "fn"}
+        rec = {k: v for k, v in src.items() if k not in ("fn", "detail")}
         try:
             items = sorted(src["fn"](), key=lambda x: x.get("date", ""), reverse=True)
             if not items:
@@ -195,12 +310,25 @@ def main():
             prev_url = (prev.get("latest") or {}).get("url")
             rec.update(status="ok", error="", checked_at=now, last_ok=now, latest=latest, items=items[:5],
                        changed_at=prev.get("changed_at", "") if prev_url == latest["url"] else now)
+            same = prev_url == latest["url"] and all(
+                (DATA.parent / f["path"]).exists() for f in prev.get("files", []) if f.get("path")) and prev.get("files")
+            if same:
+                rec["files"], rec["body"] = prev["files"], prev.get("body", "")
+            elif src.get("detail"):
+                try:
+                    body, files = src["detail"](latest)
+                    rec["body"] = body[:1200]
+                    rec["files"] = fetch_files(key, files)
+                except Exception as e:  # noqa: BLE001
+                    rec["files"], rec["body"] = prev.get("files", []), prev.get("body", "")
+                    rec["file_error"] = f"{type(e).__name__}: {str(e)[:120]}"
         except Exception as e:  # noqa: BLE001
             rec.update(status="fail", error=f"{type(e).__name__}: {str(e)[:160]}", checked_at=now,
-                       latest=prev.get("latest"), items=prev.get("items", []),
-                       changed_at=prev.get("changed_at", ""), last_ok=prev.get("last_ok", ""))
+                       latest=prev.get("latest"), items=prev.get("items", []), files=prev.get("files", []),
+                       body=prev.get("body", ""), changed_at=prev.get("changed_at", ""), last_ok=prev.get("last_ok", ""))
         out[key] = rec
-        print(f"[{rec['status']}] {key}: {(rec.get('latest') or {}).get('title', '-')} {rec.get('error', '')}")
+        nf = len([f for f in rec.get("files", []) if f.get("path")])
+        print(f"[{rec['status']}] {key}: {(rec.get('latest') or {}).get('title', '-')} 파일 {nf}개 {rec.get('error', '')} {rec.get('file_error', '')}")
     DATA.parent.mkdir(parents=True, exist_ok=True)
     DATA.write_text(json.dumps({"checked_at": now, "sources": out}, ensure_ascii=False, indent=1) + "\n",
                     encoding="utf-8")

@@ -14,22 +14,52 @@ main{max-width:1100px;margin:0 auto;padding:6px 20px 50px}
 h2{font-size:15px;color:var(--deep);margin:26px 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
 h2::before{content:'';width:4px;height:15px;border-radius:2px;background:var(--blue)}
 h2::after{content:'';flex:1;height:1px;background:var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.card:hover{border-color:#a9c3e6;box-shadow:0 6px 16px rgba(20,40,80,.08)}
+.card:focus-visible{outline:3px solid #9cc3ee}
 .card .top{display:flex;align-items:center;gap:8px}
-.card .kind{font-size:18px;font-weight:800;color:var(--deep);white-space:nowrap}
-.card .org{font-size:12px;color:var(--sub);margin-left:auto;text-align:right}
-.card .t{font-size:14.5px;font-weight:600;line-height:1.4}
+.card .kind{font-size:19px;font-weight:800;color:var(--deep);white-space:nowrap}
+.card .org{font-size:12px;color:var(--sub)}
+.card .t{font-size:14.5px;font-weight:600;line-height:1.4;margin-top:4px}
 .card .d{font-size:13px;color:var(--sub)}
-.card .st{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
-.card .st i{width:8px;height:8px;border-radius:50%;background:#9aa8b8;display:inline-block;flex:none}
-.card .st.ok i{background:var(--ok)}.card .st.fail i{background:var(--bad)}.card .st.fail{color:var(--bad)}
-.card .btns{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
-.card .btns a{font-size:13px;padding:6px 10px;border-radius:8px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:#f5f8fc}
-.card .btns a.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.st{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.st i{width:8px;height:8px;border-radius:50%;background:#9aa8b8;display:inline-block;flex:none}
+.st.ok i{background:var(--ok)}.st.fail i{background:var(--bad)}.st.fail{color:var(--bad)}
+.btns{display:flex;gap:6px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13.5px;padding:7px 12px;border-radius:8px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:#f5f8fc;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:focus-visible{outline:3px solid #9cc3ee}
 .badge{background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px}
-.files{font-size:12px;color:var(--sub);margin:0;padding-left:16px}
 .empty{color:var(--sub);padding:40px 0;text-align:center}
+dialog{border:0;padding:0;width:min(1200px,96vw);height:92vh;max-height:92vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+dialog::backdrop{background:rgba(10,20,40,.55)}
+.v{display:grid;grid-template-columns:300px minmax(0,1fr);height:100%}
+@media(max-width:760px){.v{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.side{max-height:38vh}}
+.side{border-right:1px solid var(--line);padding:16px;overflow:auto;background:#f8fafd;display:flex;flex-direction:column;gap:10px}
+.side h3{margin:0;font-size:17px;line-height:1.35}
+.side .meta{font-size:12.5px;color:var(--sub)}
+.side .body{font-size:13px;white-space:pre-line;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:180px;overflow:auto}
+.flist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.flist li{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.flist li.on{border-color:var(--blue);box-shadow:0 0 0 2px #d4e4f7}
+.flist .nm{font-size:13px;font-weight:600;word-break:break-all}
+.flist .sz{font-size:11.5px;color:var(--sub)}
+.flist .fb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.flist .fb .btn{padding:4px 9px;font-size:12.5px}
+.links{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.links a{color:var(--blue)}
+.pane{position:relative;background:#525659;overflow:auto}
+.pane iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+.pane .msg{color:#fff;padding:40px 24px;text-align:center;line-height:1.7}
+.pane .msg .btn{margin-top:12px;display:inline-block}
+.sheet{background:#fff;min-height:100%;padding:10px}
+.sheet .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.sheet .tabs button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:#f5f8fc;cursor:pointer}
+.sheet .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sheet table{border-collapse:collapse;font-size:12.5px}
+.sheet td{border:1px solid #d6dde7;padding:3px 6px;white-space:nowrap}
+.x{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
 </style></head><body>
 <header><a href="../../">← 업무 도구함</a><h1>원가 기준자료</h1><p id="meta">불러오는 중…</p></header>
 <main>
@@ -38,32 +68,68 @@ h2::after{content:'';flex:1;height:1px;background:var(--line)}
  <h2>공통 기준</h2>
  <div class="grid" id="g2"></div>
 </main>
+<dialog id="dlg"><button class="x" id="close" aria-label="닫기">×</button><div class="v"><div class="side" id="side"></div><div class="pane" id="pane"></div></div></dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TRADES=[['전기','kea'],['기계','kict_pumsem','기계설비부문'],['소방','ekffa'],['통신','kici'],['건축','kict_pumsem','건축부문'],['토목','kict_pumsem','토목부문'],['조경','kict_pumsem','조경 포함']];
 const COMMON=[['제비율','pps'],['표준시장단가','kict_price'],['서울형 품셈','seoul']];
-let seen={};try{seen=JSON.parse(localStorage.getItem('cost_seen')||'{}')}catch(e){}
+let S={},seen={};try{seen=JSON.parse(localStorage.getItem('cost_seen')||'{}')}catch(e){}
 const saveSeen=()=>{try{localStorage.setItem('cost_seen',JSON.stringify(seen))}catch(e){}};
 const daysAgo=d=>d?(Date.now()-new Date(d.replace(' ','T')+(d.length>10?':00':'T00:00:00')+'+09:00'))/864e5:1e9;
-function card(kind,key,note,S){const s=S[key];if(!s)return '';const L=s.latest||{};
+const size=b=>b>1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024))+'KB';
+const local=s=>(s.files||[]).filter(f=>f.path);
+function mainFile(s){const L=local(s);return L.find(f=>f.ext==='pdf'&&/원문|전문|공고자료|품셈/.test(f.name))||L.find(f=>f.ext==='pdf')||L[0]}
+function status(s){return s.status==='ok'?`<span class="st ok"><i></i>자동 확인 ${esc(s.checked_at)}</span>`
+ :s.status==='fail'?`<span class="st fail"><i></i>확인 실패 ${esc(s.checked_at)}${s.last_ok?' · 마지막 성공 '+esc(s.last_ok):''}</span>`
+ :`<span class="st"><i></i>수동 확인 ${esc(s.checked_at)}</span>`}
+function card(kind,key,note){const s=S[key];if(!s)return '';const L=s.latest||{},m=mainFile(s);
  const isNew=L.url&&seen[key]!==L.url&&(daysAgo(s.changed_at)<45||daysAgo(L.date)<45);
- const st=s.status==='ok'?`<span class="st ok"><i></i>자동 확인 ${esc(s.checked_at)}</span>`
-  :s.status==='fail'?`<span class="st fail"><i></i>확인 실패 ${esc(s.checked_at)}${s.last_ok?' · 마지막 성공 '+esc(s.last_ok):''}</span>`
-  :`<span class="st"><i></i>수동 확인 ${esc(s.checked_at)}</span>`;
- const files=(L.files||[]).filter(f=>/pdf|hwp/i.test(f)).slice(0,3);
- return `<div class="card"><div class="top"><span class="kind">${esc(kind)}</span>${isNew?'<span class="badge">새 개정</span>':''}<span class="org">${esc(s.org)}${note?'<br>'+esc(note):''}</span></div>
- <div class="t">${esc(L.title||'-')}</div><div class="d">게시 ${esc(L.date||'-')}</div>
- ${files.length?`<ul class="files">${files.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
- ${st}
- <div class="btns">${L.url?`<a class="pri" href="${esc(L.url)}" target="_blank" rel="noopener" data-k="${esc(key)}" data-u="${esc(L.url)}">원문 보기</a>`:''}${L.download?`<a href="${esc(L.download)}" target="_blank" rel="noopener" data-k="${esc(key)}" data-u="${esc(L.url)}">한 번에 받기</a>`:''}<a href="${esc(s.board)}" target="_blank" rel="noopener">게시판</a></div></div>`}
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(a){seen[a.dataset.k]=a.dataset.u;saveSeen();setTimeout(load,300)}});
-async function load(){try{const r=await fetch('data.json',{cache:'no-store'});const j=await r.json();const S=j.sources||{};
- $('meta').textContent=`마지막 확인 ${j.checked_at} · 매주 월요일 자동 확인`;
- $('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n,S)).join('');
- $('g2').innerHTML=COMMON.map(([k,key])=>card(k,key,'',S)).join('');
-}catch(e){$('meta').textContent='자료를 불러오지 못함';$('g1').innerHTML='<div class="empty">data.json 없음</div>'}}
-load();
+ const dl=m?`<a class="btn" href="${esc(m.path)}" download="${esc(m.name)}" data-dl="${esc(key)}">파일 다운받기</a>`
+  :`<a class="btn" href="${esc(L.url||s.board)}" target="_blank" rel="noopener" data-dl="${esc(key)}">파일 다운받기 ↗</a>`;
+ return `<div class="card" data-open="${esc(key)}" data-kind="${esc(kind)}" tabindex="0" role="button" aria-label="${esc(kind)} ${esc(s.name)} 보기">
+ <div class="top"><span class="kind">${esc(kind)}</span>${isNew?'<span class="badge">새 개정</span>':''}</div>
+ <div class="org">${esc(s.org)}${note?' · '+esc(note):''}</div>
+ <div class="t">${esc(L.title||'-')}</div><div class="d">게시 ${esc(L.date||'-')}${m?` · 첨부 ${local(s).length}개`:''}</div>
+ ${status(s)}
+ <div class="btns"><button class="btn pri" data-open="${esc(key)}" data-kind="${esc(kind)}">원문보기</button>${dl}</div></div>`}
+function render(){$('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n)).join('');$('g2').innerHTML=COMMON.map(([k,key])=>card(k,key,'')).join('')}
+let cur=null;
+function open(key,kind){const s=S[key];if(!s)return;cur=key;const L=s.latest||{},files=s.files||[];
+ seen[key]=L.url;saveSeen();
+ $('side').innerHTML=`<div><div class="meta">${esc(kind)} · ${esc(s.org)}</div><h3>${esc(L.title||s.name)}</h3><div class="meta">게시 ${esc(L.date||'-')}</div></div>
+ ${s.body?`<div class="body">${esc(s.body)}</div>`:''}
+ ${files.length?`<ul class="flist">${files.map((f,i)=>f.path?`<li data-i="${i}"><div class="nm">${esc(f.name)}</div><div class="sz">${esc((f.ext||'').toUpperCase())} · ${size(f.size||0)}</div>
+  <div class="fb"><button class="btn pri" data-view="${i}">원문보기</button><a class="btn" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div></li>`
+  :`<li><div class="nm">${esc(f.name)}</div><div class="sz">받기 실패 · <a href="${esc(f.src)}" target="_blank" rel="noopener">원본에서 받기</a></div></li>`).join('')}</ul>`:''}
+ <div class="links">${L.url?`<a href="${esc(L.url)}" target="_blank" rel="noopener">공고 원문 페이지 ↗</a>`:''}<a href="${esc(s.board)}" target="_blank" rel="noopener">${esc(s.org)} 게시판 ↗</a></div>
+ ${status(s)}`;
+ const m=mainFile(s);if(m)view(files.indexOf(m));else $('pane').innerHTML=`<div class="msg">원본 사이트에서만 열람 가능<br><a class="btn pri" href="${esc(L.url||s.board)}" target="_blank" rel="noopener">원본 사이트에서 보기 ↗</a></div>`;
+ $('dlg').showModal();render()}
+function view(i){const s=S[cur],f=(s.files||[])[i];if(!f)return;
+ document.querySelectorAll('.flist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));
+ if(f.ext==='pdf')$('pane').innerHTML=`<iframe src="${esc(f.path)}#view=FitH" title="${esc(f.name)}"></iframe>`;
+ else if(/xlsx?$/.test(f.ext))sheet(f);
+ else $('pane').innerHTML=`<div class="msg">${esc(f.name)}<br>${f.ext==='zip'?'압축 파일':'한글(HWP) 파일'} · 미리보기 불가<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}
+let XLSX_P=null;
+function loadXLSX(){return XLSX_P||(XLSX_P=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)}))}
+async function sheet(f){$('pane').innerHTML='<div class="msg">표 여는 중…</div>';
+ try{await loadXLSX();const wb=XLSX.read(await (await fetch(f.path)).arrayBuffer(),{type:'array'});
+  const show=n=>{$('pane').innerHTML=`<div class="sheet"><div class="tabs">${wb.SheetNames.map(x=>`<button data-sh="${esc(x)}" class="${x===n?'on':''}">${esc(x)}</button>`).join('')}</div>${XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})}</div>`;
+   $('pane').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>show(b.dataset.sh))};
+  show(wb.SheetNames[0]);
+ }catch(e){$('pane').innerHTML=`<div class="msg">표 열기 실패<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}}
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-dl]');if(d){seen[d.dataset.dl]=(S[d.dataset.dl].latest||{}).url;saveSeen();setTimeout(render,200);return}
+ const v=e.target.closest('[data-view]');if(v){view(+v.dataset.view);return}
+ if(e.target.closest('a'))return;
+ const o=e.target.closest('[data-open]');if(o)open(o.dataset.open,o.dataset.kind)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.card'))open(e.target.dataset.open,e.target.dataset.kind)});
+$('close').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('close',()=>{$('pane').innerHTML='';cur=null});
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{S=j.sources||{};$('meta').textContent=`마지막 확인 ${j.checked_at} · 매주 월요일 자동 확인`;render()})
+ .catch(()=>{$('meta').textContent='자료를 불러오지 못함';$('g1').innerHTML='<div class="empty">data.json 없음</div>'});
 }
 </script></body></html>
