@@ -181,11 +181,11 @@ $('form').addEventListener('submit',e=>{e.preventDefault();let url=$('furl').val
 // 부서 선택
 const ORG=(window.SISUL_ORG||[]).map(p=>({p,seg:p.split('>')}));
 let deptPath='';
-function score(o,q){const last=o.seg[o.seg.length-1].replace(/\s/g,''),all=o.p.replace(/[\s>]/g,'');
+function score(o,q){const last=o.seg[o.seg.length-1].replace(/\s/g,'').toLowerCase(),all=o.p.replace(/[\s>]/g,'').toLowerCase();
  if(last===q)return 0;if(last.startsWith(q))return 1;if(last.includes(q))return 2;if(all.includes(q))return 3;
  let i=0;for(const c of all){if(c===q[i])i++;if(i===q.length)return 4}return -1}
 let act=-1,res=[];
-function showList(){const q=$('pdept').value.replace(/\s/g,'');const L=$('orglist');
+function showList(){const q=$('pdept').value.replace(/\s/g,'').toLowerCase();const L=$('orglist');
  if(!q){L.classList.remove('on');$('pdept').setAttribute('aria-expanded','false');return}
  let R=ORG.map(o=>({o,s:score(o,q)})).filter(x=>x.s>=0);if(R.some(x=>x.s<4))R=R.filter(x=>x.s<4);res=R.sort((a,b)=>a.s-b.s||a.o.seg.length-b.o.seg.length||a.o.p.localeCompare(b.o.p,'ko')).slice(0,60).map(x=>x.o);act=-1;
  L.innerHTML=res.length?res.map((o,i)=>`<button type="button" role="option" data-i="${i}"><b>${esc(o.seg[o.seg.length-1])}</b><small>${esc(o.seg.slice(0,-1).join(' › '))}</small></button>`).join(''):'<button type="button" disabled><small>목록에 없음 · 입력한 이름 그대로 저장</small></button>';
