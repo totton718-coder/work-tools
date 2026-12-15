@@ -8,6 +8,7 @@ import html
 import json
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -32,9 +33,16 @@ def norm_date(s):
     return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else ""
 
 
-def get(url, **kw):
-    r = S.get(url, timeout=TIMEOUT, **kw)
-    r.raise_for_status()
+def get(url, tries=3, **kw):
+    for n in range(tries):
+        try:
+            r = S.get(url, timeout=TIMEOUT, **kw)
+            r.raise_for_status()
+            break
+        except (requests.ConnectionError, requests.Timeout):
+            if n == tries - 1:
+                raise
+            time.sleep(10 * (n + 1))
     if r.encoding in (None, "ISO-8859-1"):
         r.encoding = r.apparent_encoding
     return r.text
@@ -65,14 +73,14 @@ def disp_name(r, fallback):
     return raw.replace("+", " ").strip()
 
 
-def fetch_files(key, files):
+def fetch_files(key, files, referer=""):
     """files: [{name?, src}] → 저장소에 받아 두고 [{name, src, path, size, ext}] 반환."""
     folder = FILES / key
     folder.mkdir(parents=True, exist_ok=True)
     out, keep = [], set()
     for i, f in enumerate(files, 1):
         try:
-            r = S.get(f["src"], timeout=120, stream=True)
+            r = S.get(f["src"], timeout=120, stream=True, headers={"Referer": referer} if referer else None)
             r.raise_for_status()
             name = f.get("name") or disp_name(r, f"첨부{i}")
             ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
@@ -85,8 +93,8 @@ def fetch_files(key, files):
                 size += len(chunk)
                 if size > MAX_BYTES:
                     raise RuntimeError("파일이 너무 큼")
-            if data[:5] == b"<!DOC" or data[:5].lower() == b"<html":
-                raise RuntimeError("파일 대신 웹페이지가 옴")
+            if data[:5] == b"<!DOC" or data[:5].lower() == b"<html" or size < 1024:
+                raise RuntimeError(f"정상 파일이 아님({size}B)")
             fn = f"{len(out) + 1}.{ext}"
             (folder / fn).write_bytes(bytes(data))
             keep.add(fn)
@@ -265,7 +273,8 @@ def seoul_detail(item):
     page = get(item["url"])
     files = []
     for m in re.finditer(r'href="([^"]+\.pdf)"[^>]*>(.*?)</a>', page, re.S):
-        files.append({"name": (clean(m.group(2)) or item["title"]).removesuffix(".pdf") + ".pdf", "src": html.unescape(m.group(1))})
+        files.append({"name": (clean(m.group(2)) or item["title"]).removesuffix(".pdf") + ".pdf",
+                      "src": requests.compat.urljoin(item["url"], html.unescape(m.group(1)))})
     return "", files[:3]
 
 
@@ -310,15 +319,16 @@ def main():
             prev_url = (prev.get("latest") or {}).get("url")
             rec.update(status="ok", error="", checked_at=now, last_ok=now, latest=latest, items=items[:5],
                        changed_at=prev.get("changed_at", "") if prev_url == latest["url"] else now)
-            same = prev_url == latest["url"] and all(
-                (DATA.parent / f["path"]).exists() for f in prev.get("files", []) if f.get("path")) and prev.get("files")
+            pf = prev.get("files") or []
+            same = prev_url == latest["url"] and pf and all(
+                f.get("path") and (DATA.parent / f["path"]).exists() and f.get("size", 0) >= 1024 for f in pf)
             if same:
                 rec["files"], rec["body"] = prev["files"], prev.get("body", "")
             elif src.get("detail"):
                 try:
                     body, files = src["detail"](latest)
                     rec["body"] = body[:1200]
-                    rec["files"] = fetch_files(key, files)
+                    rec["files"] = fetch_files(key, files, latest["url"])
                 except Exception as e:  # noqa: BLE001
                     rec["files"], rec["body"] = prev.get("files", []), prev.get("body", "")
                     rec["file_error"] = f"{type(e).__name__}: {str(e)[:120]}"
