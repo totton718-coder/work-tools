@@ -149,7 +149,7 @@ let worker=null;
 async function getWorker(){if(worker)return worker;status('글자 인식 준비 중…');
  worker=await Tesseract.createWorker('kor');await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker}
 // 표 선·빨간 도장을 지운 흑백 이미지와 세로선 목록
-function clean(cv){const w=cv.width,h=cv.height,L=70,G=8,LV=Math.max(28,Math.round(h/60)),d=cv.getContext('2d').getImageData(0,0,w,h).data,dark=new Uint8Array(w*h),soft=new Uint8Array(w*h),er=new Uint8Array(w*h),V=[];
+function clean(cv){const w=cv.width,h=cv.height,L=70,G=8,LV=Math.max(28,Math.round(h/60)),d=cv.getContext('2d').getImageData(0,0,w,h).data,dark=new Uint8Array(w*h),soft=new Uint8Array(w*h),er=new Uint8Array(w*h),V=[],H=[];
  for(let i=0,j=0;j<w*h;i+=4,j++){const r=d[i],g=d[i+1],b=d[i+2],t=r+g+b;if(r>140&&r-g>50&&r-b>40){er[j]=1;continue}if(t<450)dark[j]=1;if(t<630)soft[j]=1}
  // 판독용: 길게 이어진 가로·세로 선을 지움
  for(let y=0;y<h;y++){let s=-1;for(let x=0;x<=w;x++){const k=x<w&&dark[y*w+x];if(k&&s<0)s=x;if(!k&&s>=0){if(x-s>=L)for(let q=s;q<x;q++)er[y*w+q]=1;s=-1}}}
@@ -157,9 +157,12 @@ function clean(cv){const w=cv.width,h=cv.height,L=70,G=8,LV=Math.max(28,Math.rou
  // 칸 찾기용 세로선: 흐리거나 끊기고 살짝 기운 선도 잡음
  for(let x=1;x<w-1;x++){let s=-1,l=-1;for(let y=0;y<=h;y++){const k=y<h&&(soft[y*w+x]||soft[y*w+x-1]||soft[y*w+x+1]);
   if(k){if(s<0)s=y;l=y}else if(s>=0&&y-l>G){if(l-s>=LV)V.push({x,y0:s,y1:l});s=-1}}}
+ // 칸 찾기용 가로선
+ for(let y=1;y<h-1;y++){let s=-1,l=-1;for(let x=0;x<=w;x++){const k=x<w&&(soft[y*w+x]||soft[(y-1)*w+x]||soft[(y+1)*w+x]);
+  if(k){if(s<0)s=x;l=x}else if(s>=0&&x-l>G){if(l-s>=60)H.push({y,x0:s,x1:l});s=-1}}}
  const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d'),od=ox.createImageData(w,h);
  for(let j=0;j<w*h;j++){const v=er[j]||!dark[j]?255:0;od.data[j*4]=od.data[j*4+1]=od.data[j*4+2]=v;od.data[j*4+3]=255}
- ox.putImageData(od,0,0);return{o,V}}
+ ox.putImageData(od,0,0);return{o,V,H}}
 function redFrac(cv,x0,y0,x1,y1){x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));const w=Math.max(1,Math.round(x1)-x0),h=Math.max(1,Math.round(y1)-y0);
  const d=cv.getContext('2d').getImageData(x0,y0,w,h).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>140&&d[i]-d[i+1]>50&&d[i]-d[i+2]>40)n++;return n/(w*h)}
 function vlinesAt(V,y,x0,minLen=0){const xs=V.filter(v=>v.y0<=y&&v.y1>=y&&v.x>x0&&v.y1-v.y0>=minLen).map(v=>v.x).sort((a,b)=>a-b),out=[];
@@ -176,6 +179,23 @@ async function charsFromOCR(P,img,Z=1){const w=await getWorker();
  for(const b of data.blocks||[])for(const pa of b.paragraphs)for(const l of pa.lines)for(const wd of l.words){if((wd.confidence||0)<10)continue;
   for(const sy of wd.symbols){const c=sy.text;if(c&&c.trim())out.push({c,x0:sy.bbox.x0/Z,x1:sy.bbox.x1/Z,y0:sy.bbox.y0/Z,y1:sy.bbox.y1/Z})}}
  return out}
+// 표 칸을 하나씩 잘라 3배로 키워 한 줄(PSM 7)로 읽는다. 작은 표 글자에 가장 확실함
+async function charsFromCells(P,img,V,H){const w=await getWorker(),Z=3,pad=12,out=[],ctx=img.getContext('2d');
+ const ys=[...new Set(H.map(l=>l.y))].sort((a,b)=>a-b),Y=[];for(const y of ys)if(!Y.length||y-Y[Y.length-1]>5)Y.push(y);else Y[Y.length-1]=y;
+ const covered=(y,xa,xb)=>H.some(l=>Math.abs(l.y-y)<=5&&l.x0<=xa+8&&l.x1>=xb-8);
+ await w.setParameters({tessedit_pageseg_mode:'7'});
+ try{for(let i=0;i+1<Y.length;i++){const ya=Y[i],yb=Y[i+1],bh=yb-ya;if(bh<14||bh>110)continue;
+  const xs=vlinesAt(V,(ya+yb)/2,-1,bh*0.6);
+  for(let k=0;k+1<xs.length;k++){const xa=xs[k],xb=xs[k+1];if(xb-xa<20||!covered(ya,xa,xb)||!covered(yb,xa,xb))continue;
+   const cx=Math.round(xa+3),cy=Math.round(ya+3),cw=Math.round(xb-xa-6),ch=Math.round(bh-6);if(cw<8||ch<8)continue;
+   const dd=ctx.getImageData(cx,cy,cw,ch).data;let ink=0;for(let q=0;q<dd.length;q+=4)if(dd[q]<128)ink++;if(ink<cw*ch*0.004)continue;
+   const big=document.createElement('canvas');big.width=cw*Z+pad*2;big.height=ch*Z+pad*2;const bx=big.getContext('2d');bx.fillStyle='#fff';bx.fillRect(0,0,big.width,big.height);
+   bx.imageSmoothingEnabled=true;bx.imageSmoothingQuality='high';bx.drawImage(img,cx,cy,cw,ch,pad,pad,cw*Z,ch*Z);
+   const {data}=await w.recognize(big,{},{blocks:true,text:false});
+   for(const b of data.blocks||[])for(const pa of b.paragraphs)for(const l of pa.lines)for(const wd of l.words){if((wd.confidence||0)<10)continue;
+    for(const sy of wd.symbols){const c=sy.text;if(c&&c.trim())out.push({c,x0:cx+(sy.bbox.x0-pad)/Z,x1:cx+(sy.bbox.x1-pad)/Z,y0:cy+(sy.bbox.y0-pad)/Z,y1:cy+(sy.bbox.y1-pad)/Z})}}}}}
+ finally{await w.setParameters({tessedit_pageseg_mode:'6'})}
+ return out}
 function rows(chars){const hs=chars.filter(c=>/[가-힣]/.test(c.c)).map(c=>c.y1-c.y0).sort((a,b)=>a-b);const med=hs[hs.length>>1]||24;
  chars.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const R=[];
  for(const c of chars){const cy=(c.y0+c.y1)/2;let r=R.find(r=>Math.abs(r.cy-cy)<med*0.6);if(!r){r={cy,ch:[]};R.push(r)}r.ch.push(c);r.cy=r.ch.reduce((s,q)=>s+(q.y0+q.y1)/2,0)/r.ch.length}
@@ -184,7 +204,7 @@ function rows(chars){const hs=chars.filter(c=>/[가-힣]/.test(c.c)).map(c=>c.y1
  return R}
 function box(ch,a,b){const s=ch.slice(a,b);return{x0:Math.min(...s.map(c=>c.x0)),x1:Math.max(...s.map(c=>c.x1)),y0:Math.min(...s.map(c=>c.y0)),y1:Math.max(...s.map(c=>c.y1))}}
 const SEAL=/\(?서[명령]또는(날)?인\)?|\(서명\)|\(날인\)|[(（][인印][)）]|㊞|㉤|\(인|인\)$/g;
-const LABEL=/소[속숙촉]|속[속촉]|직[급금책핵칙]|칙책|직위|[성섬청#]명|이름/g;
+const LABEL=/소[속숙촉]|속[속촉]|[직적칙][급금책핵칙]|직위|[성섬청#]명|이름/g;
 const STOP=/대표이사|대표자|대표|작성자|확인자|검사자|감독자|감독관|입회자|담당자|책임자|계약자|소속|직급|직책|직위|성명|이름|서명|또는|날인|상호|주소|확인|검사|현장|경유|일자|년|월|일/g;
 const keyOf=l=>/[소속]/.test(l)?'org':/명|름/.test(l)?'name':'rank';
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -196,10 +216,10 @@ function addSigAt(p,cx,cy,rh,maxW){const ar=sig?sig.ar:2.5,{w,h}=sigSize(rh,ar,m
 async function analyze(){
  const me=info('name');let nS=0,nT=0;
  for(const P of pages){status(`${P.i+1}/${pages.length}쪽 분석 중…`);progress(P.i/pages.length);
-  const {o,V}=clean(P.cv);
+  const {o,V,H}=clean(P.cv);
   let chars=await charsFromText(P),how='글자',sets=[chars];
   // 사진 판독은 원래 크기·2배 두 번 읽어 합친다(칸마다 잘 읽히는 크기가 다름)
-  if(chars.length<15){try{sets=[await charsFromOCR(P,o,2),await charsFromOCR(P,o,1)];how='사진 판독'}catch(e){log(`${P.i+1}쪽: 글자 인식 실패(${e.message})`);continue}}
+  if(chars.length<15){try{sets=[await charsFromCells(P,o,V,H),await charsFromOCR(P,o,2),await charsFromOCR(P,o,1)];how='사진 판독'}catch(e){log(`${P.i+1}쪽: 글자 인식 실패(${e.message})`);continue}}
   let ns=0,nt=0;const said=new Set(),skips=[];
   for(const r of sets.flatMap(rows)){const t=r.text,ch=r.ch;
    const rest=t.replace(SEAL,'|').replace(LABEL,'|').replace(STOP,'|').replace(me?new RegExp(esc(me),'g'):/(?!)/,'|').replace(/[^가-힣]+/g,'|');
