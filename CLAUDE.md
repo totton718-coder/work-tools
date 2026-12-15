@@ -24,6 +24,8 @@ common/profile.js      내 정보(부서·직급·이름) 공용 모듈 WorkProf
 common/org.js          서울시설공단 조직 목록 window.SISUL_ORG ("본부>처·실>팀>관리소" 문자열 배열)
 tools/<id>/index.html  저장소 안에 있는 도구 하나
 .nojekyll              GitHub Pages가 파일을 그대로 쓰게 함
+scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.json 갱신
+.github/workflows/cost-check.yml  위 스크립트를 매주 월 09:00(KST)·스크립트 수정 시 실행, data.json 바뀌면 커밋
 ```
 
 ## 새 도구 추가하는 법
@@ -45,10 +47,23 @@ tools/<id>/index.html  저장소 안에 있는 도구 하나
 - 팀 아래 관리소·센터는 선택 목록에 없고, 팀별 직원 목록 표의 '부서' 칸(예: …>시설팀>상상나라관리소)에만 나옴 → 팀마다 orgno0~3으로 목록을 불러와 부서 칸을 모아야 함.
 - 조직 개편 때 다시 수집해서 org.js를 바꾼다. 마지막 수집: 2026-12-15 (172개, 그중 관리소·센터 30개)
 
+## 원가 기준자료 출처 (scripts/check_cost.py)
+| id | 자료 | 확인 주소 | 방식 |
+|---|---|---|---|
+| kict_pumsem / kict_price | 건설공사 표준품셈·표준시장단가(토목·건축·기계설비·조경) | cost.kict.re.kr | /getCsrfToken → XSRF-TOKEN 쿠키 → POST /archive/list {sortData:"calculation"/"price"} (JSON) |
+| kea | 전기 표준품셈(반기) | sec.kea.kr/sub_news/notice.php | 공지 목록 HTML, 제목에 '표준품셈'+'공표' |
+| kici | 정보통신 표준품셈 | www.kici.re.kr/page/support/cost/norm.html | 자료실 표(norm_library) |
+| ekffa | 소방 표준품셈 | www.ekffa.or.kr/fe/bbs/37/NR_list.do | BBS.view('번호') → NR_view.do?bbsSeq= |
+| pps | 조달청 원가계산 간접공사비(제비율) | www.pps.go.kr/kor/bbs/list.do?key=00038 | goView('bbsSn') → view.do?bbsSn=&key=00038, 1~8쪽 탐색 |
+| seoul | 서울형 품셈 | news.seoul.go.kr/gov/?s=서울형 품셈 | 검색 결과 → 글의 '수정일' |
+- 2026-12-15 해외(Anthropic 서버) 접속 시험: kea·kici·kict·seoul 열림, ekffa·pps 응답 없음 → GitHub Actions 결과로 확정 필요. 막히면 회사 PC 브라우저로 확인하는 예약 작업으로 보완.
+- 상태: ok(자동 확인 성공) / fail(실패, 이전 값 유지) / manual(사람이 확인해 넣은 값)
+
 ## 도구 목록
 | id | 이름 | 위치 | 비고 |
 |---|---|---|---|
 | sign | 서류 서명 | tools/sign | PDF 서명란(인)·㊞·(서명 또는 인)과 소속·직급·성명 빈칸을 찾아 채움. 스캔본은 표 선·빨간 도장을 지운 뒤 Tesseract(kor, PSM 6)로 판독, 칸 위치는 세로선으로 잡음. 다른 사람 이름이 있는 줄·이미 도장 찍힌 칸은 건너뜀. pdf.js 3.11.174, pdf-lib 1.17.1, tesseract.js 5.1.1 |
+| cost | 원가 기준 | tools/cost | 직렬별(전기·기계·소방·통신·건축·토목·조경) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 게시글. 파일은 저장하지 않고 원문 링크만. data.json은 Actions가 갱신 |
 | sogaek | 소액경비 | https://sogaek-app.web.app | 별도 저장소 sogaek-app-source |
 | promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
 | penote | PENote | https://pe-note.vercel.app | 별도 저장소 PENote |
@@ -68,4 +83,5 @@ tools/<id>/index.html  저장소 안에 있는 도구 하나
 - 2026-12-15: 서울시설공단 느낌으로 디자인 변경(공단 블루·오렌지, 물결 머리 띠, 분류 제목 스타일). 서류 서명 도구 머리 띠도 맞춤.
 - 2026-12-15: 첫 접속 때 내 정보(부서·직급·이름) 입력 창, 첫 화면 머리 띠에 표시·수정. common/profile.js로 서류 서명과 공유. 설명투 문구 정리.
 - 2026-12-15: 부서 입력을 공단 조직 목록에서 검색·단계별 선택으로 고르게 바꿈(common/org.js, 홈페이지에서 숨은 관리소까지 수집). 직접 입력도 가능.
+- 2026-12-15: 원가 기준자료 도구(tools/cost) 추가. 6개 기관 게시판 주 1회 자동 확인(GitHub Actions). 초기값은 회사 PC 브라우저로 확인한 2026-12-15 기준.
 - 2026-12-15: 작업 알림판·PowerMap은 별도 사이트로 운영하기로 해서 도구 목록에서 뺌.

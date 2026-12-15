@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원가 기준자료</title>
+<style>
+:root{--bg:#f1f5fa;--card:#fff;--ink:#152033;--sub:#5a6a80;--line:#d9e2ee;--blue:#0057b8;--deep:#003a80;--orange:#f15a22;--ok:#1f9d55;--bad:#d93025}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:linear-gradient(135deg,#003a80,#0057b8 60%,#1a7fd6);color:#fff;padding:16px 20px 18px;border-bottom:4px solid var(--orange)}
+header a{color:#cfe0f5;font-size:13px;text-decoration:none}
+header h1{margin:4px 0 2px;font-size:24px}
+header p{margin:0;color:#dbe8f8;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:6px 20px 50px}
+h2{font-size:15px;color:var(--deep);margin:26px 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
+h2::before{content:'';width:4px;height:15px;border-radius:2px;background:var(--blue)}
+h2::after{content:'';flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.card .top{display:flex;align-items:center;gap:8px}
+.card .kind{font-size:18px;font-weight:800;color:var(--deep);white-space:nowrap}
+.card .org{font-size:12px;color:var(--sub);margin-left:auto;text-align:right}
+.card .t{font-size:14.5px;font-weight:600;line-height:1.4}
+.card .d{font-size:13px;color:var(--sub)}
+.card .st{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.card .st i{width:8px;height:8px;border-radius:50%;background:#9aa8b8;display:inline-block;flex:none}
+.card .st.ok i{background:var(--ok)}.card .st.fail i{background:var(--bad)}.card .st.fail{color:var(--bad)}
+.card .btns{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.card .btns a{font-size:13px;padding:6px 10px;border-radius:8px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:#f5f8fc}
+.card .btns a.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge{background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px}
+.files{font-size:12px;color:var(--sub);margin:0;padding-left:16px}
+.empty{color:var(--sub);padding:40px 0;text-align:center}
+</style></head><body>
+<header><a href="../../">← 업무 도구함</a><h1>원가 기준자료</h1><p id="meta">불러오는 중…</p></header>
+<main>
+ <h2>직렬별 표준품셈</h2>
+ <div class="grid" id="g1"></div>
+ <h2>공통 기준</h2>
+ <div class="grid" id="g2"></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TRADES=[['전기','kea'],['기계','kict_pumsem','기계설비부문'],['소방','ekffa'],['통신','kici'],['건축','kict_pumsem','건축부문'],['토목','kict_pumsem','토목부문'],['조경','kict_pumsem','조경 포함']];
+const COMMON=[['제비율','pps'],['표준시장단가','kict_price'],['서울형 품셈','seoul']];
+let seen={};try{seen=JSON.parse(localStorage.getItem('cost_seen')||'{}')}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('cost_seen',JSON.stringify(seen))}catch(e){}};
+const daysAgo=d=>d?(Date.now()-new Date(d.replace(' ','T')+(d.length>10?':00':'T00:00:00')+'+09:00'))/864e5:1e9;
+function card(kind,key,note,S){const s=S[key];if(!s)return '';const L=s.latest||{};
+ const isNew=L.url&&seen[key]!==L.url&&(daysAgo(s.changed_at)<45||daysAgo(L.date)<45);
+ const st=s.status==='ok'?`<span class="st ok"><i></i>자동 확인 ${esc(s.checked_at)}</span>`
+  :s.status==='fail'?`<span class="st fail"><i></i>확인 실패 ${esc(s.checked_at)}${s.last_ok?' · 마지막 성공 '+esc(s.last_ok):''}</span>`
+  :`<span class="st"><i></i>수동 확인 ${esc(s.checked_at)}</span>`;
+ const files=(L.files||[]).filter(f=>/pdf|hwp/i.test(f)).slice(0,3);
+ return `<div class="card"><div class="top"><span class="kind">${esc(kind)}</span>${isNew?'<span class="badge">새 개정</span>':''}<span class="org">${esc(s.org)}${note?'<br>'+esc(note):''}</span></div>
+ <div class="t">${esc(L.title||'-')}</div><div class="d">게시 ${esc(L.date||'-')}</div>
+ ${files.length?`<ul class="files">${files.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
+ ${st}
+ <div class="btns">${L.url?`<a class="pri" href="${esc(L.url)}" target="_blank" rel="noopener" data-k="${esc(key)}" data-u="${esc(L.url)}">원문 보기</a>`:''}${L.download?`<a href="${esc(L.download)}" target="_blank" rel="noopener" data-k="${esc(key)}" data-u="${esc(L.url)}">한 번에 받기</a>`:''}<a href="${esc(s.board)}" target="_blank" rel="noopener">게시판</a></div></div>`}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(a){seen[a.dataset.k]=a.dataset.u;saveSeen();setTimeout(load,300)}});
+async function load(){try{const r=await fetch('data.json',{cache:'no-store'});const j=await r.json();const S=j.sources||{};
+ $('meta').textContent=`마지막 확인 ${j.checked_at} · 매주 월요일 자동 확인`;
+ $('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n,S)).join('');
+ $('g2').innerHTML=COMMON.map(([k,key])=>card(k,key,'',S)).join('');
+}catch(e){$('meta').textContent='자료를 불러오지 못함';$('g1').innerHTML='<div class="empty">data.json 없음</div>'}}
+load();
+}
+</script></body></html>

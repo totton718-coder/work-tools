@@ -1,0 +1,35 @@
+name: 원가 기준자료 확인
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"   # 매주 월요일 09:00 (KST)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/check_cost.py
+      - .github/workflows/cost-check.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cost-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python scripts/check_cost.py
+      - name: 바뀐 내용 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/cost/data.json
+          git diff --cached --quiet || (git commit -m "원가 기준자료 자동 확인 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')" && git push)
