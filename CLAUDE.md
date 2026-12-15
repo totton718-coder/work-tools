@@ -66,7 +66,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 |---|---|---|---|
 | sign | 서류 서명 | tools/sign | PDF 서명란(인)·㊞·(서명 또는 인)과 소속·직급·성명 빈칸을 찾아 채움. 스캔본은 표 선·빨간 도장을 지운 뒤 Tesseract로 세 번 판독해 합침: ①표 칸 판독(가로·세로선으로 칸을 찾아 칸마다 3배 확대, PSM 7 — 작은 표 글자에 가장 확실, 브라우저마다 결과가 달라지는 문제 대응) ②페이지 2배 ③원래 크기(PSM 6), 칸 위치는 세로선(행 높이가 낮아도 잡도록 최소 28px, 글자 획은 길이로 걸러냄)으로 잡음. 자주 틀리는 라벨(속촉·청명·적책 등)도 인식. 이미 내 이름이 적힌 칸은 글자 안 넣음. 넣는 글자 크기는 표 칸 높이의 50%(14~36px)로 맞추고 칸 너비를 넘으면 줄임(cellRows). 다른 사람 이름이 있는 줄·이미 도장 찍힌 칸은 건너뜀. pdf.js 3.11.174, pdf-lib 1.17.1, tesseract.js 5.1.1 |
 | cost | 원가 기준 | tools/cost | 위 줄 전기·소방·통신 카드, 아래 '건설공사' 넓은 카드 안에 기계·건축·토목·조경(같은 건설공사 표준품셈, 누르면 해당 부문 첫 쪽: data.json files[].sections, check_cost.py의 pdf_sections가 pypdf로 찾음, viewer.html ?page=) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 Actions에서 LibreOffice로 원본 인쇄 모양 PDF(<번호>.preview.pdf)로 변환해 viewer로 보여 주고 열면 표 영역이 화면에 꽉 차게 맞춤(content_box가 찾은 files[].fit → viewer.html ?fit=), hwp·zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
-| mail | 웹메일 | http://mail.sisul.or.kr/ | 바로가기만. 아이디·비밀번호는 도구함에 저장하지 않음(공개 사이트·localStorage 평문 저장 위험, 다른 도메인이라 자동 입력도 불가) → 브라우저 비밀번호 저장 기능 사용 |
+| mail | 웹메일 | https://mail.sisul.or.kr/ | 바로가기. 자동 로그인은 도구함이 아니라 크롬·웨일 확장 프로그램 extensions/mail-login (설치 파일 extensions/mail-login.zip): 로그인 화면(form#loginForm, member_id·password, image_btn → form_submit())에서 저장값을 넣고 로그인. 비밀번호는 AES-GCM 암호화해 chrome.storage.local, 키는 확장 IndexedDB(꺼낼 수 없는 키). 같은 탭 1분 안 재시도 안 함, 1초간 '취소' 가능, 팝업에서 저장·지우기·켜기/끄기 |
 | sogaek | 소액경비 | https://sogaek-app.web.app | 별도 저장소 sogaek-app-source |
 | promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
 | penote | PENote | https://pe-note.vercel.app | 별도 저장소 PENote |
@@ -84,6 +84,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-16: 웹메일 자동 로그인 확장 프로그램(extensions/mail-login, MV3) 추가. 회사 PC에 확장 설치 가능 확인(사용자). 가짜 로그인 페이지로 저장·암호화·자동 로그인·반복 방지·끄기 시험 통과. 웹메일 로그인은 암호화 없는 단순 POST(https://mail.sisul.or.kr/cocomail/login_f.nvd).
 - 2026-12-16: 웹메일 바로가기 추가(일정·소통, mail 아이콘 새로 추가).
 - 2026-12-16: 서류 서명 — 소속·직급·성명 글자 크기를 표 칸 크기에 맞춰 자동 조절(칸 세로 가운데 정렬, 너비 넘치면 축소).
 - 2026-12-16: 서류 서명 — 사용자 PC에선 여전히 기성서류 1쪽 직책·성명을 못 잡음(브라우저마다 확대 결과가 달라 판독이 흔들림). 표 칸 단위 판독(charsFromCells)을 첫 단계로 추가해 칸 안 글자를 따로 크게 읽게 함.
