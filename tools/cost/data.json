@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-15 17:27",
+ "checked_at": "2026-12-15 17:46",
  "sources": {
   "kict_pumsem": {
    "name": "건설공사 표준품셈",
@@ -7,8 +7,8 @@
    "board": "https://cost.kict.re.kr/#/notice/file/calculation",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:27",
-   "last_ok": "2026-12-15 17:27",
+   "checked_at": "2026-12-15 17:46",
+   "last_ok": "2026-12-15 17:46",
    "latest": {
     "title": "2026년 적용 건설공사 표준품셈 개정사항 정오표 및 원문",
     "date": "2026-01-26",
@@ -95,8 +95,8 @@
    "board": "https://cost.kict.re.kr/#/notice/file/price",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:27",
-   "last_ok": "2026-12-15 17:27",
+   "checked_at": "2026-12-15 17:46",
+   "last_ok": "2026-12-15 17:46",
    "latest": {
     "title": "2026년도 하반기 건설공사 표준시장단가 적용공종 및 단가 공고 안내",
     "date": "2026-05-08",
@@ -201,8 +201,8 @@
    "board": "https://sec.kea.kr/sub_news/notice.php",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:27",
-   "last_ok": "2026-12-15 17:27",
+   "checked_at": "2026-12-15 17:46",
+   "last_ok": "2026-12-15 17:46",
    "latest": {
     "title": "2026년도 하반기 적용 전기부문 표준품셈 제ㆍ개정 공표",
     "date": "2026-07-01",
@@ -236,7 +236,6 @@
     }
    ],
    "changed_at": "",
-   "body": "1. 표준품셈 제 ㆍ 개정내용 : 붙임 참조 ※ 공표된 내용 중 '3-4 단상 154 kV 15MVA 변압기 설치' 중 '콘서베이터 조립' 공종 인력운반공 공량 오탈자 수정되었으니 참고하여 주시기 바랍니다. 2. 시행일 : 2026. 7. 1. 문의 : 대한전기산업연합회 기술처 02-2223-3654",
    "files": [
     {
      "name": "'26년 전기공사 표준품셈 전문.pdf",
@@ -252,7 +251,8 @@
      "size": 784095,
      "ext": "pdf"
     }
-   ]
+   ],
+   "body": "1. 표준품셈 제 ㆍ 개정내용 : 붙임 참조 ※ 공표된 내용 중 '3-4 단상 154 kV 15MVA 변압기 설치' 중 '콘서베이터 조립' 공종 인력운반공 공량 오탈자 수정되었으니 참고하여 주시기 바랍니다. 2. 시행일 : 2026. 7. 1. 문의 : 대한전기산업연합회 기술처 02-2223-3654"
   },
   "kici": {
    "name": "정보통신공사 표준품셈",
@@ -260,8 +260,8 @@
    "board": "https://www.kici.re.kr/page/support/cost/norm.html",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:27",
-   "last_ok": "2026-12-15 17:27",
+   "checked_at": "2026-12-15 17:46",
+   "last_ok": "2026-12-15 17:46",
    "latest": {
     "title": "2026년 적용 정보통신공사 표준품셈 안내(2026.1.1일부터 적용)",
     "date": "2025-12-23",
@@ -325,7 +325,7 @@
    "board": "https://www.ekffa.or.kr/fe/bbs/37/NR_list.do",
    "status": "fail",
    "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
-   "checked_at": "2026-12-15 17:27",
+   "checked_at": "2026-12-15 17:46",
    "latest": {
     "title": "2026년 적용 소방공사 표준품셈(타공종 개정사항 반영)",
     "date": "2026-01-02",
@@ -349,8 +349,8 @@
    "board": "https://www.pps.go.kr/kor/bbs/list.do?key=00038",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:27",
-   "last_ok": "2026-12-15 17:27",
+   "checked_at": "2026-12-15 17:46",
+   "last_ok": "2026-12-15 17:46",
    "latest": {
     "title": "2026년 조달청 시설공사 원가계산 간접공사비(제비율) 적용기준 변경 알림",
     "date": "2026-04-07",
@@ -371,21 +371,24 @@
      "src": "https://www.pps.go.kr/common/fileDown.do?key=202604070010&sn=1",
      "path": "files/pps/1.xlsx",
      "size": 97501,
-     "ext": "xlsx"
+     "ext": "xlsx",
+     "preview": "files/pps/1.preview.pdf"
     },
     {
      "name": "건축공사 간접공사비 적용기준(260413).xlsx",
      "src": "https://www.pps.go.kr/common/fileDown.do?key=202604070010&sn=2",
      "path": "files/pps/2.xlsx",
      "size": 93557,
-     "ext": "xlsx"
+     "ext": "xlsx",
+     "preview": "files/pps/2.preview.pdf"
     },
     {
      "name": "국가유산 수리 간접공사비 적용기준(260413).xlsx",
      "src": "https://www.pps.go.kr/common/fileDown.do?key=202604070010&sn=3",
      "path": "files/pps/3.xlsx",
      "size": 86549,
-     "ext": "xlsx"
+     "ext": "xlsx",
+     "preview": "files/pps/3.preview.pdf"
     }
    ]
   },
@@ -395,8 +398,8 @@
    "board": "https://news.seoul.go.kr/gov/?s=%EC%84%9C%EC%9A%B8%ED%98%95+%ED%92%88%EC%85%88",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-15 17:27",
-   "last_ok": "2026-12-15 17:27",
+   "checked_at": "2026-12-15 17:46",
+   "last_ok": "2026-12-15 17:46",
    "latest": {
     "title": "2026년 서울형 품셈 2.0",
     "date": "2026-04-03",
@@ -420,7 +423,6 @@
     }
    ],
    "changed_at": "",
-   "body": "",
    "files": [
     {
      "name": "2026년 서울형품셈 2.0.pdf",
@@ -429,7 +431,8 @@
      "size": 22038157,
      "ext": "pdf"
     }
-   ]
+   ],
+   "body": ""
   }
  }
 }
