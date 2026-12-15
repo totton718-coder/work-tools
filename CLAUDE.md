@@ -64,7 +64,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | id | 이름 | 위치 | 비고 |
 |---|---|---|---|
 | sign | 서류 서명 | tools/sign | PDF 서명란(인)·㊞·(서명 또는 인)과 소속·직급·성명 빈칸을 찾아 채움. 스캔본은 표 선·빨간 도장을 지운 뒤 Tesseract(kor, PSM 6)로 판독, 칸 위치는 세로선으로 잡음. 다른 사람 이름이 있는 줄·이미 도장 찍힌 칸은 건너뜀. pdf.js 3.11.174, pdf-lib 1.17.1, tesseract.js 5.1.1 |
-| cost | 원가 기준 | tools/cost | 직렬별(전기·기계·소방·통신·건축·토목·조경) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 SheetJS 0.18.5로 표, hwp·zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
+| cost | 원가 기준 | tools/cost | 직렬별(전기·기계·소방·통신·건축·토목·조경) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 Actions에서 LibreOffice로 원본 인쇄 모양 PDF(<번호>.preview.pdf)로 변환해 viewer로 보여 주고 '표로 보기'(SheetJS 0.18.5)도 제공, hwp·zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
 | sogaek | 소액경비 | https://sogaek-app.web.app | 별도 저장소 sogaek-app-source |
 | promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
 | penote | PENote | https://pe-note.vercel.app | 별도 저장소 PENote |
@@ -86,6 +86,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 2026-12-15: 서울시설공단 느낌으로 디자인 변경(공단 블루·오렌지, 물결 머리 띠, 분류 제목 스타일). 서류 서명 도구 머리 띠도 맞춤.
 - 2026-12-15: 첫 접속 때 내 정보(부서·직급·이름) 입력 창, 첫 화면 머리 띠에 표시·수정. common/profile.js로 서류 서명과 공유. 설명투 문구 정리.
 - 2026-12-15: 부서 입력을 공단 조직 목록에서 검색·단계별 선택으로 고르게 바꿈(common/org.js, 홈페이지에서 숨은 관리소까지 수집). 직접 입력도 가능.
+- 2026-12-15: 제비율 엑셀을 LibreOffice(+fonts-nanum)로 PDF 변환해 원본 표 모양 그대로 보이게 함. 워크플로에 libreoffice-calc 설치 단계 추가.
 - 2026-12-15: 원가 기준자료 보기 창을 화면 가득 키우고, PDF 뷰어를 pdf.js 자체 뷰어(viewer.html, 기본 100%)로 바꿈.
 - 2026-12-15: 원가 기준자료에 첨부파일 저장과 보기 창 추가(원문보기/파일 다운받기). 소방 외 6곳 파일 저장 확인(약 57MB). 접속 재시도 추가.
 - 2026-12-15: 원가 기준자료 자동 확인 수정(게시일을 제목이 아닌 작성일 칸에서 읽기, 서울형 품셈 검색 링크 처리). 7곳 중 6곳 자동 확인 성공.
