@@ -202,6 +202,9 @@ function rows(chars){const hs=chars.filter(c=>/[가-힣]/.test(c.c)).map(c=>c.y1
  for(const r of R){r.ch.sort((a,b)=>a.x0-b.x0);r.text=r.ch.map(c=>c.c).join('');
   const hh=r.ch.filter(c=>/[가-힣]/.test(c.c)).map(c=>c.y1-c.y0);r.h=Math.min(hh.length?Math.max(...hh):med,med*1.8)}
  return R}
+// cy가 들어 있는 표 칸의 위·아래 가로선
+function cellRows(H,x,cy){let y0=-1,y1=1e9;for(const l of H){if(l.x0>x||l.x1<x)continue;if(l.y<cy-3&&l.y>y0)y0=l.y;if(l.y>cy+3&&l.y<y1)y1=l.y}
+ const hh=y1-y0;return y0>=0&&y1<1e9&&hh>14&&hh<130?{y0,y1}:null}
 function box(ch,a,b){const s=ch.slice(a,b);return{x0:Math.min(...s.map(c=>c.x0)),x1:Math.max(...s.map(c=>c.x1)),y0:Math.min(...s.map(c=>c.y0)),y1:Math.max(...s.map(c=>c.y1))}}
 const SEAL=/\(?서[명령]또는(날)?인\)?|\(서명\)|\(날인\)|[(（][인印][)）]|㊞|㉤|\(인|인\)$/g;
 const LABEL=/소[속숙촉]|속[속촉]|[직적칙][급금책핵칙]|직위|[성섬청#]명|이름/g;
@@ -237,10 +240,13 @@ async function analyze(){
     const inside=ch.filter(c=>c.x0>x0+2&&c.x1<x1-2&&/[가-힣A-Za-z0-9]/.test(c.c)).map(c=>c.c).join('');
     const blank=inside.replace(SEAL,'').replace(/^(인|印)$/,'').length<2;
     if(!blank)continue;if(!mine&&other){skip();continue}
-    const v=info(k);const th=Math.min(Math.max(r.h*0.8,18),22);
+    const v=info(k);let th=Math.min(Math.max(r.h*0.8,18),22),ty=cy;
+    // 표 칸이면 칸 높이에 맞춰 글자 크기를 정하고, 칸 너비를 넘으면 줄임
+    const cb=cellRows(H,(x0+x1)/2,cy);if(cb){th=Math.min(Math.max((cb.y1-cb.y0)*0.5,14),36);ty=(cb.y0+cb.y1)/2}
+    if(v){const room=(x1-x0)-th*1.2-(k==='name'&&realEnd?Math.min(140,(x1-x0)*0.45):0),wv=tw({text:v,h:th});if(wv>room&&room>0)th=Math.max(12,th*room/wv)}
     if(items.some(q=>q.p===P.i&&q.key===k&&Math.abs(q.y-cy)<r.h))continue;
     const v0=info(k);if(v0&&t.includes(v0.replace(/\s/g,'')))continue; // 이미 적혀 있음
-    if(v){add({p:P.i,type:'text',key:k,text:v,x:x0+th*0.6,y:cy,h:th});nt++}
+    if(v){add({p:P.i,type:'text',key:k,text:v,x:x0+th*0.6,y:ty,h:th});nt++}
     if(k==='name'){const tw0=v?tw({text:v,h:th}):0,room=x1-(x0+th*0.6+tw0);
      if(realEnd&&room>40&&addSigAt(P.i,x1-Math.min(room,140)/2-6,cy,r.h,room-12))ns++}}
   }
