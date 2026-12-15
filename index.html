@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>업무 도구함</title>
+<meta name="description" content="업무용 도구를 앱처럼 모아 두고 바로 여는 개인 도구함">
+<style>
+:root{--bg:#f2f4f8;--ink:#17202b;--sub:#5d6876;--card:#fff;--line:#dde2ea;--navy:#1b2a44;--accent:#2563eb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--navy);color:#fff;padding:28px 20px 70px}
+.wrap{max-width:1000px;margin:0 auto}
+header .top{display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:28px;line-height:1.1;flex:1}
+header .date{color:#b9c5d8;font-size:15px;margin-top:6px}
+#edit{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+#edit.on{background:#fff;color:var(--navy)}
+.search{margin-top:-46px;padding:0 20px}
+.search input{width:100%;font:inherit;font-size:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 20px rgba(20,30,50,.12)}
+.search input:focus{outline:3px solid #bfd3ff}
+main{padding:10px 20px 60px}
+h2{font-size:15px;color:var(--sub);margin:26px 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 10px}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:var(--ink);position:relative;padding:6px 2px;border-radius:14px;cursor:pointer;background:none;border:0;font:inherit}
+.app:hover .ic,.app:focus-visible .ic{transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,30,50,.22)}
+.app:focus-visible{outline:3px solid #bfd3ff}
+.ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(20,30,50,.15);transition:transform .15s,box-shadow .15s}
+.ic svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nm{font-size:13.5px;text-align:center;line-height:1.25;max-width:96px}
+.app.off .ic{filter:grayscale(1);opacity:.45}
+.app.off .nm{color:#8b95a3}
+.badge{position:absolute;top:0;right:10px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:9px}
+.del{position:absolute;top:-2px;left:8px;width:24px;height:24px;border-radius:50%;background:#334155;color:#fff;border:2px solid var(--bg);font-size:14px;line-height:19px;padding:0;cursor:pointer;display:none}
+body.editing .del{display:block}
+body.editing .app .ic{animation:wig .35s infinite alternate}
+@keyframes wig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.add .ic{background:#fff;border:2px dashed #aab4c3;box-shadow:none}.add .ic svg{stroke:#7b8796}
+.hidden-list{font-size:14px;color:var(--sub)}
+.hidden-list button{font:inherit;font-size:13px;margin:4px 6px 0 0;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.empty{color:var(--sub);padding:30px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:16px;padding:22px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog h3{margin:0 0 12px}
+dialog label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
+dialog input,dialog select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px}
+.icons{display:flex;flex-wrap:wrap;gap:6px}
+.icons button{width:42px;height:42px;border-radius:10px;border:2px solid transparent;display:grid;place-items:center;cursor:pointer}
+.icons button.sel{border-color:var(--ink)}
+.icons svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.colors{display:flex;gap:6px;flex-wrap:wrap}
+.colors button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.colors button.sel{border-color:var(--ink)}
+.dlg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.dlg-btns button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#f4f6f9;cursor:pointer}
+.dlg-btns .pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+footer{text-align:center;color:#8b95a3;font-size:13px;padding:0 20px 30px}
+</style></head><body>
+<header><div class="wrap"><div class="top"><h1>업무 도구함</h1><button id="edit">편집</button></div><div class="date" id="date"></div></div></header>
+<div class="search wrap"><input id="q" type="search" placeholder="도구 찾기 (예: 서명, 약속)" autocomplete="off"></div>
+<main class="wrap" id="main"></main>
+<footer>도구 목록은 저장소의 tools.js, 내가 추가한 바로가기는 이 브라우저에 저장돼요.</footer>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"><form method="dialog" id="form">
+ <h3>바로가기 추가</h3>
+ <label for="fname">이름</label><input id="fname" required maxlength="10" placeholder="예: 전자결재">
+ <label for="furl">주소</label><input id="furl" required placeholder="https://…">
+ <label for="fcat">분류</label><select id="fcat"></select>
+ <label>아이콘</label><div class="icons" id="ficons"></div>
+ <label>색</label><div class="colors" id="fcolors"></div>
+ <div class="dlg-btns"><button type="button" id="cancel">취소</button><button class="pri" id="ok">추가</button></div>
+</form></dialog>
+<script src="tools.js"></script>
+<script>
+{
+const ICONS={
+ pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+ calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+ book:'<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/>',
+ bolt:'<path d="M13 2L5 13h6l-1 9 8-12h-6z"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+ link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+ wrench:'<path d="M15 4a4 4 0 0 0-4 5L4 16a2 2 0 0 0 3 3l7-7a4 4 0 0 0 5-4l-3 1-2-2z"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+ camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/>',
+ chart:'<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>'};
+const COLORS=['#2563eb','#0f8a5f','#e0662c','#c2410c','#ca8a04','#7c3aed','#db2777','#0e7490','#475569'];
+const CATS=['문서·결재','일정·소통','시설','공부','기타'];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('hub_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('hub_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]||ICONS.link}</svg>`;
+let custom=store.get('custom',[]),hidden=store.get('hidden',[]),uses=store.get('uses',{});
+const d=new Date();$('date').textContent=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
+
+function all(){return [...(window.TOOLS||[]),...custom.map(c=>({...c,mine:true}))]}
+function isNew(t){if(!t.added)return false;const a=new Date(t.added+'T00:00:00');return (Date.now()-a)/864e5<14}
+function tile(t){const off=!t.url;return `<a class="app${off?' off':''}" ${off?'role="button" tabindex="0"':`href="${esc(t.url)}"${/^https?:/.test(t.url)?' target="_blank" rel="noopener"':''}`} data-id="${esc(t.id)}" title="${esc(t.desc||t.name)}">
+ <span class="ic" style="background:${esc(t.color||'#475569')}">${svg(t.icon)}</span><span class="nm">${esc(t.name)}</span>
+ ${isNew(t)?'<span class="badge">새로</span>':''}<button class="del" data-del="${esc(t.id)}" aria-label="${esc(t.name)} ${t.mine?'삭제':'숨기기'}">×</button></a>`}
+function render(){const q=$('q').value.trim().toLowerCase(),editing=document.body.classList.contains('editing');
+ const list=all().filter(t=>editing||!hidden.includes(t.id)).filter(t=>!q||(t.name+' '+(t.desc||'')+' '+t.category).toLowerCase().includes(q));
+ let h='';
+ if(!q&&!editing){const fav=list.filter(t=>uses[t.id]&&t.url).sort((a,b)=>uses[b.id]-uses[a.id]).slice(0,5);
+  if(fav.length>=2)h+=`<h2>자주 쓰는 도구</h2><div class="grid">${fav.map(tile).join('')}</div>`}
+ for(const c of CATS){const ts=list.filter(t=>(t.category||'기타')===c);if(!ts.length&&!(editing&&c==='기타'))continue;
+  h+=`<h2>${c}</h2><div class="grid">${ts.map(tile).join('')}${editing&&c==='기타'?`<button class="app add" id="addBtn"><span class="ic">${svg('plus')}</span><span class="nm">바로가기 추가</span></button>`:''}</div>`}
+ if(!list.length)h=`<div class="empty">“${esc(q)}”에 맞는 도구가 없어요.</div>`;
+ if(editing){const hs=(window.TOOLS||[]).filter(t=>hidden.includes(t.id));
+  h+=`<h2>편집 중</h2><div class="hidden-list">× 를 누르면 기본 도구는 숨기고, 내가 추가한 바로가기는 지워요.${hs.length?'<br>숨긴 도구: '+hs.map(t=>`<button data-show="${esc(t.id)}">${esc(t.name)} 다시 보이기</button>`).join(''):''}</div>`}
+ $('main').innerHTML=h;
+ if(editing)for(const t of (window.TOOLS||[]))if(hidden.includes(t.id)){const el=document.querySelector(`.app[data-id="${CSS.escape(t.id)}"]`);if(el)el.style.opacity=.35}
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2600)}
+
+$('main').addEventListener('click',e=>{
+ const del=e.target.closest('[data-del]');if(del){e.preventDefault();e.stopPropagation();const id=del.dataset.del;
+  if(custom.some(c=>c.id===id)){custom=custom.filter(c=>c.id!==id);store.set('custom',custom);toast('바로가기를 지웠어요.')}
+  else{hidden=hidden.includes(id)?hidden.filter(x=>x!==id):[...hidden,id];store.set('hidden',hidden)}render();return}
+ const show=e.target.closest('[data-show]');if(show){hidden=hidden.filter(x=>x!==show.dataset.show);store.set('hidden',hidden);render();return}
+ if(e.target.closest('#addBtn')){openDlg();return}
+ const a=e.target.closest('.app');if(!a)return;
+ if(document.body.classList.contains('editing')){e.preventDefault();return}
+ const t=all().find(x=>x.id===a.dataset.id);if(!t)return;
+ if(!t.url){e.preventDefault();toast(`“${t.name}” 주소가 아직 없어요. tools.js에 주소를 넣어 주세요.`);return}
+ uses[t.id]=(uses[t.id]||0)+1;store.set('uses',uses);
+});
+$('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.app.off'))e.target.click()});
+$('edit').onclick=()=>{const on=document.body.classList.toggle('editing');$('edit').classList.toggle('on',on);$('edit').textContent=on?'완료':'편집';render()};
+$('q').addEventListener('input',render);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=document.querySelector('.app:not(.off)');if(a)a.click()}});
+
+// 바로가기 추가
+let pick={icon:'link',color:COLORS[0]};
+$('fcat').innerHTML=CATS.map(c=>`<option${c==='기타'?' selected':''}>${c}</option>`).join('');
+function drawPick(){$('ficons').innerHTML=Object.keys(ICONS).filter(k=>k!=='plus').map(k=>`<button type="button" data-i="${k}" class="${k===pick.icon?'sel':''}" style="background:${pick.color}" aria-label="${k}">${svg(k)}</button>`).join('');
+ $('fcolors').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" class="${c===pick.color?'sel':''}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}
+$('ficons').onclick=e=>{const b=e.target.closest('[data-i]');if(b){pick.icon=b.dataset.i;drawPick()}};
+$('fcolors').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pick.color=b.dataset.c;drawPick()}};
+function openDlg(){$('form').reset();$('fcat').value='기타';pick={icon:'link',color:COLORS[0]};drawPick();$('dlg').showModal()}
+$('cancel').onclick=()=>$('dlg').close();
+$('form').addEventListener('submit',e=>{e.preventDefault();let url=$('furl').value.trim();if(!/^https?:\/\//.test(url))url='https://'+url;
+ custom.push({id:'c'+Date.now(),name:$('fname').value.trim(),url,desc:'내가 추가한 바로가기',icon:pick.icon,color:pick.color,category:$('fcat').value});
+ store.set('custom',custom);$('dlg').close();render();toast('바로가기를 추가했어요.')});
+render();
+}
+</script></body></html>

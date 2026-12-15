@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서류 서명 도우미</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#1d232b;--sub:#5b6573;--line:#d5dbe3;--blue:#2563eb;--green:#0f8a5f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:#1d2b44;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#c9d3e3;font-size:14px}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;padding:16px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h2{margin:0 0 8px;font-size:16px}
+.pad{border:2px dashed #b6bfcc;border-radius:8px;background:#fff;position:relative}
+#pad{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}
+.hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b8c0cc;pointer-events:none}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+button,.btn{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#f5f7fa;cursor:pointer;color:var(--ink)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button.on{background:#dbe7ff;border-color:var(--blue)}
+label.f{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:6px;margin:5px 0;font-size:14px}
+input[type=text]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+#sigprev{height:44px;display:block;margin-top:8px;max-width:100%}
+.drop{border:2px dashed #9fb0c8;border-radius:10px;padding:26px;text-align:center;background:#f8fafc;color:var(--sub)}
+.drop.over{background:#e6efff;border-color:var(--blue)}
+#status{font-size:14px;color:var(--sub);margin-top:8px;white-space:pre-line}
+.bar{height:6px;background:#e3e8ef;border-radius:3px;overflow:hidden;margin-top:6px;display:none}.bar i{display:block;height:100%;width:0;background:var(--blue)}
+.tools{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tools .sp{flex:1}
+.page{position:relative;margin:24px auto 18px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);max-width:900px}
+.page canvas{display:block;width:100%}
+.page .no{position:absolute;left:0;top:-22px;font-size:12px;color:var(--sub)}
+.ov{position:absolute;inset:0}
+.ov.add{cursor:copy}
+.bx{position:absolute;border:1.5px dashed var(--blue);background:rgba(37,99,235,.06);cursor:move;touch-action:none}
+.bx.t{border-color:var(--green);background:rgba(15,138,95,.07);display:flex;align-items:center;white-space:nowrap;color:#111;line-height:1;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+.bx img{width:100%;height:100%;display:block;pointer-events:none}
+.bx span{pointer-events:none}
+.bx .x{position:absolute;right:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#e11d48;color:#fff;border:0;padding:0;font-size:14px;line-height:22px;text-align:center;cursor:pointer}
+.bx .rz{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;background:var(--blue);border-radius:2px;cursor:nwse-resize}
+.bx.t .rz{background:var(--green)}
+.empty{color:var(--sub);text-align:center;padding:60px 10px}
+#log{font-size:13px;color:var(--sub);max-height:180px;overflow:auto;margin:6px 0 0;padding-left:18px}
+</style></head><body>
+<header><a href="../../" style="color:#c9d3e3;font-size:13px;text-decoration:none">← 업무 도구함</a><h1>서류 서명 도우미</h1><p>PDF를 올리면 서명란과 소속·직급·성명 빈칸을 찾아 한 번에 채우고, 서명본 PDF로 저장해요. 파일은 이 컴퓨터 밖으로 나가지 않아요.</p></header>
+<main>
+<div class="side">
+ <div class="card"><h2>① 내 서명</h2>
+  <div class="pad"><canvas id="pad"></canvas><div class="hint" id="hint">여기에 서명</div></div>
+  <div class="row"><button id="clr">지우기</button><button id="savesig" class="pri">이 서명 쓰기</button><label class="btn">도장 이미지<input type="file" id="stamp" accept="image/*" hidden></label></div>
+  <img id="sigprev" alt="">
+  <div id="sigmsg" style="font-size:13px;color:var(--sub)"></div>
+ </div>
+ <div class="card"><h2>② 내 정보</h2>
+  <label class="f">소속<input type="text" id="org"></label>
+  <label class="f">직급<input type="text" id="rank"></label>
+  <label class="f">성명<input type="text" id="name"></label>
+  <div style="font-size:12px;color:var(--sub)">한 번 입력하면 다음에도 기억해요. 성명은 '내 서명란'을 구분하는 데도 써요.</div>
+ </div>
+ <div class="card"><h2>③ 서류 올리기</h2>
+  <div class="drop" id="drop">PDF를 끌어다 놓거나<br><label class="btn" style="margin-top:8px;display:inline-block">파일 선택<input type="file" id="file" accept="application/pdf" hidden></label></div>
+  <div class="bar" id="bar"><i></i></div>
+  <div id="status"></div>
+  <ul id="log"></ul>
+ </div>
+</div>
+<section>
+ <div class="tools">
+  <button id="addSig" disabled>＋ 서명 넣기</button>
+  <button id="addTxt" disabled>＋ 글자 넣기</button>
+  <input type="text" id="txt" placeholder="넣을 글자" style="width:150px">
+  <button class="chip" data-k="org">소속</button><button class="chip" data-k="rank">직급</button><button class="chip" data-k="name">성명</button><button class="chip" data-k="date">오늘</button>
+  <span class="sp"></span>
+  <button id="clearAll" disabled>모두 지우기</button>
+  <button id="save" class="pri" disabled>서명본 PDF 저장</button>
+ </div>
+ <div id="pages"><div class="empty">서류를 올리면 여기에 페이지가 보여요.<br>파란 상자는 서명, 초록 상자는 글자예요. 끌어서 옮기고, 모서리로 크기를 바꾸고, ×로 지울 수 있어요.</div></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+{
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $=id=>document.getElementById(id);
+const S=2; // 화면 캔버스 px = pt*S
+const store={get(k){try{return localStorage.getItem('sigtool_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('sigtool_'+k,v)}catch(e){}}};
+let sig=null, fileBytes=null, fileName='', pages=[], items=[], mode=null, nextId=1;
+
+/* 내 정보 */
+for(const k of ['org','rank','name']){const el=$(k);el.value=store.get(k)||'';el.oninput=()=>store.set(k,el.value.trim())}
+function today(){const d=new Date();return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`}
+const info=k=>k==='date'?today():$(k).value.trim();
+
+/* 서명 패드 */
+const pad=$('pad'),pc=pad.getContext('2d');let drawing=false,last=null,inked=false;
+function sizePad(){const r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;pc.setTransform(d,0,0,d,0,0);pc.lineCap=pc.lineJoin='round';pc.strokeStyle='#111';pc.fillStyle='#111';pc.lineWidth=3;inked=false;$('hint').style.display='flex'}
+sizePad();
+const pp=e=>{const r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+pad.addEventListener('pointerdown',e=>{drawing=true;last=pp(e);pad.setPointerCapture(e.pointerId);pc.beginPath();pc.arc(last.x,last.y,1.3,0,7);pc.fill();inked=true;$('hint').style.display='none'});
+pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pp(e);pc.beginPath();pc.moveTo(last.x,last.y);pc.lineTo(p.x,p.y);pc.stroke();last=p});
+for(const t of ['pointerup','pointercancel'])pad.addEventListener(t,()=>drawing=false);
+$('clr').onclick=sizePad;
+function cropAlpha(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height,d=c.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return null;const p=4;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);
+ const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(cv,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+function setSig(cv,msg){const o=cropAlpha(cv);if(!o){$('sigmsg').textContent='서명이 비어 있어요.';return}
+ sig={url:o.toDataURL('image/png'),ar:o.width/o.height};store.set('sig',JSON.stringify(sig));$('sigprev').src=sig.url;$('sigmsg').textContent=msg;refreshAll()}
+$('savesig').onclick=()=>{if(!inked){$('sigmsg').textContent='먼저 서명해 주세요.';return}setSig(pad,'이 서명을 써요. 다음에도 기억해요.')};
+$('stamp').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{
+ const sc=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+ const id=x.getImageData(0,0,c.width,c.height),d=id.data;for(let i=0;i<d.length;i+=4){const m=Math.min(d[i],d[i+1],d[i+2]);if(m>200)d[i+3]=0;else if(m>150)d[i+3]=Math.round(d[i+3]*(200-m)/50)}
+ x.putImageData(id,0,0);setSig(c,'도장 이미지를 써요(흰 배경은 지웠어요).');URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);e.target.value=''};
+try{const s=JSON.parse(store.get('sig')||'null');if(s&&s.url){sig=s;$('sigprev').src=s.url;$('sigmsg').textContent='저장된 서명을 써요.'}}catch(e){}
+
+/* 파일 불러오기 */
+const drop=$('drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)});
+$('file').onchange=e=>{const f=e.target.files[0];if(f)load(f);e.target.value=''};
+function status(t){$('status').textContent=t}
+function progress(v){$('bar').style.display=v==null?'none':'block';$('bar').firstChild.style.width=((v||0)*100)+'%'}
+function log(t){const li=document.createElement('li');li.textContent=t;$('log').appendChild(li)}
+
+async function load(f){
+ if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){status('PDF 파일만 올릴 수 있어요.');return}
+ fileName=f.name.replace(/\.pdf$/i,'');fileBytes=new Uint8Array(await f.arrayBuffer());
+ items=[];pages=[];$('log').innerHTML='';$('pages').innerHTML='';
+ let doc;try{doc=await pdfjsLib.getDocument({data:fileBytes.slice()}).promise}catch(e){status('PDF를 열 수 없어요: '+e.message);return}
+ const n=doc.numPages;status(`${n}쪽 불러오는 중…`);progress(0);
+ for(let i=1;i<=n;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:S});
+  const wrap=document.createElement('div');wrap.className='page';const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+  const ov=document.createElement('div');ov.className='ov';const no=document.createElement('div');no.className='no';no.textContent=i+'쪽';
+  wrap.append(no,cv,ov);$('pages').appendChild(wrap);
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  const P={i:i-1,pg,vp,cv,ov};pages.push(P);ov.addEventListener('click',e=>addAt(P,e));}
+ for(const b of ['addSig','addTxt','clearAll','save'])$(b).disabled=false;
+ await analyze();
+}
+
+/* 분석 */
+let worker=null;
+async function getWorker(){if(worker)return worker;status('글자 인식 준비 중… (처음 한 번은 한글 데이터를 받느라 조금 걸려요)');
+ worker=await Tesseract.createWorker('kor');await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker}
+// 표 선·빨간 도장을 지운 흑백 이미지와 세로선 목록
+function clean(cv){const w=cv.width,h=cv.height,L=70,G=8,d=cv.getContext('2d').getImageData(0,0,w,h).data,dark=new Uint8Array(w*h),soft=new Uint8Array(w*h),er=new Uint8Array(w*h),V=[];
+ for(let i=0,j=0;j<w*h;i+=4,j++){const r=d[i],g=d[i+1],b=d[i+2],t=r+g+b;if(r>140&&r-g>50&&r-b>40){er[j]=1;continue}if(t<450)dark[j]=1;if(t<630)soft[j]=1}
+ // 판독용: 길게 이어진 가로·세로 선을 지움
+ for(let y=0;y<h;y++){let s=-1;for(let x=0;x<=w;x++){const k=x<w&&dark[y*w+x];if(k&&s<0)s=x;if(!k&&s>=0){if(x-s>=L)for(let q=s;q<x;q++)er[y*w+q]=1;s=-1}}}
+ for(let x=0;x<w;x++){let s=-1;for(let y=0;y<=h;y++){const k=y<h&&dark[y*w+x];if(k&&s<0)s=y;if(!k&&s>=0){if(y-s>=L)for(let q=s;q<y;q++)er[q*w+x]=1;s=-1}}}
+ // 칸 찾기용 세로선: 흐리거나 끊기고 살짝 기운 선도 잡음
+ for(let x=1;x<w-1;x++){let s=-1,l=-1;for(let y=0;y<=h;y++){const k=y<h&&(soft[y*w+x]||soft[y*w+x-1]||soft[y*w+x+1]);
+  if(k){if(s<0)s=y;l=y}else if(s>=0&&y-l>G){if(l-s>=L)V.push({x,y0:s,y1:l});s=-1}}}
+ const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d'),od=ox.createImageData(w,h);
+ for(let j=0;j<w*h;j++){const v=er[j]||!dark[j]?255:0;od.data[j*4]=od.data[j*4+1]=od.data[j*4+2]=v;od.data[j*4+3]=255}
+ ox.putImageData(od,0,0);return{o,V}}
+function redFrac(cv,x0,y0,x1,y1){x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));const w=Math.max(1,Math.round(x1)-x0),h=Math.max(1,Math.round(y1)-y0);
+ const d=cv.getContext('2d').getImageData(x0,y0,w,h).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>140&&d[i]-d[i+1]>50&&d[i]-d[i+2]>40)n++;return n/(w*h)}
+function vlinesAt(V,y,x0){const xs=V.filter(v=>v.y0<=y&&v.y1>=y&&v.x>x0).map(v=>v.x).sort((a,b)=>a-b),out=[];
+ for(const x of xs)if(!out.length||x-out[out.length-1]>12)out.push(x);else out[out.length-1]=x;return out}
+async function charsFromText(P){const tc=await P.pg.getTextContent();const out=[];
+ for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const t=pdfjsLib.Util.transform(P.vp.transform,it.transform);
+  const h=Math.hypot(t[2],t[3]),x=t[4],y=t[5],w=it.width*S,cw=w/s.length;
+  [...s].forEach((c,k)=>{if(c.trim())out.push({c,x0:x+k*cw,x1:x+(k+1)*cw,y0:y-h,y1:y})})}
+ return out}
+async function charsFromOCR(P,img){const w=await getWorker();const {data}=await w.recognize(img,{},{blocks:true,text:false});const out=[];
+ for(const b of data.blocks||[])for(const pa of b.paragraphs)for(const l of pa.lines)for(const wd of l.words){if((wd.confidence||0)<10)continue;
+  for(const sy of wd.symbols){const c=sy.text;if(c&&c.trim())out.push({c,x0:sy.bbox.x0,x1:sy.bbox.x1,y0:sy.bbox.y0,y1:sy.bbox.y1})}}
+ return out}
+function rows(chars){const hs=chars.filter(c=>/[가-힣]/.test(c.c)).map(c=>c.y1-c.y0).sort((a,b)=>a-b);const med=hs[hs.length>>1]||24;
+ chars.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const R=[];
+ for(const c of chars){const cy=(c.y0+c.y1)/2;let r=R.find(r=>Math.abs(r.cy-cy)<med*0.6);if(!r){r={cy,ch:[]};R.push(r)}r.ch.push(c);r.cy=r.ch.reduce((s,q)=>s+(q.y0+q.y1)/2,0)/r.ch.length}
+ for(const r of R){r.ch.sort((a,b)=>a.x0-b.x0);r.text=r.ch.map(c=>c.c).join('');
+  const hh=r.ch.filter(c=>/[가-힣]/.test(c.c)).map(c=>c.y1-c.y0);r.h=Math.min(hh.length?Math.max(...hh):med,med*1.8)}
+ return R}
+function box(ch,a,b){const s=ch.slice(a,b);return{x0:Math.min(...s.map(c=>c.x0)),x1:Math.max(...s.map(c=>c.x1)),y0:Math.min(...s.map(c=>c.y0)),y1:Math.max(...s.map(c=>c.y1))}}
+const SEAL=/\(?서[명령]또는(날)?인\)?|\(서명\)|\(날인\)|[(（][인印][)）]|㊞|㉤|\(인|인\)$/g;
+const LABEL=/소[속숙]|직[급금책핵칙]|칙책|직위|[성섬#]명|이름/g;
+const STOP=/대표이사|대표자|대표|작성자|확인자|검사자|감독자|감독관|입회자|담당자|책임자|계약자|소속|직급|직책|직위|성명|이름|서명|또는|날인|상호|주소|확인|검사|현장|경유|일자|년|월|일/g;
+const keyOf=l=>/소/.test(l)?'org':/명|름/.test(l)?'name':'rank';
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function sigSize(rh,ar,maxW){let h=Math.min(Math.max(rh*1.9,32),60),w=h*ar;const cap=Math.min(140,maxW||140);if(w>cap){w=cap;h=w/ar}return{w,h}}
+function addSigAt(p,cx,cy,rh,maxW){const ar=sig?sig.ar:2.5,{w,h}=sigSize(rh,ar,maxW);
+ if(items.some(q=>q.p===p&&q.type==='sig'&&Math.abs(q.x+W(q)/2-cx)<60&&Math.abs(q.y-cy)<30))return false;
+ add({p,type:'sig',x:cx-w/2,y:cy,h});return true}
+
+async function analyze(){
+ const me=info('name');let nS=0,nT=0;
+ for(const P of pages){status(`${P.i+1}/${pages.length}쪽 분석 중…`);progress(P.i/pages.length);
+  const {o,V}=clean(P.cv);
+  let chars=await charsFromText(P),how='글자';
+  if(chars.length<15){try{chars=await charsFromOCR(P,o);how='사진 판독'}catch(e){log(`${P.i+1}쪽: 글자 인식 실패(${e.message})`);continue}}
+  let ns=0,nt=0;
+  for(const r of rows(chars)){const t=r.text,ch=r.ch;
+   const rest=t.replace(SEAL,'|').replace(STOP,'|').replace(me?new RegExp(esc(me),'g'):/(?!)/,'|').replace(/[^가-힣]+/g,'|');
+   const other=rest.split('|').some(s=>s.length>=2&&s.length<=4);
+   const mine=!!me&&t.includes(me);
+   const skip=()=>log(`${P.i+1}쪽: 다른 사람 칸 같아 건너뜀 (“${t.slice(0,20)}”)`);
+   // 1) 서명 표시 (인)·㊞·(서명 또는 인)
+   for(const m of t.matchAll(SEAL)){if(!mine&&other){skip();continue}
+    const b=box(ch,m.index,m.index+m[0].length);
+    if(redFrac(P.cv,b.x0,b.y0,b.x1,b.y1)>0.08){log(`${P.i+1}쪽: 이미 도장이 찍힌 칸이라 건너뜀`);continue}if(addSigAt(P.i,(b.x0+b.x1)/2,(b.y0+b.y1)/2,r.h))ns++}
+   // 2) 소속·직급·성명 빈칸
+   for(const m of t.matchAll(LABEL)){const end=m.index+m[0].length,b=box(ch,m.index,end),cy=(b.y0+b.y1)/2,k=keyOf(m[0]);
+    const xs=vlinesAt(V,cy,b.x1-8);let x0,x1,realEnd=false;
+    if(xs.length&&xs[0]-b.x1<r.h*4.5){x0=Math.max(xs[0],b.x1);x1=xs[1]||x0+r.h*14;realEnd=xs.length>1}else{x0=b.x1+r.h*0.7;x1=xs.length?xs[0]:x0+r.h*14;realEnd=xs.length>0}
+    const inside=ch.filter(c=>c.x0>x0+2&&c.x1<x1-2&&/[가-힣A-Za-z0-9]/.test(c.c)).map(c=>c.c).join('');
+    const blank=inside.replace(SEAL,'').replace(/^(인|印)$/,'').length<2;
+    if(!blank)continue;if(!mine&&other){skip();continue}
+    const v=info(k);const th=Math.min(Math.max(r.h*0.8,16),22);
+    if(v){add({p:P.i,type:'text',text:v,x:x0+th*0.6,y:cy,h:th});nt++}
+    if(k==='name'){const tw0=v?tw({text:v,h:th}):0,room=x1-(x0+th*0.6+tw0);
+     if(realEnd&&room>40&&addSigAt(P.i,x1-Math.min(room,140)/2-6,cy,r.h,room-12))ns++}}
+  }
+  nS+=ns;nT+=nt;log(`${P.i+1}쪽 (${how}): 서명 ${ns}곳, 글자 ${nt}곳`);
+ }
+ progress(null);
+ status(`분석 끝: 서명 ${nS}곳, 글자 ${nT}곳을 넣었어요.\n틀린 곳은 ×로 지우고, 빠진 곳은 위의 ＋ 버튼으로 추가하세요.${sig?'':'\n※ 아직 서명이 없어요. ①에서 서명하고 “이 서명 쓰기”를 누르세요.'}`);
+}
+
+/* 상자 */
+const mc=document.createElement('canvas').getContext('2d');
+const FONT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+function tw(it){mc.font=`${it.h}px ${FONT}`;return mc.measureText(it.text).width+it.h*0.2}
+const W=it=>it.type==='sig'?it.h*(sig?sig.ar:2.5):tw(it);
+function add(it){it.id=nextId++;items.push(it);draw(it)}
+function draw(it){const P=pages[it.p];let el=P.ov.querySelector(`[data-id="${it.id}"]`);
+ if(!el){el=document.createElement('div');el.dataset.id=it.id;el.className='bx'+(it.type==='text'?' t':'');
+  el.innerHTML=(it.type==='sig'?'<img alt="">':'<span></span>')+'<button class="x" title="지우기">×</button><div class="rz"></div>';
+  P.ov.appendChild(el);bindBox(el,it)}
+ const cw=P.cv.width,chh=P.cv.height,w=W(it);
+ el.style.left=(it.x/cw*100)+'%';el.style.top=((it.y-it.h/2)/chh*100)+'%';el.style.width=(w/cw*100)+'%';el.style.height=(it.h/chh*100)+'%';
+ if(it.type==='sig'){const im=el.querySelector('img');if(sig){im.src=sig.url;im.style.display='block'}else im.style.display='none'}
+ else{const sp=el.querySelector('span');sp.textContent=it.text;sp.style.fontSize=(it.h*P.cv.clientWidth/cw)+'px';sp.style.paddingLeft=(it.h*0.1*P.cv.clientWidth/cw)+'px'}}
+function refreshAll(){for(const it of items)draw(it)}
+const ro=new ResizeObserver(refreshAll);ro.observe($('pages'));
+function bindBox(el,it){
+ el.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();items=items.filter(q=>q!==it);el.remove()});
+ el.addEventListener('click',e=>e.stopPropagation());
+ let st=null;
+ el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('x'))return;e.preventDefault();e.stopPropagation();
+  const P=pages[it.p];st={mx:e.clientX,my:e.clientY,x:it.x,y:it.y,h:it.h,k:P.cv.width/P.cv.clientWidth,rz:e.target.classList.contains('rz')};el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!st)return;const dx=(e.clientX-st.mx)*st.k,dy=(e.clientY-st.my)*st.k;
+  if(st.rz){const nh=Math.max(8,st.h+dy);it.h=nh;it.y=st.y-st.h/2+nh/2}else{it.x=st.x+dx;it.y=st.y+dy}draw(it)});
+ el.addEventListener('pointerup',()=>st=null);el.addEventListener('pointercancel',()=>st=null);
+}
+function setMode(m){mode=m;$('addSig').classList.toggle('on',mode==='sig');$('addTxt').classList.toggle('on',mode==='text');
+ for(const P of pages)P.ov.classList.toggle('add',!!mode);
+ if(mode)status(mode==='sig'?'서명을 넣을 곳을 클릭하세요.':`“${$('txt').value.trim()}”을(를) 넣을 곳을 클릭하세요.`)}
+$('addSig').onclick=()=>setMode(mode==='sig'?null:'sig');
+$('addTxt').onclick=()=>{if(mode==='text'){setMode(null);return}if(!$('txt').value.trim()){$('txt').focus();status('넣을 글자를 먼저 입력하거나 소속·직급·성명·오늘 버튼을 누르세요.');return}setMode('text')};
+for(const b of document.querySelectorAll('.chip'))b.onclick=()=>{const v=info(b.dataset.k);if(!v){status('② 내 정보를 먼저 입력하세요.');return}$('txt').value=v;if(pages.length)setMode('text')};
+function addAt(P,e){if(!mode)return;const r=P.cv.getBoundingClientRect(),k=P.cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
+ if(mode==='sig'){const h=48;add({p:P.i,type:'sig',x:x-h*(sig?sig.ar:2.5)/2,y,h})}
+ else add({p:P.i,type:'text',text:$('txt').value.trim(),x,y,h:22})}
+$('clearAll').onclick=()=>{items=[];for(const P of pages)P.ov.innerHTML='';status('모두 지웠어요.')};
+
+/* 저장 */
+function textPng(it){const sc=4,c=document.createElement('canvas'),x=c.getContext('2d');
+ c.width=Math.ceil(tw(it)*sc);c.height=Math.ceil(it.h*1.3*sc);x.scale(sc,sc);x.font=`${it.h}px ${FONT}`;x.fillStyle='#000';x.textBaseline='middle';x.fillText(it.text,it.h*0.1,it.h*0.65);return c.toDataURL('image/png')}
+async function dataBytes(u){return new Uint8Array(await (await fetch(u)).arrayBuffer())}
+$('save').onclick=async()=>{
+ if(items.some(q=>q.type==='sig')&&!sig){status('서명이 없어요. ①에서 서명하고 “이 서명 쓰기”를 누르세요.');return}
+ try{status('PDF 만드는 중…');const out=await PDFLib.PDFDocument.load(fileBytes,{ignoreEncryption:true});
+  const sigImg=sig?await out.embedPng(await dataBytes(sig.url)):null;const pl=out.getPages();let rotWarn=false;
+  for(const it of items){const pg=pl[it.p],mb=pg.getMediaBox();if(pg.getRotation().angle%360)rotWarn=true;
+   const w=W(it)/S,h=it.h/S,x=mb.x+it.x/S,yc=mb.y+mb.height-it.y/S;
+   if(it.type==='sig')pg.drawImage(sigImg,{x,y:yc-h/2,width:w,height:h});
+   else{const im=await out.embedPng(await dataBytes(textPng(it)));pg.drawImage(im,{x,y:yc-h*0.65,width:w,height:h*1.3})}}
+  const bytes=await out.save();const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  const a=document.createElement('a');a.href=url;a.download=fileName+'_서명본.pdf';document.body.appendChild(a);a.click();a.remove();
+  status(`저장했어요: ${fileName}_서명본.pdf`+(rotWarn?'\n※ 회전된 페이지가 있어 위치가 어긋날 수 있어요. 확인해 주세요.':''));
+ }catch(e){status('저장 중 오류: '+e.message)}};
+}
+</script></body></html>

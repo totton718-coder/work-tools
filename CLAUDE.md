@@ -1,0 +1,53 @@
+# 업무 도구함 (work-tools)
+
+권민주(서울시설공단 서울상상나라관리소, 전기직)의 업무용 도구를 앱처럼 모아 두는 개인 사이트.
+GitHub Pages로 배포하고, 첫 화면(index.html)에서 아이콘을 눌러 각 도구를 연다.
+
+## 원칙
+- 서버·DB 없이 정적 파일만 쓴다. GitHub Pages에 그대로 올라간다.
+- 서류·서명·개인정보는 서버로 보내지 않는다. 처리는 브라우저 안에서, 저장은 각 PC의 localStorage에.
+- 여러 사람이 함께 쓰거나 기기 간 동기화가 꼭 필요한 도구만 Firebase를 붙인다(약속 잡기에서 쓰는 dept-promise처럼).
+- 회사 PC는 Windows, 프로그램 설치 불가. 크롬·웨일에서 바로 돌아가야 한다.
+- 화면 글은 한국어. 각 도구는 되도록 HTML 파일 하나로 만든다. 외부 라이브러리는 cdnjs / jsdelivr에서 버전을 고정해 불러온다.
+
+## 구조
+```
+index.html             첫 화면(런처). tools.js를 읽어 아이콘 격자를 그림
+tools.js               도구 목록 (window.TOOLS)
+tools/<id>/index.html  저장소 안에 있는 도구 하나
+.nojekyll              GitHub Pages가 파일을 그대로 쓰게 함
+```
+
+## 새 도구 추가하는 법
+1. `tools/<id>/index.html` 만들기 (id는 영문 소문자). 상단에 `<a href="../../">← 업무 도구함</a>` 링크 넣기.
+2. `tools.js`에 한 줄 추가: id, name(6자 안팎), desc, url(`tools/<id>/`), icon, color, category, added(오늘 날짜).
+   - icon: pen, calendar, book, bolt, bell, receipt, map, link, wrench, file, camera, chart
+   - category: 문서·결재 / 일정·소통 / 시설 / 공부 / 기타
+3. 바깥에 이미 있는 사이트는 url에 전체 주소만 넣으면 된다.
+4. 이 파일 아래 작업 기록에 한 줄 남기기.
+
+## localStorage 키
+- 런처: `hub_custom`(내가 추가한 바로가기 배열), `hub_hidden`(숨긴 도구 id), `hub_uses`(도구별 누른 횟수)
+- 서류 서명: `sigtool_org`, `sigtool_rank`, `sigtool_name`, `sigtool_sig`({url: PNG dataURL, ar: 가로/세로 비})
+
+## 도구 목록
+| id | 이름 | 위치 | 비고 |
+|---|---|---|---|
+| sign | 서류 서명 | tools/sign | PDF 서명란(인)·㊞·(서명 또는 인)과 소속·직급·성명 빈칸을 찾아 채움. 스캔본은 표 선·빨간 도장을 지운 뒤 Tesseract(kor, PSM 6)로 판독, 칸 위치는 세로선으로 잡음. 다른 사람 이름이 있는 줄·이미 도장 찍힌 칸은 건너뜀. pdf.js 3.11.174, pdf-lib 1.17.1, tesseract.js 5.1.1 |
+| sogaek | 소액경비 | https://sogaek-app.web.app | 별도 저장소 sogaek-app-source |
+| promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
+| notice | 작업 알림판 | (주소 미등록) | |
+| powermap | PowerMap | (주소 미등록) | 별도 저장소 PowerMap, 비밀번호 잠금 예정 |
+| penote | PENote | https://pe-note.vercel.app | 별도 저장소 PENote |
+
+## 지금 상태
+- 런처(검색, 분류별 격자, 자주 쓰는 도구, 편집 모드에서 숨기기·바로가기 추가)와 서류 서명 도구가 들어가 있음.
+- 작업 알림판·PowerMap은 주소를 아직 모름 → tools.js의 url 채우기.
+
+## 다음 할 일
+- 작업 알림판·PowerMap 주소 넣기
+- 서류 서명: 날짜 칸([2026년 월 일]) 자동 채우기 검토, 실제 서류 몇 건 더 넣어 인식률 확인
+- 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
+
+## 작업 기록
+- 2026-12-15: 저장소 첫 구성. 런처(index.html, tools.js)와 서류 서명 도구(tools/sign) 추가. 2026 승강기 유지보수 용역 준공서류(스캔 9쪽)로 시험해서 2·3·5쪽 서명란과 소속·직급·성명 칸이 제자리에 들어가는 것을 확인함.
