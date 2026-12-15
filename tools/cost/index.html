@@ -32,9 +32,9 @@ h2::after{content:'';flex:1;height:1px;background:var(--line)}
 .btn:focus-visible{outline:3px solid #9cc3ee}
 .badge{background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px}
 .empty{color:var(--sub);padding:40px 0;text-align:center}
-dialog{border:0;padding:0;width:min(1200px,96vw);height:92vh;max-height:92vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+dialog{border:0;padding:0;width:98vw;max-width:98vw;height:96vh;max-height:96vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
 dialog::backdrop{background:rgba(10,20,40,.55)}
-.v{display:grid;grid-template-columns:300px minmax(0,1fr);height:100%}
+.v{display:grid;grid-template-columns:270px minmax(0,1fr);height:100%}
 @media(max-width:760px){.v{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.side{max-height:38vh}}
 .side{border-right:1px solid var(--line);padding:16px;overflow:auto;background:#f8fafd;display:flex;flex-direction:column;gap:10px}
 .side h3{margin:0;font-size:17px;line-height:1.35}
@@ -59,7 +59,7 @@ dialog::backdrop{background:rgba(10,20,40,.55)}
 .sheet .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .sheet table{border-collapse:collapse;font-size:12.5px}
 .sheet td{border:1px solid #d6dde7;padding:3px 6px;white-space:nowrap}
-.x{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
+.x{align-self:flex-start;font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
 </style></head><body>
 <header><a href="../../">← 업무 도구함</a><h1>원가 기준자료</h1><p id="meta">불러오는 중…</p></header>
 <main>
@@ -68,7 +68,7 @@ dialog::backdrop{background:rgba(10,20,40,.55)}
  <h2>공통 기준</h2>
  <div class="grid" id="g2"></div>
 </main>
-<dialog id="dlg"><button class="x" id="close" aria-label="닫기">×</button><div class="v"><div class="side" id="side"></div><div class="pane" id="pane"></div></div></dialog>
+<dialog id="dlg"><div class="v"><div class="side" id="side"></div><div class="pane" id="pane"></div></div></dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -98,7 +98,7 @@ function render(){$('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n)).join(
 let cur=null;
 function open(key,kind){const s=S[key];if(!s)return;cur=key;const L=s.latest||{},files=s.files||[];
  seen[key]=L.url;saveSeen();
- $('side').innerHTML=`<div><div class="meta">${esc(kind)} · ${esc(s.org)}</div><h3>${esc(L.title||s.name)}</h3><div class="meta">게시 ${esc(L.date||'-')}</div></div>
+ $('side').innerHTML=`<button class="x" id="close">← 닫기</button><div><div class="meta">${esc(kind)} · ${esc(s.org)}</div><h3>${esc(L.title||s.name)}</h3><div class="meta">게시 ${esc(L.date||'-')}</div></div>
  ${s.body?`<div class="body">${esc(s.body)}</div>`:''}
  ${files.length?`<ul class="flist">${files.map((f,i)=>f.path?`<li data-i="${i}"><div class="nm">${esc(f.name)}</div><div class="sz">${esc((f.ext||'').toUpperCase())} · ${size(f.size||0)}</div>
   <div class="fb"><button class="btn pri" data-view="${i}">원문보기</button><a class="btn" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div></li>`
@@ -109,7 +109,7 @@ function open(key,kind){const s=S[key];if(!s)return;cur=key;const L=s.latest||{}
  $('dlg').showModal();render()}
 function view(i){const s=S[cur],f=(s.files||[])[i];if(!f)return;
  document.querySelectorAll('.flist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));
- if(f.ext==='pdf')$('pane').innerHTML=`<iframe src="${esc(f.path)}#view=FitH" title="${esc(f.name)}"></iframe>`;
+ if(f.ext==='pdf')$('pane').innerHTML=`<iframe src="${esc(f.path)}#view=FitH&navpanes=0" title="${esc(f.name)}"></iframe>`;
  else if(/xlsx?$/.test(f.ext))sheet(f);
  else $('pane').innerHTML=`<div class="msg">${esc(f.name)}<br>${f.ext==='zip'?'압축 파일':'한글(HWP) 파일'} · 미리보기 불가<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}
 let XLSX_P=null;
@@ -122,11 +122,11 @@ async function sheet(f){$('pane').innerHTML='<div class="msg">표 여는 중…<
  }catch(e){$('pane').innerHTML=`<div class="msg">표 열기 실패<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}}
 document.addEventListener('click',e=>{
  const d=e.target.closest('[data-dl]');if(d){seen[d.dataset.dl]=(S[d.dataset.dl].latest||{}).url;saveSeen();setTimeout(render,200);return}
+ if(e.target.closest('#close')){$('dlg').close();return}
  const v=e.target.closest('[data-view]');if(v){view(+v.dataset.view);return}
  if(e.target.closest('a'))return;
  const o=e.target.closest('[data-open]');if(o)open(o.dataset.open,o.dataset.kind)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.card'))open(e.target.dataset.open,e.target.dataset.kind)});
-$('close').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('dlg').addEventListener('close',()=>{$('pane').innerHTML='';cur=null});
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{S=j.sources||{};$('meta').textContent=`마지막 확인 ${j.checked_at} · 매주 월요일 자동 확인`;render()})
