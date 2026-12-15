@@ -149,29 +149,32 @@ let worker=null;
 async function getWorker(){if(worker)return worker;status('글자 인식 준비 중…');
  worker=await Tesseract.createWorker('kor');await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker}
 // 표 선·빨간 도장을 지운 흑백 이미지와 세로선 목록
-function clean(cv){const w=cv.width,h=cv.height,L=70,G=8,d=cv.getContext('2d').getImageData(0,0,w,h).data,dark=new Uint8Array(w*h),soft=new Uint8Array(w*h),er=new Uint8Array(w*h),V=[];
+function clean(cv){const w=cv.width,h=cv.height,L=70,G=8,LV=Math.max(28,Math.round(h/60)),d=cv.getContext('2d').getImageData(0,0,w,h).data,dark=new Uint8Array(w*h),soft=new Uint8Array(w*h),er=new Uint8Array(w*h),V=[];
  for(let i=0,j=0;j<w*h;i+=4,j++){const r=d[i],g=d[i+1],b=d[i+2],t=r+g+b;if(r>140&&r-g>50&&r-b>40){er[j]=1;continue}if(t<450)dark[j]=1;if(t<630)soft[j]=1}
  // 판독용: 길게 이어진 가로·세로 선을 지움
  for(let y=0;y<h;y++){let s=-1;for(let x=0;x<=w;x++){const k=x<w&&dark[y*w+x];if(k&&s<0)s=x;if(!k&&s>=0){if(x-s>=L)for(let q=s;q<x;q++)er[y*w+q]=1;s=-1}}}
  for(let x=0;x<w;x++){let s=-1;for(let y=0;y<=h;y++){const k=y<h&&dark[y*w+x];if(k&&s<0)s=y;if(!k&&s>=0){if(y-s>=L)for(let q=s;q<y;q++)er[q*w+x]=1;s=-1}}}
  // 칸 찾기용 세로선: 흐리거나 끊기고 살짝 기운 선도 잡음
  for(let x=1;x<w-1;x++){let s=-1,l=-1;for(let y=0;y<=h;y++){const k=y<h&&(soft[y*w+x]||soft[y*w+x-1]||soft[y*w+x+1]);
-  if(k){if(s<0)s=y;l=y}else if(s>=0&&y-l>G){if(l-s>=L)V.push({x,y0:s,y1:l});s=-1}}}
+  if(k){if(s<0)s=y;l=y}else if(s>=0&&y-l>G){if(l-s>=LV)V.push({x,y0:s,y1:l});s=-1}}}
  const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d'),od=ox.createImageData(w,h);
  for(let j=0;j<w*h;j++){const v=er[j]||!dark[j]?255:0;od.data[j*4]=od.data[j*4+1]=od.data[j*4+2]=v;od.data[j*4+3]=255}
  ox.putImageData(od,0,0);return{o,V}}
 function redFrac(cv,x0,y0,x1,y1){x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));const w=Math.max(1,Math.round(x1)-x0),h=Math.max(1,Math.round(y1)-y0);
  const d=cv.getContext('2d').getImageData(x0,y0,w,h).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>140&&d[i]-d[i+1]>50&&d[i]-d[i+2]>40)n++;return n/(w*h)}
-function vlinesAt(V,y,x0){const xs=V.filter(v=>v.y0<=y&&v.y1>=y&&v.x>x0).map(v=>v.x).sort((a,b)=>a-b),out=[];
+function vlinesAt(V,y,x0,minLen=0){const xs=V.filter(v=>v.y0<=y&&v.y1>=y&&v.x>x0&&v.y1-v.y0>=minLen).map(v=>v.x).sort((a,b)=>a-b),out=[];
  for(const x of xs)if(!out.length||x-out[out.length-1]>12)out.push(x);else out[out.length-1]=x;return out}
 async function charsFromText(P){const tc=await P.pg.getTextContent();const out=[];
  for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const t=pdfjsLib.Util.transform(P.vp.transform,it.transform);
   const h=Math.hypot(t[2],t[3]),x=t[4],y=t[5],w=it.width*S,cw=w/s.length;
   [...s].forEach((c,k)=>{if(c.trim())out.push({c,x0:x+k*cw,x1:x+(k+1)*cw,y0:y-h,y1:y})})}
  return out}
-async function charsFromOCR(P,img){const w=await getWorker();const {data}=await w.recognize(img,{},{blocks:true,text:false});const out=[];
+async function charsFromOCR(P,img,Z=1){const w=await getWorker();
+ // 작은 글자는 판독률이 낮아 2배로 키워서 읽고, 좌표는 다시 줄인다
+ const big=document.createElement('canvas');big.width=img.width*Z;big.height=img.height*Z;const bx=big.getContext('2d');bx.imageSmoothingEnabled=true;bx.imageSmoothingQuality='high';bx.drawImage(img,0,0,big.width,big.height);
+ const {data}=await w.recognize(big,{},{blocks:true,text:false});const out=[];
  for(const b of data.blocks||[])for(const pa of b.paragraphs)for(const l of pa.lines)for(const wd of l.words){if((wd.confidence||0)<10)continue;
-  for(const sy of wd.symbols){const c=sy.text;if(c&&c.trim())out.push({c,x0:sy.bbox.x0,x1:sy.bbox.x1,y0:sy.bbox.y0,y1:sy.bbox.y1})}}
+  for(const sy of wd.symbols){const c=sy.text;if(c&&c.trim())out.push({c,x0:sy.bbox.x0/Z,x1:sy.bbox.x1/Z,y0:sy.bbox.y0/Z,y1:sy.bbox.y1/Z})}}
  return out}
 function rows(chars){const hs=chars.filter(c=>/[가-힣]/.test(c.c)).map(c=>c.y1-c.y0).sort((a,b)=>a-b);const med=hs[hs.length>>1]||24;
  chars.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const R=[];
@@ -181,43 +184,47 @@ function rows(chars){const hs=chars.filter(c=>/[가-힣]/.test(c.c)).map(c=>c.y1
  return R}
 function box(ch,a,b){const s=ch.slice(a,b);return{x0:Math.min(...s.map(c=>c.x0)),x1:Math.max(...s.map(c=>c.x1)),y0:Math.min(...s.map(c=>c.y0)),y1:Math.max(...s.map(c=>c.y1))}}
 const SEAL=/\(?서[명령]또는(날)?인\)?|\(서명\)|\(날인\)|[(（][인印][)）]|㊞|㉤|\(인|인\)$/g;
-const LABEL=/소[속숙]|직[급금책핵칙]|칙책|직위|[성섬#]명|이름/g;
+const LABEL=/소[속숙촉]|속[속촉]|직[급금책핵칙]|칙책|직위|[성섬청#]명|이름/g;
 const STOP=/대표이사|대표자|대표|작성자|확인자|검사자|감독자|감독관|입회자|담당자|책임자|계약자|소속|직급|직책|직위|성명|이름|서명|또는|날인|상호|주소|확인|검사|현장|경유|일자|년|월|일/g;
-const keyOf=l=>/소/.test(l)?'org':/명|름/.test(l)?'name':'rank';
+const keyOf=l=>/[소속]/.test(l)?'org':/명|름/.test(l)?'name':'rank';
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function sigSize(rh,ar,maxW){let h=Math.min(Math.max(rh*1.9,32),60),w=h*ar;const cap=Math.min(140,maxW||140);if(w>cap){w=cap;h=w/ar}return{w,h}}
 function addSigAt(p,cx,cy,rh,maxW){const ar=sig?sig.ar:2.5,{w,h}=sigSize(rh,ar,maxW);
- if(items.some(q=>q.p===p&&q.type==='sig'&&Math.abs(q.x+W(q)/2-cx)<60&&Math.abs(q.y-cy)<30))return false;
+ if(items.some(q=>q.p===p&&q.type==='sig'&&Math.abs(q.x+W(q)/2-cx)<(W(q)+w)/2*0.9&&Math.abs(q.y-cy)<Math.max(q.h,h)*0.8))return false;
  add({p,type:'sig',x:cx-w/2,y:cy,h});return true}
 
 async function analyze(){
  const me=info('name');let nS=0,nT=0;
  for(const P of pages){status(`${P.i+1}/${pages.length}쪽 분석 중…`);progress(P.i/pages.length);
   const {o,V}=clean(P.cv);
-  let chars=await charsFromText(P),how='글자';
-  if(chars.length<15){try{chars=await charsFromOCR(P,o);how='사진 판독'}catch(e){log(`${P.i+1}쪽: 글자 인식 실패(${e.message})`);continue}}
-  let ns=0,nt=0;
-  for(const r of rows(chars)){const t=r.text,ch=r.ch;
-   const rest=t.replace(SEAL,'|').replace(STOP,'|').replace(me?new RegExp(esc(me),'g'):/(?!)/,'|').replace(/[^가-힣]+/g,'|');
+  let chars=await charsFromText(P),how='글자',sets=[chars];
+  // 사진 판독은 원래 크기·2배 두 번 읽어 합친다(칸마다 잘 읽히는 크기가 다름)
+  if(chars.length<15){try{sets=[await charsFromOCR(P,o,2),await charsFromOCR(P,o,1)];how='사진 판독'}catch(e){log(`${P.i+1}쪽: 글자 인식 실패(${e.message})`);continue}}
+  let ns=0,nt=0;const said=new Set(),skips=[];
+  for(const r of sets.flatMap(rows)){const t=r.text,ch=r.ch;
+   const rest=t.replace(SEAL,'|').replace(LABEL,'|').replace(STOP,'|').replace(me?new RegExp(esc(me),'g'):/(?!)/,'|').replace(/[^가-힣]+/g,'|');
    const other=rest.split('|').some(s=>s.length>=2&&s.length<=4);
    const mine=!!me&&t.includes(me);
-   const skip=()=>log(`${P.i+1}쪽: 다른 사람 칸 같아 건너뜀 (“${t.slice(0,20)}”)`);
+   const skip=()=>{const k=Math.round(r.cy/40);if(said.has(k))return;said.add(k);skips.push({cy:r.cy,h:r.h,msg:`${P.i+1}쪽: 다른 사람 칸 같아 건너뜀 (“${t.slice(0,20)}”)`})};
    // 1) 서명 표시 (인)·㊞·(서명 또는 인)
    for(const m of t.matchAll(SEAL)){if(!mine&&other){skip();continue}
     const b=box(ch,m.index,m.index+m[0].length);
     if(redFrac(P.cv,b.x0,b.y0,b.x1,b.y1)>0.08){log(`${P.i+1}쪽: 이미 도장이 찍힌 칸이라 건너뜀`);continue}if(addSigAt(P.i,(b.x0+b.x1)/2,(b.y0+b.y1)/2,r.h))ns++}
    // 2) 소속·직급·성명 빈칸
    for(const m of t.matchAll(LABEL)){const end=m.index+m[0].length,b=box(ch,m.index,end),cy=(b.y0+b.y1)/2,k=keyOf(m[0]);
-    const xs=vlinesAt(V,cy,b.x1-8);let x0,x1,realEnd=false;
+    const xs=vlinesAt(V,cy,b.x1-8,r.h*1.3);let x0,x1,realEnd=false;
     if(xs.length&&xs[0]-b.x1<r.h*4.5){x0=Math.max(xs[0],b.x1);x1=xs[1]||x0+r.h*14;realEnd=xs.length>1}else{x0=b.x1+r.h*0.7;x1=xs.length?xs[0]:x0+r.h*14;realEnd=xs.length>0}
     const inside=ch.filter(c=>c.x0>x0+2&&c.x1<x1-2&&/[가-힣A-Za-z0-9]/.test(c.c)).map(c=>c.c).join('');
     const blank=inside.replace(SEAL,'').replace(/^(인|印)$/,'').length<2;
     if(!blank)continue;if(!mine&&other){skip();continue}
-    const v=info(k);const th=Math.min(Math.max(r.h*0.8,16),22);
-    if(v){add({p:P.i,type:'text',text:v,x:x0+th*0.6,y:cy,h:th});nt++}
+    const v=info(k);const th=Math.min(Math.max(r.h*0.8,18),22);
+    if(items.some(q=>q.p===P.i&&q.key===k&&Math.abs(q.y-cy)<r.h))continue;
+    const v0=info(k);if(v0&&t.includes(v0.replace(/\s/g,'')))continue; // 이미 적혀 있음
+    if(v){add({p:P.i,type:'text',key:k,text:v,x:x0+th*0.6,y:cy,h:th});nt++}
     if(k==='name'){const tw0=v?tw({text:v,h:th}):0,room=x1-(x0+th*0.6+tw0);
      if(realEnd&&room>40&&addSigAt(P.i,x1-Math.min(room,140)/2-6,cy,r.h,room-12))ns++}}
   }
+  for(const s of skips)if(!items.some(q=>q.p===P.i&&Math.abs(q.y-s.cy)<s.h*1.5))log(s.msg);
   nS+=ns;nT+=nt;log(`${P.i+1}쪽 (${how}): 서명 ${ns}곳, 글자 ${nt}곳`);
  }
  progress(null);
