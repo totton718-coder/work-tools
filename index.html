@@ -64,7 +64,7 @@ dialog input,dialog select{width:100%;font:inherit;font-size:16px;padding:9px 10
 .dlg-btns button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#f4f6f9;cursor:pointer}
 .dlg-btns .pri{background:var(--blue);color:#fff;border-color:var(--accent)}
 .org-pick{position:relative}
-.org-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,30,50,.18);max-height:260px;overflow:auto;z-index:5;display:none}
+.org-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,30,50,.18);max-height:300px;overflow:auto;z-index:5;display:none}
 .org-list.on{display:block}
 .org-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font:inherit;cursor:pointer;line-height:1.35}
 .org-list button:hover,.org-list button.act{background:#eaf2fc}
@@ -187,14 +187,14 @@ function score(o,q){const last=o.seg[o.seg.length-1].replace(/\s/g,''),all=o.p.r
 let act=-1,res=[];
 function showList(){const q=$('pdept').value.replace(/\s/g,'');const L=$('orglist');
  if(!q){L.classList.remove('on');$('pdept').setAttribute('aria-expanded','false');return}
- let R=ORG.map(o=>({o,s:score(o,q)})).filter(x=>x.s>=0);if(R.some(x=>x.s<4))R=R.filter(x=>x.s<4);res=R.sort((a,b)=>a.s-b.s||a.o.seg.length-b.o.seg.length).slice(0,8).map(x=>x.o);act=-1;
+ let R=ORG.map(o=>({o,s:score(o,q)})).filter(x=>x.s>=0);if(R.some(x=>x.s<4))R=R.filter(x=>x.s<4);res=R.sort((a,b)=>a.s-b.s||a.o.seg.length-b.o.seg.length||a.o.p.localeCompare(b.o.p,'ko')).slice(0,60).map(x=>x.o);act=-1;
  L.innerHTML=res.length?res.map((o,i)=>`<button type="button" role="option" data-i="${i}"><b>${esc(o.seg[o.seg.length-1])}</b><small>${esc(o.seg.slice(0,-1).join(' › '))}</small></button>`).join(''):'<button type="button" disabled><small>목록에 없음 · 입력한 이름 그대로 저장</small></button>';
  L.classList.add('on');$('pdept').setAttribute('aria-expanded','true')}
 function pickOrg(path){deptPath=path;const seg=path.split('>');$('pdept').value=seg[seg.length-1];$('orgpath').textContent=seg.join(' › ');$('orglist').classList.remove('on');drawCasc(seg)}
 $('pdept').addEventListener('input',()=>{deptPath='';$('orgpath').textContent='';showList()});
 $('pdept').addEventListener('focus',showList);
 $('pdept').addEventListener('keydown',e=>{const L=$('orglist');if(!L.classList.contains('on'))return;
- if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,Math.min(res.length-1,act+(e.key==='ArrowDown'?1:-1)));[...L.children].forEach((b,i)=>b.classList.toggle('act',i===act))}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,Math.min(res.length-1,act+(e.key==='ArrowDown'?1:-1)));[...L.children].forEach((b,i)=>b.classList.toggle('act',i===act));L.children[act]?.scrollIntoView({block:'nearest'})}
  else if(e.key==='Enter'&&res.length){e.preventDefault();pickOrg(res[Math.max(act,0)].p)}else if(e.key==='Escape'){e.preventDefault();L.classList.remove('on')}});
 $('orglist').addEventListener('mousedown',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();pickOrg(res[+b.dataset.i].p)}});
 $('pdept').addEventListener('blur',()=>setTimeout(()=>$('orglist').classList.remove('on'),120));
