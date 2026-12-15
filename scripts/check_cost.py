@@ -137,6 +137,27 @@ def fetch_files(key, files, referer=""):
     return out
 
 
+def pdf_sections(path):
+    """건설공사 표준품셈 원문에서 부문 첫 쪽(간지)과 조경공사 장 첫 쪽을 찾는다."""
+    out = {}
+    try:
+        from pypdf import PdfReader
+        r = PdfReader(str(path))
+    except Exception:
+        return out
+    for i, pg in enumerate(r.pages):
+        try:
+            s = " ".join((pg.extract_text() or "").split())
+        except Exception:
+            continue
+        for k, w in (("토목", "토목부문"), ("건축", "건축부문"), ("기계", "기계설비부문")):
+            if k not in out and s.startswith(w) and "제1장" in s[:60]:
+                out[k] = i + 1
+        if "조경" not in out and re.match(r"(\d+\s+)?제\s*\d+\s*장\s*조\s*경\s*공\s*사", s):
+            out["조경"] = i + 1
+    return out
+
+
 # ---------- 기관별 ----------
 
 def kict(category, must):
@@ -369,6 +390,12 @@ def main():
                        body=prev.get("body", ""), changed_at=prev.get("changed_at", ""), last_ok=prev.get("last_ok", ""))
             if prev.get("manual_at"):  # 사람이 넣은 값은 자동 확인이 실패해도 '수동 확인'으로 유지
                 rec.update(status="manual", manual_at=prev["manual_at"])
+        if key == "kict_pumsem":  # 직렬 카드가 해당 부문 첫 쪽에서 열리도록
+            for f in rec.get("files", []):
+                if f.get("ext") == "pdf" and f.get("path") and not f.get("sections"):
+                    sec = pdf_sections(DATA.parent / f["path"])
+                    if sec:
+                        f["sections"] = sec
         out[key] = rec
         nf = len([f for f in rec.get("files", []) if f.get("path")])
         print(f"[{rec['status']}] {key}: {(rec.get('latest') or {}).get('title', '-')} 파일 {nf}개 {rec.get('error', '')} {rec.get('file_error', '')}")

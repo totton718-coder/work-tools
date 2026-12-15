@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests pypdf
       - name: 엑셀→PDF 변환 도구
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-calc fonts-nanum fonts-noto-cjk >/dev/null
       - run: python scripts/check_cost.py

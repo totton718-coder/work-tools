@@ -77,7 +77,13 @@
      "src": "https://cost.kict.re.kr/file/download?fileId=1769410814980&fileSeq=1",
      "path": "files/kict_pumsem/1.pdf",
      "size": 6997047,
-     "ext": "pdf"
+     "ext": "pdf",
+     "sections": {
+      "조경": 147,
+      "토목": 361,
+      "건축": 623,
+      "기계": 699
+     }
     },
     {
      "name": "2026년_건설공사표준품셈_개정사항_정오표1차.pdf",
