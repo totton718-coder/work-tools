@@ -8,6 +8,8 @@ GitHub Pages로 배포하고, 첫 화면(index.html)에서 아이콘을 눌러 �
 - 서류·서명·개인정보는 서버로 보내지 않는다. 처리는 브라우저 안에서, 저장은 각 PC의 localStorage에.
 - 여러 사람이 함께 쓰거나 기기 간 동기화가 꼭 필요한 도구만 Firebase를 붙인다(약속 잡기에서 쓰는 dept-promise처럼).
 - 회사 PC는 Windows, 프로그램 설치 불가. 크롬·웨일에서 바로 돌아가야 한다.
+- 화면 글은 한국어. 설명 문구는 최소로, 짧은 라벨 위주로 쓴다("~해요" 식 안내문·저장 위치 설명 같은 문장 넣지 말 것).
+- 사용자는 각자 자기 PC에서 쓴다. 부서·직급·이름은 `common/profile.js`의 WorkProfile 하나로 모든 도구가 함께 쓴다(도구마다 따로 입력받지 말 것).
 - 화면 글은 한국어. 각 도구는 되도록 HTML 파일 하나로 만든다. 외부 라이브러리는 cdnjs / jsdelivr에서 버전을 고정해 불러온다.
 
 ## 디자인
@@ -18,12 +20,13 @@ GitHub Pages로 배포하고, 첫 화면(index.html)에서 아이콘을 눌러 �
 ```
 index.html             첫 화면(런처). tools.js를 읽어 아이콘 격자를 그림
 tools.js               도구 목록 (window.TOOLS)
+common/profile.js      내 정보(부서·직급·이름) 공용 모듈 WorkProfile.get()/set()/isSet()
 tools/<id>/index.html  저장소 안에 있는 도구 하나
 .nojekyll              GitHub Pages가 파일을 그대로 쓰게 함
 ```
 
 ## 새 도구 추가하는 법
-1. `tools/<id>/index.html` 만들기 (id는 영문 소문자). 상단에 `<a href="../../">← 업무 도구함</a>` 링크 넣기.
+1. `tools/<id>/index.html` 만들기 (id는 영문 소문자). 상단에 `<a href="../../">← 업무 도구함</a>` 링크 넣기. 내 정보가 필요하면 `<script src="../../common/profile.js"></script>`로 WorkProfile을 쓴다.
 2. `tools.js`에 한 줄 추가: id, name(6자 안팎), desc, url(`tools/<id>/`), icon, color, category, added(오늘 날짜).
    - icon: pen, calendar, book, bolt, bell, receipt, map, link, wrench, file, camera, chart
    - category: 문서·결재 / 일정·소통 / 시설 / 공부 / 기타
@@ -31,8 +34,9 @@ tools/<id>/index.html  저장소 안에 있는 도구 하나
 4. 이 파일 아래 작업 기록에 한 줄 남기기.
 
 ## localStorage 키
+- 공용: `work_profile`({dept, rank, name}) — 처음 접속 때 첫 화면에서 입력받고, 머리 띠에 표시. 서류 서명의 부서·직급·성명 칸과 연동
 - 런처: `hub_custom`(내가 추가한 바로가기 배열), `hub_hidden`(숨긴 도구 id), `hub_uses`(도구별 누른 횟수)
-- 서류 서명: `sigtool_org`, `sigtool_rank`, `sigtool_name`, `sigtool_sig`({url: PNG dataURL, ar: 가로/세로 비})
+- 서류 서명: `sigtool_sig`({url: PNG dataURL, ar: 가로/세로 비}). 예전 `sigtool_org/rank/name`은 work_profile이 없을 때만 읽어 옴
 
 ## 도구 목록
 | id | 이름 | 위치 | 비고 |
@@ -55,4 +59,5 @@ tools/<id>/index.html  저장소 안에 있는 도구 하나
 ## 작업 기록
 - 2026-12-15: 저장소 첫 구성. 런처(index.html, tools.js)와 서류 서명 도구(tools/sign) 추가. 2026 승강기 유지보수 용역 준공서류(스캔 9쪽)로 시험해서 2·3·5쪽 서명란과 소속·직급·성명 칸이 제자리에 들어가는 것을 확인함.
 - 2026-12-15: 서울시설공단 느낌으로 디자인 변경(공단 블루·오렌지, 물결 머리 띠, 분류 제목 스타일). 서류 서명 도구 머리 띠도 맞춤.
+- 2026-12-15: 첫 접속 때 내 정보(부서·직급·이름) 입력 창, 첫 화면 머리 띠에 표시·수정. common/profile.js로 서류 서명과 공유. 설명투 문구 정리.
 - 2026-12-15: 작업 알림판·PowerMap은 별도 사이트로 운영하기로 해서 도구 목록에서 뺌.

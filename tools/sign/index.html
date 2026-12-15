@@ -45,7 +45,7 @@ input[type=text]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid va
 .empty{color:var(--sub);text-align:center;padding:60px 10px}
 #log{font-size:13px;color:var(--sub);max-height:180px;overflow:auto;margin:6px 0 0;padding-left:18px}
 </style></head><body>
-<header><a href="../../" style="color:#c9d3e3;font-size:13px;text-decoration:none">← 업무 도구함</a><h1>서류 서명 도우미</h1><p>PDF를 올리면 서명란과 소속·직급·성명 빈칸을 찾아 한 번에 채우고, 서명본 PDF로 저장해요. 파일은 이 컴퓨터 밖으로 나가지 않아요.</p></header>
+<header><a href="../../" style="color:#c9d3e3;font-size:13px;text-decoration:none">← 업무 도구함</a><h1>서류 서명 도우미</h1><p>PDF 서명란·소속·직급·성명 자동 입력</p></header>
 <main>
 <div class="side">
  <div class="card"><h2>① 내 서명</h2>
@@ -54,11 +54,10 @@ input[type=text]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid va
   <img id="sigprev" alt="">
   <div id="sigmsg" style="font-size:13px;color:var(--sub)"></div>
  </div>
- <div class="card"><h2>② 내 정보</h2>
-  <label class="f">소속<input type="text" id="org"></label>
+ <div class="card"><h2>② 내 정보 <a href="../../" style="font-size:12px;font-weight:400;color:var(--sub)">도구함과 같이 바뀜</a></h2>
+  <label class="f">부서<input type="text" id="org"></label>
   <label class="f">직급<input type="text" id="rank"></label>
   <label class="f">성명<input type="text" id="name"></label>
-  <div style="font-size:12px;color:var(--sub)">한 번 입력하면 다음에도 기억해요. 성명은 '내 서명란'을 구분하는 데도 써요.</div>
  </div>
  <div class="card"><h2>③ 서류 올리기</h2>
   <div class="drop" id="drop">PDF를 끌어다 놓거나<br><label class="btn" style="margin-top:8px;display:inline-block">파일 선택<input type="file" id="file" accept="application/pdf" hidden></label></div>
@@ -77,22 +76,23 @@ input[type=text]{font:inherit;font-size:15px;padding:6px 8px;border:1px solid va
   <button id="clearAll" disabled>모두 지우기</button>
   <button id="save" class="pri" disabled>서명본 PDF 저장</button>
  </div>
- <div id="pages"><div class="empty">서류를 올리면 여기에 페이지가 보여요.<br>파란 상자는 서명, 초록 상자는 글자예요. 끌어서 옮기고, 모서리로 크기를 바꾸고, ×로 지울 수 있어요.</div></div>
+ <div id="pages"><div class="empty">파란 상자: 서명 · 초록 상자: 글자<br>끌어서 이동 · 모서리로 크기 조절 · ×로 삭제</div></div>
 </section>
 </main>
+<script src="../../common/profile.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 {
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const $=id=>document.getElementById(id);
 const S=2; // 화면 캔버스 px = pt*S
 const store={get(k){try{return localStorage.getItem('sigtool_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('sigtool_'+k,v)}catch(e){}}};
 let sig=null, fileBytes=null, fileName='', pages=[], items=[], mode=null, nextId=1;
 
 /* 내 정보 */
-for(const k of ['org','rank','name']){const el=$(k);el.value=store.get(k)||'';el.oninput=()=>store.set(k,el.value.trim())}
+{const pf=WorkProfile.get(),map={org:'dept',rank:'rank',name:'name'};for(const k in map){const el=$(k);el.value=pf[map[k]]||'';el.oninput=()=>{const q=WorkProfile.get();q[map[k]]=el.value;WorkProfile.set(q)}}}
 function today(){const d=new Date();return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`}
 const info=k=>k==='date'?today():$(k).value.trim();
 
@@ -111,12 +111,12 @@ function cropAlpha(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height,d=c.ge
  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(cv,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
 function setSig(cv,msg){const o=cropAlpha(cv);if(!o){$('sigmsg').textContent='서명이 비어 있어요.';return}
  sig={url:o.toDataURL('image/png'),ar:o.width/o.height};store.set('sig',JSON.stringify(sig));$('sigprev').src=sig.url;$('sigmsg').textContent=msg;refreshAll()}
-$('savesig').onclick=()=>{if(!inked){$('sigmsg').textContent='먼저 서명해 주세요.';return}setSig(pad,'이 서명을 써요. 다음에도 기억해요.')};
+$('savesig').onclick=()=>{if(!inked){$('sigmsg').textContent='먼저 서명해 주세요.';return}setSig(pad,'저장됨')};
 $('stamp').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{
  const sc=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
  const id=x.getImageData(0,0,c.width,c.height),d=id.data;for(let i=0;i<d.length;i+=4){const m=Math.min(d[i],d[i+1],d[i+2]);if(m>200)d[i+3]=0;else if(m>150)d[i+3]=Math.round(d[i+3]*(200-m)/50)}
- x.putImageData(id,0,0);setSig(c,'도장 이미지를 써요(흰 배경은 지웠어요).');URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);e.target.value=''};
-try{const s=JSON.parse(store.get('sig')||'null');if(s&&s.url){sig=s;$('sigprev').src=s.url;$('sigmsg').textContent='저장된 서명을 써요.'}}catch(e){}
+ x.putImageData(id,0,0);setSig(c,'도장 저장됨');URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);e.target.value=''};
+try{const s=JSON.parse(store.get('sig')||'null');if(s&&s.url){sig=s;$('sigprev').src=s.url;$('sigmsg').textContent='저장된 서명'}}catch(e){}
 
 /* 파일 불러오기 */
 const drop=$('drop');
@@ -146,7 +146,7 @@ async function load(f){
 
 /* 분석 */
 let worker=null;
-async function getWorker(){if(worker)return worker;status('글자 인식 준비 중… (처음 한 번은 한글 데이터를 받느라 조금 걸려요)');
+async function getWorker(){if(worker)return worker;status('글자 인식 준비 중…');
  worker=await Tesseract.createWorker('kor');await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker}
 // 표 선·빨간 도장을 지운 흑백 이미지와 세로선 목록
 function clean(cv){const w=cv.width,h=cv.height,L=70,G=8,d=cv.getContext('2d').getImageData(0,0,w,h).data,dark=new Uint8Array(w*h),soft=new Uint8Array(w*h),er=new Uint8Array(w*h),V=[];
@@ -221,7 +221,7 @@ async function analyze(){
   nS+=ns;nT+=nt;log(`${P.i+1}쪽 (${how}): 서명 ${ns}곳, 글자 ${nt}곳`);
  }
  progress(null);
- status(`분석 끝: 서명 ${nS}곳, 글자 ${nT}곳을 넣었어요.\n틀린 곳은 ×로 지우고, 빠진 곳은 위의 ＋ 버튼으로 추가하세요.${sig?'':'\n※ 아직 서명이 없어요. ①에서 서명하고 “이 서명 쓰기”를 누르세요.'}`);
+ status(`분석 끝: 서명 ${nS}곳 · 글자 ${nT}곳${sig?'':'\n서명 미등록 (① 내 서명)'}`);
 }
 
 /* 상자 */

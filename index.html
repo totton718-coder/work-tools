@@ -12,6 +12,9 @@ header .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:70px
 header .org{font-size:13px;color:#cfe0f5;letter-spacing:.02em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 header .org i{width:8px;height:8px;border-radius:50%;background:var(--orange);display:inline-block}
 header .catch{color:#ffd6c4;font-size:14px;margin-top:2px}
+.me{display:inline-flex;align-items:center;gap:10px;margin-top:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;color:#fff;font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.me b{font-size:17px}.me span{color:#dbe8f8}.me em{font-style:normal;font-size:12px;color:#ffd6c4;margin-left:4px}
+.me:hover{background:rgba(255,255,255,.2)}
 .wrap{max-width:1000px;margin:0 auto}
 header .top{display:flex;align-items:center;gap:10px}
 header h1{margin:0;font-size:30px;line-height:1.1;flex:1;font-weight:800}
@@ -63,12 +66,19 @@ dialog input,dialog select{width:100%;font:inherit;font-size:16px;padding:9px 10
 footer{text-align:center;color:#7d8ba0;font-size:13px;padding:22px 20px 30px;border-top:1px solid var(--line);margin-top:10px}
 footer b{color:var(--deep);font-weight:600}
 </style></head><body>
-<header><div class="wrap"><div class="org"><i></i>서울시설공단 · 서울어린이대공원 서울상상나라관리소</div><div class="top"><h1>업무 도구함</h1><button id="edit">편집</button></div><div class="catch">안전을 누리고 서울을 즐기다</div><div class="date" id="date"></div></div>
+<header><div class="wrap"><div class="org"><i></i>서울시설공단</div><div class="top"><h1>업무 도구함</h1><button id="edit">편집</button></div><div class="catch">안전을 누리고 서울을 즐기다</div><div class="date" id="date"></div><button class="me" id="me" hidden></button></div>
 <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 C240 8 420 62 720 36 S1200 6 1440 30 V70 H0Z" fill="rgba(255,255,255,.12)"/><path d="M0 52 C260 30 480 70 760 50 S1220 28 1440 46 V70 H0Z" fill="#f1f5fa"/></svg></header>
 <div class="search wrap"><input id="q" type="search" placeholder="도구 찾기 (예: 서명, 약속)" autocomplete="off"></div>
 <main class="wrap" id="main"></main>
-<footer><b>서울상상나라관리소</b> 업무 도구함 · 서류와 서명은 서버로 보내지 않고 이 PC에만 저장돼요.</footer>
+<footer id="foot">업무 도구함</footer>
 <div class="toast" id="toast"></div>
+<dialog id="pdlg"><form method="dialog" id="pform">
+ <h3>내 정보</h3>
+ <label for="pdept">부서</label><input id="pdept" placeholder="예: 서울상상나라관리소" maxlength="30">
+ <label for="prank">직급</label><input id="prank" placeholder="예: 설비5급" maxlength="20">
+ <label for="pname">이름</label><input id="pname" required maxlength="10">
+ <div class="dlg-btns"><button type="button" id="pcancel">나중에</button><button class="pri">저장</button></div>
+</form></dialog>
 <dialog id="dlg"><form method="dialog" id="form">
  <h3>바로가기 추가</h3>
  <label for="fname">이름</label><input id="fname" required maxlength="10" placeholder="예: 전자결재">
@@ -78,6 +88,7 @@ footer b{color:var(--deep);font-weight:600}
  <label>색</label><div class="colors" id="fcolors"></div>
  <div class="dlg-btns"><button type="button" id="cancel">취소</button><button class="pri" id="ok">추가</button></div>
 </form></dialog>
+<script src="common/profile.js"></script>
 <script src="tools.js"></script>
 <script>
 {
@@ -118,7 +129,7 @@ function render(){const q=$('q').value.trim().toLowerCase(),editing=document.bod
   h+=`<h2>${c}</h2><div class="grid">${ts.map(tile).join('')}${editing&&c==='기타'?`<button class="app add" id="addBtn"><span class="ic">${svg('plus')}</span><span class="nm">바로가기 추가</span></button>`:''}</div>`}
  if(!list.length)h=`<div class="empty">“${esc(q)}”에 맞는 도구가 없어요.</div>`;
  if(editing){const hs=(window.TOOLS||[]).filter(t=>hidden.includes(t.id));
-  h+=`<h2>편집 중</h2><div class="hidden-list">× 를 누르면 기본 도구는 숨기고, 내가 추가한 바로가기는 지워요.${hs.length?'<br>숨긴 도구: '+hs.map(t=>`<button data-show="${esc(t.id)}">${esc(t.name)} 다시 보이기</button>`).join(''):''}</div>`}
+  h+=`<h2>편집 중</h2><div class="hidden-list">×: 숨기기 / 삭제${hs.length?'<br>숨긴 도구: '+hs.map(t=>`<button data-show="${esc(t.id)}">${esc(t.name)} 다시 보이기</button>`).join(''):''}</div>`}
  $('main').innerHTML=h;
  if(editing)for(const t of (window.TOOLS||[]))if(hidden.includes(t.id)){const el=document.querySelector(`.app[data-id="${CSS.escape(t.id)}"]`);if(el)el.style.opacity=.35}
 }
@@ -126,14 +137,14 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 
 $('main').addEventListener('click',e=>{
  const del=e.target.closest('[data-del]');if(del){e.preventDefault();e.stopPropagation();const id=del.dataset.del;
-  if(custom.some(c=>c.id===id)){custom=custom.filter(c=>c.id!==id);store.set('custom',custom);toast('바로가기를 지웠어요.')}
+  if(custom.some(c=>c.id===id)){custom=custom.filter(c=>c.id!==id);store.set('custom',custom);toast('지웠어요.')}
   else{hidden=hidden.includes(id)?hidden.filter(x=>x!==id):[...hidden,id];store.set('hidden',hidden)}render();return}
  const show=e.target.closest('[data-show]');if(show){hidden=hidden.filter(x=>x!==show.dataset.show);store.set('hidden',hidden);render();return}
  if(e.target.closest('#addBtn')){openDlg();return}
  const a=e.target.closest('.app');if(!a)return;
  if(document.body.classList.contains('editing')){e.preventDefault();return}
  const t=all().find(x=>x.id===a.dataset.id);if(!t)return;
- if(!t.url){e.preventDefault();toast(`“${t.name}” 주소가 아직 없어요. tools.js에 주소를 넣어 주세요.`);return}
+ if(!t.url){e.preventDefault();toast(`${t.name}: 주소 미등록`);return}
  uses[t.id]=(uses[t.id]||0)+1;store.set('uses',uses);
 });
 $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.app.off'))e.target.click()});
@@ -152,7 +163,18 @@ function openDlg(){$('form').reset();$('fcat').value='기타';pick={icon:'link',
 $('cancel').onclick=()=>$('dlg').close();
 $('form').addEventListener('submit',e=>{e.preventDefault();let url=$('furl').value.trim();if(!/^https?:\/\//.test(url))url='https://'+url;
  custom.push({id:'c'+Date.now(),name:$('fname').value.trim(),url,desc:'내가 추가한 바로가기',icon:pick.icon,color:pick.color,category:$('fcat').value});
- store.set('custom',custom);$('dlg').close();render();toast('바로가기를 추가했어요.')});
+ store.set('custom',custom);$('dlg').close();render();toast('추가했어요.')});
+// 내 정보
+function showMe(){const p=WorkProfile.get(),b=$('me');
+ if(!p.name){b.hidden=false;b.innerHTML='<b>내 정보 입력</b>';$('foot').textContent='업무 도구함';return}
+ b.hidden=false;b.innerHTML=`<b>${esc(p.name)}</b><span>${esc([p.rank,p.dept].filter(Boolean).join(' · '))}</span><em>수정</em>`;
+ $('foot').textContent=(p.dept?p.dept+' ':'')+'업무 도구함'}
+function openMe(first){const p=WorkProfile.get();$('pdept').value=p.dept;$('prank').value=p.rank;$('pname').value=p.name;$('pcancel').textContent=first?'나중에':'취소';$('pdlg').showModal();(first?$('pdept'):$('pname')).focus()}
+$('me').onclick=()=>openMe(false);
+$('pcancel').onclick=()=>$('pdlg').close();
+$('pform').addEventListener('submit',e=>{e.preventDefault();WorkProfile.set({dept:$('pdept').value,rank:$('prank').value,name:$('pname').value});$('pdlg').close();showMe();toast('저장했어요.')});
+showMe();
 render();
+if(!WorkProfile.isSet()&&!sessionStorage.getItem('hub_asked')){try{sessionStorage.setItem('hub_asked','1')}catch(e){}openMe(true)}
 }
 </script></body></html>
