@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF 보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/web/pdf_viewer.min.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#525659;font:14px/1.4 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+.bar{position:fixed;top:0;left:0;right:0;height:46px;background:#2b2e33;color:#eee;display:flex;align-items:center;gap:6px;padding:0 10px;z-index:10}
+.bar .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;color:#cfd6df}
+.bar button,.bar select,.bar input,.bar a{font:inherit;font-size:13px;height:30px;border-radius:6px;border:1px solid #4a4f57;background:#3a3e45;color:#eee;padding:0 9px;text-decoration:none;display:inline-flex;align-items:center}
+.bar button{cursor:pointer;min-width:30px;justify-content:center}
+.bar input.pg{width:52px;text-align:center}
+.bar input.q{width:150px}
+.bar .sep{width:1px;height:22px;background:#4a4f57;margin:0 2px}
+#wrap{position:absolute;top:46px;left:0;right:0;bottom:0;overflow:auto}
+#msg{color:#fff;text-align:center;padding:60px 20px}
+.pdfViewer .page{margin:10px auto;border:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+@media(max-width:700px){.bar input.q,.bar .hide-s{display:none}}
+</style></head><body>
+<div class="bar">
+ <span class="nm" id="nm"></span>
+ <button id="prev" title="이전 쪽">‹</button><input class="pg" id="pg" value="1" aria-label="쪽 번호"><span id="tot">/ -</span><button id="next" title="다음 쪽">›</button>
+ <span class="sep"></span>
+ <button id="out" title="축소">−</button>
+ <select id="zoom" aria-label="배율"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="page-width">너비 맞춤</option><option value="page-fit">쪽 맞춤</option><option value="custom" hidden></option></select>
+ <button id="in" title="확대">+</button>
+ <span class="sep hide-s"></span>
+ <input class="q" id="q" placeholder="검색" aria-label="문서 안 검색">
+ <a id="dl" title="다운로드">다운로드</a><button id="pr" class="hide-s" title="인쇄">인쇄</button>
+</div>
+<div id="wrap"><div id="viewer" class="pdfViewer"></div><div id="msg">불러오는 중…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/web/pdf_viewer.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=new URLSearchParams(location.search),file=P.get('file')||'',name=P.get('name')||file.split('/').pop();
+$('nm').textContent=name;$('dl').href=file;$('dl').download=name;
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const bus=new pdfjsViewer.EventBus(),link=new pdfjsViewer.PDFLinkService({eventBus:bus});
+const find=new pdfjsViewer.PDFFindController({eventBus:bus,linkService:link});
+const v=new pdfjsViewer.PDFViewer({container:$('wrap'),viewer:$('viewer'),eventBus:bus,linkService:link,findController:find,textLayerMode:1,removePageBorders:true});
+link.setViewer(v);
+const setZoom=val=>{v.currentScaleValue=val};
+bus.on('pagesinit',()=>{setZoom('1');const m=$('msg');if(m)m.remove()});
+bus.on('pagechanging',e=>{$('pg').value=e.pageNumber});
+bus.on('scalechanging',e=>{const z=$('zoom'),pv=e.presetValue||String(e.scale);
+ if([...z.options].some(o=>o.value===pv&&!o.hidden))z.value=pv;else{const c=z.querySelector('[value=custom]');c.textContent=Math.round(e.scale*100)+'%';c.hidden=false;z.value='custom'}});
+pdfjsLib.getDocument(file).promise.then(doc=>{v.setDocument(doc);link.setDocument(doc);$('tot').textContent='/ '+doc.numPages})
+ .catch(e=>{$('msg').textContent='PDF를 열지 못함: '+e.message});
+$('prev').onclick=()=>v.previousPage();$('next').onclick=()=>v.nextPage();
+$('pg').onchange=()=>{const n=+$('pg').value;if(n>=1&&n<=v.pagesCount)v.currentPageNumber=n};
+$('zoom').onchange=()=>{if($('zoom').value!=='custom')setZoom($('zoom').value)};
+$('in').onclick=()=>v.increaseScale();$('out').onclick=()=>v.decreaseScale();
+let t;$('q').oninput=()=>{clearTimeout(t);t=setTimeout(()=>bus.dispatch('find',{source:window,type:'',query:$('q').value,caseSensitive:false,entireWord:false,highlightAll:true,findPrevious:false}),300)};
+$('q').onkeydown=e=>{if(e.key==='Enter')bus.dispatch('find',{source:window,type:'again',query:$('q').value,caseSensitive:false,entireWord:false,highlightAll:true,findPrevious:e.shiftKey})};
+$('pr').onclick=()=>window.open(file,'_blank','noopener');
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();$('q').focus()}});
+}
+</script></body></html>

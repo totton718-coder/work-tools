@@ -109,7 +109,7 @@ function open(key,kind){const s=S[key];if(!s)return;cur=key;const L=s.latest||{}
  $('dlg').showModal();render()}
 function view(i){const s=S[cur],f=(s.files||[])[i];if(!f)return;
  document.querySelectorAll('.flist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));
- if(f.ext==='pdf')$('pane').innerHTML=`<iframe src="${esc(f.path)}#zoom=100&navpanes=0" title="${esc(f.name)}"></iframe>`;
+ if(f.ext==='pdf')$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(f.path)}&name=${encodeURIComponent(f.name)}" title="${esc(f.name)}"></iframe>`;
  else if(/xlsx?$/.test(f.ext))sheet(f);
  else $('pane').innerHTML=`<div class="msg">${esc(f.name)}<br>${f.ext==='zip'?'압축 파일':'한글(HWP) 파일'} · 미리보기 불가<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}
 let XLSX_P=null;
