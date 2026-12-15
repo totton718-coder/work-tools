@@ -75,6 +75,34 @@ def disp_name(r, fallback):
     return raw.replace("+", " ").strip()
 
 
+def crop_pdf(path, pad=8):
+    """빈 여백을 잘라 표 부분만 남긴다(CropBox). 보기 창에서 '쪽 맞춤'이 곧 표 맞춤이 되도록."""
+    try:
+        import pypdfium2 as pdfium
+        from pypdf import PdfReader, PdfWriter
+        doc = pdfium.PdfDocument(str(path))
+        boxes = []
+        for i in range(len(doc)):
+            img = doc[i].render(scale=1).to_pil().convert("L")
+            bb = img.point(lambda v: 255 if v < 240 else 0).getbbox()
+            boxes.append((bb, img.size))
+        doc.close()
+        r = PdfReader(str(path))
+        w = PdfWriter()
+        for pg, (bb, (iw, ih)) in zip(r.pages, boxes):
+            if bb:
+                x0, y0 = float(pg.mediabox.left), float(pg.mediabox.bottom)
+                sx, sy = float(pg.mediabox.width) / iw, float(pg.mediabox.height) / ih
+                l, t_, rr, b = bb
+                pg.cropbox.lower_left = (x0 + max(l * sx - pad, 0), y0 + max((ih - b) * sy - pad, 0))
+                pg.cropbox.upper_right = (x0 + min(rr * sx + pad, iw * sx), y0 + min((ih - t_) * sy + pad, ih * sy))
+            w.add_page(pg)
+        with open(path, "wb") as fh:
+            w.write(fh)
+    except Exception as e:  # noqa: BLE001
+        print("  여백 자르기 실패", path, e)
+
+
 def to_pdf(src):
     """엑셀을 원본 인쇄 모양 그대로 PDF로 (LibreOffice). 실패하면 None."""
     exe = shutil.which("soffice") or shutil.which("libreoffice")
@@ -89,6 +117,7 @@ def to_pdf(src):
         made = tmp / (src.stem + ".pdf")
         if made.exists() and made.stat().st_size > 1024:
             made.replace(out)
+            crop_pdf(out)
             return out
     except Exception as e:  # noqa: BLE001
         print("  변환 실패", src.name, e)
