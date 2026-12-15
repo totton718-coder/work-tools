@@ -148,10 +148,13 @@ function open(key,kind,o){const s=S[key];if(!s)return;cur=key;curKind=kind;const
  ${status(s)}`;
  const m=mainFile(s);if(o&&o.fi!=null&&files[o.fi])view(o.fi,false,o);else if(m)view(files.indexOf(m));else $('pane').innerHTML=`<div class="msg">원본 사이트에서만 열람 가능<br><a class="btn pri" href="${esc(L.url||s.board)}" target="_blank" rel="noopener">원본 사이트에서 보기 ↗</a></div>`;
  $('dlg').showModal();render()}
+// HWP와 이름이 같은 PDF가 함께 올라와 있으면 원문보기는 그 PDF로
+const baseNm=n=>n.replace(/\.[^.]+$/,'').replace(/\s+/g,'');
+function twinPdf(files,f){if(!/^hwpx?$/i.test(f.ext||''))return null;const b=baseNm(f.name);return files.find(x=>x!==f&&x.path&&x.ext==='pdf'&&baseNm(x.name)===b)||null}
 function view(i,asTable,o={}){const s=S[cur],f=(s.files||[])[i];if(!f)return;
  document.querySelectorAll('.flist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));
- const pdf=f.ext==='pdf'?f.path:f.preview;
- if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(f.name.replace(/\.xlsx?$/i,'.pdf'))}${f.fit&&!(o.page>1)?'&fit='+f.fit.join(','):''}${o.page?'&page='+o.page:f.sections&&f.sections[curKind]?'&page='+f.sections[curKind]:''}${o.q?'&q='+encodeURIComponent(o.q):''}" title="${esc(f.name)}"></iframe>`;
+ const tw=twinPdf(s.files||[],f),pdf=f.ext==='pdf'?f.path:f.preview||(tw&&tw.path);const pf=tw&&pdf===tw.path?tw:f;
+ if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(pf.name.replace(/\.xlsx?$/i,'.pdf'))}${f.fit&&!(o.page>1)?'&fit='+f.fit.join(','):''}${o.page?'&page='+o.page:f.sections&&f.sections[curKind]?'&page='+f.sections[curKind]:''}${o.q?'&q='+encodeURIComponent(o.q):''}" title="${esc(f.name)}"></iframe>`;
  else if(/xlsx?$/.test(f.ext))sheet(f);
  else $('pane').innerHTML=`<div class="msg">${esc(f.name)}<br>${f.ext==='zip'?'압축 파일':'한글(HWP) 파일'} · 미리보기 불가<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}
 let XLSX_P=null;
