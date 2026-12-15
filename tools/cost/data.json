@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-16 00:52",
+ "checked_at": "2026-12-16 01:02",
  "sources": {
   "kict_pumsem": {
    "name": "건설공사 표준품셈",
@@ -7,8 +7,8 @@
    "board": "https://cost.kict.re.kr/#/notice/file/calculation",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 00:52",
-   "last_ok": "2026-12-16 00:52",
+   "checked_at": "2026-12-16 01:02",
+   "last_ok": "2026-12-16 01:02",
    "latest": {
     "title": "2026년 적용 건설공사 표준품셈 개정사항 정오표 및 원문",
     "date": "2026-01-26",
@@ -102,8 +102,8 @@
    "board": "https://cost.kict.re.kr/#/notice/file/price",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 00:52",
-   "last_ok": "2026-12-16 00:52",
+   "checked_at": "2026-12-16 01:02",
+   "last_ok": "2026-12-16 01:02",
    "latest": {
     "title": "2026년도 하반기 건설공사 표준시장단가 적용공종 및 단가 공고 안내",
     "date": "2026-05-08",
@@ -208,8 +208,8 @@
    "board": "https://sec.kea.kr/sub_news/notice.php",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 00:52",
-   "last_ok": "2026-12-16 00:52",
+   "checked_at": "2026-12-16 01:02",
+   "last_ok": "2026-12-16 01:02",
    "latest": {
     "title": "2026년도 하반기 적용 전기부문 표준품셈 제ㆍ개정 공표",
     "date": "2026-07-01",
@@ -267,8 +267,8 @@
    "board": "https://www.kici.re.kr/page/support/cost/norm.html",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 00:52",
-   "last_ok": "2026-12-16 00:52",
+   "checked_at": "2026-12-16 01:02",
+   "last_ok": "2026-12-16 01:02",
    "latest": {
     "title": "2026년 적용 정보통신공사 표준품셈 안내(2026.1.1일부터 적용)",
     "date": "2025-12-23",
@@ -332,7 +332,7 @@
    "board": "https://www.ekffa.or.kr/fe/bbs/37/NR_list.do",
    "status": "manual",
    "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
-   "checked_at": "2026-12-16 00:52",
+   "checked_at": "2026-12-16 01:02",
    "latest": {
     "title": "2026년 적용 소방공사 표준품셈(타공종 개정사항 반영)",
     "date": "2026-01-02",
@@ -377,10 +377,9 @@
    "name": "원가계산 제비율(간접공사비)",
    "org": "조달청",
    "board": "https://www.pps.go.kr/kor/bbs/list.do?key=00038",
-   "status": "ok",
-   "error": "",
-   "checked_at": "2026-12-16 00:52",
-   "last_ok": "2026-12-16 00:52",
+   "status": "fail",
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='www.pps.go.kr', port=443): Max retries exceeded with url: /kor/bbs/list.do?key=00038&pageIndex=1 (Caused by ConnectTimeoutError(<HTTPS",
+   "checked_at": "2026-12-16 01:02",
    "latest": {
     "title": "2026년 조달청 시설공사 원가계산 간접공사비(제비율) 적용기준 변경 알림",
     "date": "2026-04-07",
@@ -393,7 +392,6 @@
      "url": "https://www.pps.go.kr/kor/bbs/view.do?bbsSn=2604070010&key=00038"
     }
    ],
-   "changed_at": "",
    "files": [
     {
      "name": "토목공사 간접공사비 적용기준(260413).xlsx",
@@ -438,7 +436,9 @@
      ]
     }
    ],
-   "body": ""
+   "body": "",
+   "changed_at": "",
+   "last_ok": "2026-12-16 00:52"
   },
   "seoul": {
    "name": "서울형 품셈",
@@ -446,8 +446,8 @@
    "board": "https://news.seoul.go.kr/gov/?s=%EC%84%9C%EC%9A%B8%ED%98%95+%ED%92%88%EC%85%88",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 00:52",
-   "last_ok": "2026-12-16 00:52",
+   "checked_at": "2026-12-16 01:02",
+   "last_ok": "2026-12-16 01:02",
    "latest": {
     "title": "2026년 서울형 품셈 2.0",
     "date": "2026-04-03",
