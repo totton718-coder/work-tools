@@ -49,7 +49,7 @@ body.editing .app .ic{animation:wig .35s infinite alternate}
 .empty{color:var(--sub);padding:30px 0;text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
-dialog{border:0;border-radius:16px;padding:22px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog{border:0;border-radius:16px;padding:22px;width:min(420px,92vw);overflow:visible;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 dialog h3{margin:0 0 12px}
 dialog label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
 dialog input,dialog select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px}
@@ -64,7 +64,7 @@ dialog input,dialog select{width:100%;font:inherit;font-size:16px;padding:9px 10
 .dlg-btns button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#f4f6f9;cursor:pointer}
 .dlg-btns .pri{background:var(--blue);color:#fff;border-color:var(--accent)}
 .org-pick{position:relative}
-.org-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,30,50,.18);max-height:300px;overflow:auto;z-index:5;display:none}
+.org-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,30,50,.18);max-height:min(300px,40vh);overflow:auto;overscroll-behavior:contain;z-index:5;display:none}
 .org-list.on{display:block}
 .org-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font:inherit;cursor:pointer;line-height:1.35}
 .org-list button:hover,.org-list button.act{background:#eaf2fc}
