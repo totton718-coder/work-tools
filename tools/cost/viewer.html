@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:#525659;font:14px/1.4 "Pretendard","Ma
  <button id="prev" title="이전 쪽">‹</button><input class="pg" id="pg" value="1" aria-label="쪽 번호"><span id="tot">/ -</span><button id="next" title="다음 쪽">›</button>
  <span class="sep"></span>
  <button id="out" title="축소">−</button>
- <select id="zoom" aria-label="배율"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="page-width">너비 맞춤</option><option value="page-fit">쪽 맞춤</option><option value="custom" hidden></option></select>
+ <select id="zoom" aria-label="배율"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.3">130%</option><option value="1.5">150%</option><option value="2">200%</option><option value="page-width">너비 맞춤</option><option value="page-fit">쪽 맞춤</option><option value="custom" hidden></option></select>
  <button id="in" title="확대">+</button>
  <span class="sep hide-s"></span>
  <input class="q" id="q" placeholder="검색" aria-label="문서 안 검색">
@@ -42,7 +42,7 @@ const find=new pdfjsViewer.PDFFindController({eventBus:bus,linkService:link});
 const v=new pdfjsViewer.PDFViewer({container:$('wrap'),viewer:$('viewer'),eventBus:bus,linkService:link,findController:find,textLayerMode:1,removePageBorders:true});
 link.setViewer(v);
 const setZoom=val=>{v.currentScaleValue=val};
-bus.on('pagesinit',()=>{setZoom('1');const m=$('msg');if(m)m.remove()});
+bus.on('pagesinit',()=>{setZoom(P.get('zoom')||'1');const m=$('msg');if(m)m.remove()});
 bus.on('pagechanging',e=>{$('pg').value=e.pageNumber});
 bus.on('scalechanging',e=>{const z=$('zoom'),pv=e.presetValue||String(e.scale);
  if([...z.options].some(o=>o.value===pv&&!o.hidden))z.value=pv;else{const c=z.querySelector('[value=custom]');c.textContent=Math.round(e.scale*100)+'%';c.hidden=false;z.value='custom'}});
