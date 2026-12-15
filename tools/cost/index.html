@@ -83,7 +83,7 @@ dialog::backdrop{background:rgba(10,20,40,.55)}
 .sg ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
 .sg li{display:flex;gap:10px;align-items:baseline;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:13.5px;line-height:1.5}
 .sg li:hover,.sg li:focus-visible{background:#eef4fc;outline:none}
-.sg .pg{flex:none;min-width:56px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.sg .pg{flex:none;min-width:56px;white-space:nowrap;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
 .hb{min-width:0;display:grid;gap:2px}.hc{font-size:12px;color:var(--sub)}.ht{font-size:14.5px;font-weight:700;color:#1d2733}
 .sg .sn{color:#5b6b7d;font-size:12.5px;word-break:break-all}.sg mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 .sg .more{font:inherit;font-size:12.5px;border:0;background:none;color:var(--blue);cursor:pointer;padding:4px 9px}
@@ -189,6 +189,15 @@ function snip(t,idx,len,any){let a=Math.max(0,idx-30),b=Math.min(t.length,idx+le
  return (a>0?'…':'')+hl(s,any)+(b<t.length?'…':'')}
 function headAt(F,i,o){let it='',ch='';for(const [off,l,tt] of (F.h&&F.h[i])||[]){if(off>o)break;if(l)it=tt;else ch=tt}
  return{it:it||F.ci[i],ch:ch||F.cc[i]}}
+// 같은 항목이 바로 다음 쪽으로 넘어가 이어지면 한 건으로 합침(다음 쪽이 새 항목으로 시작하면 따로)
+function mergeHits(F,f,hits){const out=[];let cur=null;
+ for(const h of hits.slice().sort((a,b)=>a.p-b.p)){
+  const key=h.toc?'':[part(F,f,h.p),h.h.ch,h.h.it].join('|');
+  let same=!!cur&&!!key&&key===cur.key&&!!h.h.it;
+  if(same&&(h.p!==cur.p2+1||F.ci[h.p-1]!==h.h.it))same=false
+  if(same){cur.p2=h.p;if(h.score>cur.best){cur.best=h.score;cur.sn=h.sn}cur.score=Math.max(cur.score,h.score)+1}
+  else{cur={...h,p2:h.p,key,best:h.score};out.push(cur)}}
+ return out}
 async function search(q){q=q.trim();const box=$('sres');lastQ=q;
  if(!q){box.hidden=true;box.innerHTML='';return}
  box.hidden=false;box.innerHTML='<div class="sw">검색 중…</div>';
@@ -201,16 +210,17 @@ async function search(q){q=q.trim();const box=$('sres');lastQ=q;
    const m0=new RegExp(rws[0].source,'i').exec(t),after=t.slice(m0.index,m0.index+60),toc=/[·・.]{5,}|-{6,}/.test(after);
    const h=headAt(F,i,m0.index);any.lastIndex=0;const inTitle=!!h.it&&new RegExp(any.source,'i').test(h.it);
    hits.push({p:i+1,score:n+(inTitle?12:0)-(toc?10:0),toc,h,sn:snip(t,m0.index,m0[0].length,any)})});
-  if(hits.length){hits.sort((a,b)=>b.score-a.score||a.p-b.p);groups.push({F,f,hits});total+=hits.length}}
+  const ms=mergeHits(F,f,hits);
+  if(ms.length){ms.sort((a,b)=>b.score-a.score||a.p-b.p);groups.push({F,f,hits:ms});total+=ms.length}}
  groups.sort((a,b)=>ORDER.indexOf(a.F.k)-ORDER.indexOf(b.F.k)||a.F.f-b.F.f);
  if(!groups.length){box.innerHTML=`<div class="sw">“${esc(q)}” 결과 없음</div>`;return}
  const key=words.slice().sort((a,b)=>b.length-a.length)[0];
  const li=(g,h)=>{const pt=part(g.F,g.f,h.p),ctx=[pt,h.h.ch].filter(Boolean).join(' › ');
   const title=h.toc?'목차':h.h.it?hl(h.h.it,any):'';
-  return `<li tabindex="0" data-k="${g.F.k}" data-f="${g.F.f}" data-p="${h.p}"><span class="pg">${h.p}쪽</span><div class="hb">${ctx?`<div class="hc">${esc(ctx)}</div>`:''}${title?`<div class="ht">${title}</div>`:''}<div class="sn">${h.sn}</div></div></li>`};
- box.innerHTML=`<div class="sum"><span>“${esc(q)}” ${groups.length}개 자료 · ${total}쪽</span><button type="button" id="sclose">닫기</button></div>`+groups.map((g,gi)=>
-  `<div class="sg"><div class="sgh"><b>${esc(SRC[g.F.k]||g.F.k)}</b><span>${esc(g.f.name)}</span><em>${g.hits.length}쪽</em></div>
-  <ul>${g.hits.slice(0,5).map(h=>li(g,h)).join('')}</ul>${g.hits.length>5?`<button type="button" class="more" data-g="${gi}">+ ${g.hits.length-5}쪽 더 보기</button>`:''}</div>`).join('');
+  return `<li tabindex="0" data-k="${g.F.k}" data-f="${g.F.f}" data-p="${h.p}"><span class="pg">${h.p2>h.p?`${h.p}~${h.p2}`:h.p}쪽</span><div class="hb">${ctx?`<div class="hc">${esc(ctx)}</div>`:''}${title?`<div class="ht">${title}</div>`:''}<div class="sn">${h.sn}</div></div></li>`};
+ box.innerHTML=`<div class="sum"><span>“${esc(q)}” ${groups.length}개 자료 · ${total}건</span><button type="button" id="sclose">닫기</button></div>`+groups.map((g,gi)=>
+  `<div class="sg"><div class="sgh"><b>${esc(SRC[g.F.k]||g.F.k)}</b><span>${esc(g.f.name)}</span><em>${g.hits.length}건</em></div>
+  <ul>${g.hits.slice(0,5).map(h=>li(g,h)).join('')}</ul>${g.hits.length>5?`<button type="button" class="more" data-g="${gi}">+ ${g.hits.length-5}건 더 보기</button>`:''}</div>`).join('');
  box._groups=groups;box._key=key;box._li=li}
 $('sform').addEventListener('submit',e=>{e.preventDefault();search($('sq').value)});
 let st;$('sq').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(()=>search($('sq').value),350)});
