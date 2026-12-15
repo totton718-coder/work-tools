@@ -36,20 +36,18 @@ tools/<id>/index.html  저장소 안에 있는 도구 하나
 | sign | 서류 서명 | tools/sign | PDF 서명란(인)·㊞·(서명 또는 인)과 소속·직급·성명 빈칸을 찾아 채움. 스캔본은 표 선·빨간 도장을 지운 뒤 Tesseract(kor, PSM 6)로 판독, 칸 위치는 세로선으로 잡음. 다른 사람 이름이 있는 줄·이미 도장 찍힌 칸은 건너뜀. pdf.js 3.11.174, pdf-lib 1.17.1, tesseract.js 5.1.1 |
 | sogaek | 소액경비 | https://sogaek-app.web.app | 별도 저장소 sogaek-app-source |
 | promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
-| notice | 작업 알림판 | (주소 미등록) | |
-| powermap | PowerMap | (주소 미등록) | 별도 저장소 PowerMap, 비밀번호 잠금 예정 |
 | penote | PENote | https://pe-note.vercel.app | 별도 저장소 PENote |
 
 ## 지금 상태
 - GitHub 저장소 totton718-coder/work-tools(Public)에 올림. 배포 주소: https://totton718-coder.github.io/work-tools/ (Settings → Pages에서 main / root로 켜야 함)
 - 런처(검색, 분류별 격자, 자주 쓰는 도구, 편집 모드에서 숨기기·바로가기 추가)와 서류 서명 도구가 들어가 있음.
-- 작업 알림판·PowerMap은 주소를 아직 모름 → tools.js의 url 채우기.
+- 작업 알림판·PowerMap은 별도 사이트로 운영하기로 해서 도구함에 넣지 않음.
 
 ## 다음 할 일
 - GitHub Pages 켜졌는지 확인하고, 배포된 서류 서명 도구로 실제 서명 넣기 한 번 시험
-- 작업 알림판·PowerMap 주소 넣기
 - 서류 서명: 날짜 칸([2026년 월 일]) 자동 채우기 검토, 실제 서류 몇 건 더 넣어 인식률 확인
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
 - 2026-12-15: 저장소 첫 구성. 런처(index.html, tools.js)와 서류 서명 도구(tools/sign) 추가. 2026 승강기 유지보수 용역 준공서류(스캔 9쪽)로 시험해서 2·3·5쪽 서명란과 소속·직급·성명 칸이 제자리에 들어가는 것을 확인함.
+- 2026-12-15: 작업 알림판·PowerMap은 별도 사이트로 운영하기로 해서 도구 목록에서 뺌.
