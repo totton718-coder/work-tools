@@ -21,6 +21,7 @@ GitHub Pages로 배포하고, 첫 화면(index.html)에서 아이콘을 눌러 �
 index.html             첫 화면(런처). tools.js를 읽어 아이콘 격자를 그림
 tools.js               도구 목록 (window.TOOLS)
 common/profile.js      내 정보(부서·직급·이름) 공용 모듈 WorkProfile.get()/set()/isSet()
+common/org.js          서울시설공단 조직 목록 window.SISUL_ORG ("본부>처·실>팀>관리소" 문자열 배열)
 tools/<id>/index.html  저장소 안에 있는 도구 하나
 .nojekyll              GitHub Pages가 파일을 그대로 쓰게 함
 ```
@@ -34,9 +35,15 @@ tools/<id>/index.html  저장소 안에 있는 도구 하나
 4. 이 파일 아래 작업 기록에 한 줄 남기기.
 
 ## localStorage 키
-- 공용: `work_profile`({dept, rank, name}) — 처음 접속 때 첫 화면에서 입력받고, 머리 띠에 표시. 서류 서명의 부서·직급·성명 칸과 연동
+- 공용: `work_profile`({dept, deptPath, rank, name}) — dept는 부서 이름(예: 상상나라관리소), deptPath는 전체 경로 — 처음 접속 때 첫 화면에서 입력받고, 머리 띠에 표시. 서류 서명의 부서·직급·성명 칸과 연동
 - 런처: `hub_custom`(내가 추가한 바로가기 배열), `hub_hidden`(숨긴 도구 id), `hub_uses`(도구별 누른 횟수)
 - 서류 서명: `sigtool_sig`({url: PNG dataURL, ar: 가로/세로 비}). 예전 `sigtool_org/rank/name`은 work_profile이 없을 때만 읽어 옴
+
+## 조직 목록(common/org.js) 갱신
+- 출처: 공단 홈페이지 전화번호 안내 https://www.sisul.or.kr/open_content/main/organization/organizationPhoneList.do
+- 선택 목록(본부·처·팀)은 페이지의 자바스크립트 배열 `cdorgno`(id, 이름, 상위 id)에 들어 있음.
+- 팀 아래 관리소·센터는 선택 목록에 없고, 팀별 직원 목록 표의 '부서' 칸(예: …>시설팀>상상나라관리소)에만 나옴 → 팀마다 orgno0~3으로 목록을 불러와 부서 칸을 모아야 함.
+- 조직 개편 때 다시 수집해서 org.js를 바꾼다. 마지막 수집: 2026-12-15 (172개, 그중 관리소·센터 30개)
 
 ## 도구 목록
 | id | 이름 | 위치 | 비고 |
@@ -60,4 +67,5 @@ tools/<id>/index.html  저장소 안에 있는 도구 하나
 - 2026-12-15: 저장소 첫 구성. 런처(index.html, tools.js)와 서류 서명 도구(tools/sign) 추가. 2026 승강기 유지보수 용역 준공서류(스캔 9쪽)로 시험해서 2·3·5쪽 서명란과 소속·직급·성명 칸이 제자리에 들어가는 것을 확인함.
 - 2026-12-15: 서울시설공단 느낌으로 디자인 변경(공단 블루·오렌지, 물결 머리 띠, 분류 제목 스타일). 서류 서명 도구 머리 띠도 맞춤.
 - 2026-12-15: 첫 접속 때 내 정보(부서·직급·이름) 입력 창, 첫 화면 머리 띠에 표시·수정. common/profile.js로 서류 서명과 공유. 설명투 문구 정리.
+- 2026-12-15: 부서 입력을 공단 조직 목록에서 검색·단계별 선택으로 고르게 바꿈(common/org.js, 홈페이지에서 숨은 관리소까지 수집). 직접 입력도 가능.
 - 2026-12-15: 작업 알림판·PowerMap은 별도 사이트로 운영하기로 해서 도구 목록에서 뺌.

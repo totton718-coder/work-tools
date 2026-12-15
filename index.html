@@ -63,6 +63,16 @@ dialog input,dialog select{width:100%;font:inherit;font-size:16px;padding:9px 10
 .dlg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .dlg-btns button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#f4f6f9;cursor:pointer}
 .dlg-btns .pri{background:var(--blue);color:#fff;border-color:var(--accent)}
+.org-pick{position:relative}
+.org-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,30,50,.18);max-height:260px;overflow:auto;z-index:5;display:none}
+.org-list.on{display:block}
+.org-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font:inherit;cursor:pointer;line-height:1.35}
+.org-list button:hover,.org-list button.act{background:#eaf2fc}
+.org-list b{font-size:15px;color:var(--ink)}.org-list small{display:block;font-size:12px;color:var(--sub)}
+.org-path{font-size:12px;color:var(--sub);margin-top:5px;min-height:16px}
+.casc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.casc select{font-size:14px;padding:7px 8px}
+details.step{margin-top:6px}details.step summary{font-size:13px;color:var(--blue);cursor:pointer}
 footer{text-align:center;color:#7d8ba0;font-size:13px;padding:22px 20px 30px;border-top:1px solid var(--line);margin-top:10px}
 footer b{color:var(--deep);font-weight:600}
 </style></head><body>
@@ -74,7 +84,10 @@ footer b{color:var(--deep);font-weight:600}
 <div class="toast" id="toast"></div>
 <dialog id="pdlg"><form method="dialog" id="pform">
  <h3>내 정보</h3>
- <label for="pdept">부서</label><input id="pdept" placeholder="예: 서울상상나라관리소" maxlength="30">
+ <label for="pdept">부서</label>
+ <div class="org-pick"><input id="pdept" placeholder="부서 검색 (예: 상상나라, 시설팀)" maxlength="40" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="orglist"><div class="org-list" id="orglist" role="listbox"></div></div>
+ <div class="org-path" id="orgpath"></div>
+ <details class="step"><summary>단계별 선택</summary><div class="casc" id="casc"></div></details>
  <label for="prank">직급</label><input id="prank" placeholder="예: 설비5급" maxlength="20">
  <label for="pname">이름</label><input id="pname" required maxlength="10">
  <div class="dlg-btns"><button type="button" id="pcancel">나중에</button><button class="pri">저장</button></div>
@@ -89,6 +102,7 @@ footer b{color:var(--deep);font-weight:600}
  <div class="dlg-btns"><button type="button" id="cancel">취소</button><button class="pri" id="ok">추가</button></div>
 </form></dialog>
 <script src="common/profile.js"></script>
+<script src="common/org.js"></script>
 <script src="tools.js"></script>
 <script>
 {
@@ -164,15 +178,44 @@ $('cancel').onclick=()=>$('dlg').close();
 $('form').addEventListener('submit',e=>{e.preventDefault();let url=$('furl').value.trim();if(!/^https?:\/\//.test(url))url='https://'+url;
  custom.push({id:'c'+Date.now(),name:$('fname').value.trim(),url,desc:'내가 추가한 바로가기',icon:pick.icon,color:pick.color,category:$('fcat').value});
  store.set('custom',custom);$('dlg').close();render();toast('추가했어요.')});
+// 부서 선택
+const ORG=(window.SISUL_ORG||[]).map(p=>({p,seg:p.split('>')}));
+let deptPath='';
+function score(o,q){const last=o.seg[o.seg.length-1].replace(/\s/g,''),all=o.p.replace(/[\s>]/g,'');
+ if(last===q)return 0;if(last.startsWith(q))return 1;if(last.includes(q))return 2;if(all.includes(q))return 3;
+ let i=0;for(const c of all){if(c===q[i])i++;if(i===q.length)return 4}return -1}
+let act=-1,res=[];
+function showList(){const q=$('pdept').value.replace(/\s/g,'');const L=$('orglist');
+ if(!q){L.classList.remove('on');$('pdept').setAttribute('aria-expanded','false');return}
+ let R=ORG.map(o=>({o,s:score(o,q)})).filter(x=>x.s>=0);if(R.some(x=>x.s<4))R=R.filter(x=>x.s<4);res=R.sort((a,b)=>a.s-b.s||a.o.seg.length-b.o.seg.length).slice(0,8).map(x=>x.o);act=-1;
+ L.innerHTML=res.length?res.map((o,i)=>`<button type="button" role="option" data-i="${i}"><b>${esc(o.seg[o.seg.length-1])}</b><small>${esc(o.seg.slice(0,-1).join(' › '))}</small></button>`).join(''):'<button type="button" disabled><small>목록에 없음 · 입력한 이름 그대로 저장</small></button>';
+ L.classList.add('on');$('pdept').setAttribute('aria-expanded','true')}
+function pickOrg(path){deptPath=path;const seg=path.split('>');$('pdept').value=seg[seg.length-1];$('orgpath').textContent=seg.join(' › ');$('orglist').classList.remove('on');drawCasc(seg)}
+$('pdept').addEventListener('input',()=>{deptPath='';$('orgpath').textContent='';showList()});
+$('pdept').addEventListener('focus',showList);
+$('pdept').addEventListener('keydown',e=>{const L=$('orglist');if(!L.classList.contains('on'))return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,Math.min(res.length-1,act+(e.key==='ArrowDown'?1:-1)));[...L.children].forEach((b,i)=>b.classList.toggle('act',i===act))}
+ else if(e.key==='Enter'&&res.length){e.preventDefault();pickOrg(res[Math.max(act,0)].p)}else if(e.key==='Escape'){e.preventDefault();L.classList.remove('on')}});
+$('orglist').addEventListener('mousedown',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();pickOrg(res[+b.dataset.i].p)}});
+$('pdept').addEventListener('blur',()=>setTimeout(()=>$('orglist').classList.remove('on'),120));
+const LV=['본부','처·실','팀','관리소'];
+function kids(prefix){const n=prefix.length;return [...new Set(ORG.filter(o=>o.seg.length===n+1&&prefix.every((x,i)=>o.seg[i]===x)).map(o=>o.seg[n]))]}
+function drawCasc(sel){sel=sel||[];let h='',prefix=[];
+ for(let l=0;l<4;l++){const k=kids(prefix);if(!k.length)break;
+  h+=`<select data-l="${l}" aria-label="${LV[l]}"><option value="">${LV[l]} 선택</option>${k.map(x=>`<option${sel[l]===x?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  if(!sel[l])break;prefix=[...prefix,sel[l]]}
+ $('casc').innerHTML=h}
+$('casc').addEventListener('change',e=>{const l=+e.target.dataset.l,sel=[...$('casc').querySelectorAll('select')].slice(0,l+1).map(s=>s.value);
+ if(!sel[l]){drawCasc(sel.slice(0,l));return}pickOrg(sel.join('>'))});
 // 내 정보
 function showMe(){const p=WorkProfile.get(),b=$('me');
  if(!p.name){b.hidden=false;b.innerHTML='<b>내 정보 입력</b>';$('foot').textContent='업무 도구함';return}
- b.hidden=false;b.innerHTML=`<b>${esc(p.name)}</b><span>${esc([p.rank,p.dept].filter(Boolean).join(' · '))}</span><em>수정</em>`;
+ b.hidden=false;b.title=p.deptPath?p.deptPath.split('>').join(' › '):'';b.innerHTML=`<b>${esc(p.name)}</b><span>${esc([p.rank,p.dept].filter(Boolean).join(' · '))}</span><em>수정</em>`;
  $('foot').textContent=(p.dept?p.dept+' ':'')+'업무 도구함'}
-function openMe(first){const p=WorkProfile.get();$('pdept').value=p.dept;$('prank').value=p.rank;$('pname').value=p.name;$('pcancel').textContent=first?'나중에':'취소';$('pdlg').showModal();(first?$('pdept'):$('pname')).focus()}
+function openMe(first){const p=WorkProfile.get();$('pdept').value=p.dept;deptPath=p.deptPath||'';$('orgpath').textContent=deptPath?deptPath.split('>').join(' › '):'';drawCasc(deptPath?deptPath.split('>'):[]);$('prank').value=p.rank;$('pname').value=p.name;$('pcancel').textContent=first?'나중에':'취소';$('pdlg').showModal();(first?$('pdept'):$('pname')).focus()}
 $('me').onclick=()=>openMe(false);
 $('pcancel').onclick=()=>$('pdlg').close();
-$('pform').addEventListener('submit',e=>{e.preventDefault();WorkProfile.set({dept:$('pdept').value,rank:$('prank').value,name:$('pname').value});$('pdlg').close();showMe();toast('저장했어요.')});
+$('pform').addEventListener('submit',e=>{e.preventDefault();WorkProfile.set({dept:$('pdept').value,deptPath,rank:$('prank').value,name:$('pname').value});$('pdlg').close();showMe();toast('저장했어요.')});
 showMe();
 render();
 if(!WorkProfile.isSet()&&!sessionStorage.getItem('hub_asked')){try{sessionStorage.setItem('hub_asked','1')}catch(e){}openMe(true)}
