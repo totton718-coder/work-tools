@@ -167,12 +167,38 @@ def pdf_sections(path):
             s = " ".join((pg.extract_text() or "").split())
         except Exception:
             continue
-        for k, w in (("토목", "토목부문"), ("건축", "건축부문"), ("기계", "기계설비부문")):
+        for k, w in (("토목", "토목부문"), ("건축", "건축부문"), ("기계", "기계설비부문"), ("유지관리", "유지관리부문")):
             if k not in out and s.startswith(w) and "제1장" in s[:60]:
                 out[k] = i + 1
         if "조경" not in out and re.match(r"(\d+\s+)?제\s*\d+\s*장\s*조\s*경\s*공\s*사", s):
             out["조경"] = i + 1
     return out
+
+
+def build_search(sources):
+    """통합 검색용: 각 PDF(엑셀은 미리보기 PDF)의 쪽별 글자를 search.json으로 저장."""
+    try:
+        import pypdfium2 as pdfium
+    except Exception as e:  # noqa: BLE001
+        print("  검색 목록 생략(pypdfium2 없음)", e)
+        return
+    files = []
+    for key, s in sources.items():
+        for i, f in enumerate(s.get("files", [])):
+            path = f.get("path") if f.get("ext") == "pdf" else f.get("preview")
+            if not path or not (DATA.parent / path).exists():
+                continue
+            try:
+                doc = pdfium.PdfDocument(str(DATA.parent / path))
+                pages = [re.sub(r"\s+", " ", doc[n].get_textpage().get_text_range()).strip() for n in range(len(doc))]
+                doc.close()
+            except Exception as e:  # noqa: BLE001
+                print("  검색 목록 실패", path, e)
+                continue
+            files.append({"k": key, "f": i, "p": pages})
+    (DATA.parent / "search.json").write_text(json.dumps({"files": files}, ensure_ascii=False, separators=(",", ":")),
+                                             encoding="utf-8")
+    print(f"  검색 목록: 파일 {len(files)}개, {sum(len(x['p']) for x in files)}쪽")
 
 
 # ---------- 기관별 ----------
@@ -424,6 +450,7 @@ def main():
     DATA.parent.mkdir(parents=True, exist_ok=True)
     DATA.write_text(json.dumps({"checked_at": now, "sources": out}, ensure_ascii=False, indent=1) + "\n",
                     encoding="utf-8")
+    build_search(out)
     return 0
 
 

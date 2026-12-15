@@ -69,10 +69,29 @@ dialog::backdrop{background:rgba(10,20,40,.55)}
 .sheet .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .sheet table{border-collapse:collapse;font-size:12.5px}
 .sheet td{border:1px solid #d6dde7;padding:3px 6px;white-space:nowrap}
+.sbar{display:flex;gap:8px;margin:22px 0 0}
+.sbar input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border:2px solid #c7d6ea;border-radius:12px;background:#fff}
+.sbar input:focus{outline:none;border-color:var(--blue)}
+.sbar button{font:inherit;font-size:15px;padding:0 18px;border-radius:12px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+#sres{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px 10px}
+#sres .sw{padding:12px 2px;color:var(--sub);font-size:14px}
+#sres .sum{display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;font-size:13px;color:var(--sub)}
+#sres .sum button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#f5f8fc;border-radius:7px;padding:3px 10px;cursor:pointer}
+.sg{border-top:1px solid var(--line);padding:10px 0 4px}
+.sgh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sgh b{font-size:15px;color:var(--deep)}.sgh span{font-size:12.5px;color:var(--sub)}.sgh em{font-style:normal;font-size:12px;color:var(--blue);margin-left:auto}
+.sg ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.sg li{display:flex;gap:10px;align-items:baseline;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13.5px;line-height:1.5}
+.sg li:hover,.sg li:focus-visible{background:#eef4fc;outline:none}
+.sg .pg{flex:none;min-width:86px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.sg .sn{color:#3a4654;word-break:break-all}.sg mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
+.sg .more{font:inherit;font-size:12.5px;border:0;background:none;color:var(--blue);cursor:pointer;padding:4px 9px}
 .x{align-self:flex-start;font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
 </style></head><body>
 <header><a href="../../">← 업무 도구함</a><h1>원가 기준자료</h1><p id="meta">불러오는 중…</p></header>
 <main>
+ <form class="sbar" id="sform" role="search"><input id="sq" type="search" placeholder="품셈 통합 검색 (예: 터파기)" autocomplete="off" aria-label="품셈 통합 검색"><button>검색</button></form>
+ <div id="sres" hidden></div>
  <h2>직렬별 표준품셈</h2>
  <div class="grid" id="g1"></div>
  <h2>공통 기준</h2>
@@ -117,7 +136,7 @@ function wide(){const key='kict_pumsem',s=S[key];if(!s)return '';const L=s.lates
  <div class="btns"><button class="btn pri" data-open="${key}" data-kind="건설공사">원문보기</button>${dlOf(key)}</div></div>`}
 function render(){$('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n)).join('')+wide();$('g2').innerHTML=COMMON.map(([k,key])=>card(k,key,'')).join('')}
 let cur=null,curKind='';
-function open(key,kind){const s=S[key];if(!s)return;cur=key;curKind=kind;const L=s.latest||{},files=s.files||[];
+function open(key,kind,o){const s=S[key];if(!s)return;cur=key;curKind=kind;const L=s.latest||{},files=s.files||[];
  seen[key]=L.url;saveSeen();
  $('side').innerHTML=`<button class="x" id="close">← 닫기</button><div><div class="meta">${esc(kind)} · ${esc(s.org)}</div><h3>${ttl(L.title||s.name)}</h3><div class="meta">게시 <b>${esc((L.date||'-').replace(/-/g,'.'))}</b></div></div>
  ${s.body?`<div class="body">${esc(s.body)}</div>`:''}
@@ -126,12 +145,12 @@ function open(key,kind){const s=S[key];if(!s)return;cur=key;curKind=kind;const L
   :`<li><div class="nm">${esc(f.name)}</div><div class="sz">받기 실패 · <a href="${esc(f.src)}" target="_blank" rel="noopener">원본에서 받기</a></div></li>`).join('')}</ul>`:''}
  <div class="links">${L.url?`<a href="${esc(L.url)}" target="_blank" rel="noopener">공고 원문 페이지 ↗</a>`:''}<a href="${esc(s.board)}" target="_blank" rel="noopener">${esc(s.org)} 게시판 ↗</a></div>
  ${status(s)}`;
- const m=mainFile(s);if(m)view(files.indexOf(m));else $('pane').innerHTML=`<div class="msg">원본 사이트에서만 열람 가능<br><a class="btn pri" href="${esc(L.url||s.board)}" target="_blank" rel="noopener">원본 사이트에서 보기 ↗</a></div>`;
+ const m=mainFile(s);if(o&&o.fi!=null&&files[o.fi])view(o.fi,false,o);else if(m)view(files.indexOf(m));else $('pane').innerHTML=`<div class="msg">원본 사이트에서만 열람 가능<br><a class="btn pri" href="${esc(L.url||s.board)}" target="_blank" rel="noopener">원본 사이트에서 보기 ↗</a></div>`;
  $('dlg').showModal();render()}
-function view(i,asTable){const s=S[cur],f=(s.files||[])[i];if(!f)return;
+function view(i,asTable,o={}){const s=S[cur],f=(s.files||[])[i];if(!f)return;
  document.querySelectorAll('.flist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));
  const pdf=f.ext==='pdf'?f.path:f.preview;
- if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(f.name.replace(/\.xlsx?$/i,'.pdf'))}${f.fit?'&fit='+f.fit.join(','):''}${f.sections&&f.sections[curKind]?'&page='+f.sections[curKind]:''}" title="${esc(f.name)}"></iframe>`;
+ if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(f.name.replace(/\.xlsx?$/i,'.pdf'))}${f.fit&&!(o.page>1)?'&fit='+f.fit.join(','):''}${o.page?'&page='+o.page:f.sections&&f.sections[curKind]?'&page='+f.sections[curKind]:''}${o.q?'&q='+encodeURIComponent(o.q):''}" title="${esc(f.name)}"></iframe>`;
  else if(/xlsx?$/.test(f.ext))sheet(f);
  else $('pane').innerHTML=`<div class="msg">${esc(f.name)}<br>${f.ext==='zip'?'압축 파일':'한글(HWP) 파일'} · 미리보기 불가<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}
 let XLSX_P=null;
@@ -152,6 +171,49 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.card'))open(e.target.dataset.open,e.target.dataset.kind)});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('dlg').addEventListener('close',()=>{$('pane').innerHTML='';cur=null});
+/* 통합 검색 */
+const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈'};
+const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul'];
+let IDX=null,idxP=null,lastQ='';
+function loadIdx(){if(!idxP)idxP=fetch('search.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>IDX=j.files).catch(e=>{idxP=null;throw e});return idxP}
+const rxEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const wordRx=w=>[...w].map(rxEsc).join('\\s*');
+function part(F,f,pg){if(F.k!=='kict_pumsem'||!f.sections)return '';const sc=f.sections;let n='공통부문';
+ for(const [nm,k] of [['토목부문','토목'],['건축부문','건축'],['기계설비부문','기계'],['유지관리부문','유지관리']])if(sc[k]&&pg>=sc[k])n=nm;return n+' · '}
+function snip(t,first,any){const m=first.exec(t);first.lastIndex=0;if(!m)return esc(t.slice(0,90));
+ let a=Math.max(0,m.index-40),b=Math.min(t.length,m.index+m[0].length+60),s=t.slice(a,b).replace(/[·・.]{4,}|-{5,}|…{2,}/g,' … ');
+ let out='',k=0;for(const x of s.matchAll(any)){out+=esc(s.slice(k,x.index))+'<mark>'+esc(x[0])+'</mark>';k=x.index+x[0].length}
+ return (a>0?'…':'')+out+esc(s.slice(k))+(b<t.length?'…':'')}
+async function search(q){q=q.trim();const box=$('sres');lastQ=q;
+ if(!q){box.hidden=true;box.innerHTML='';return}
+ box.hidden=false;box.innerHTML='<div class="sw">검색 중…</div>';
+ try{await loadIdx()}catch(e){box.innerHTML='<div class="sw">검색 목록을 불러오지 못함</div>';return}
+ if(q!==lastQ)return;
+ const words=q.split(/\s+/).filter(Boolean),rws=words.map(w=>new RegExp(wordRx(w),'g')),any=new RegExp(words.map(wordRx).join('|'),'g');
+ const groups=[];let total=0;
+ for(const F of IDX){const s=S[F.k],f=s&&s.files&&s.files[F.f];if(!f)continue;const hits=[];
+  F.p.forEach((t,i)=>{let n=0;for(const r of rws){const m=t.match(r);if(!m)return;n+=m.length}
+   const m0=new RegExp(rws[0].source).exec(t),before=t.slice(Math.max(0,m0.index-16),m0.index),after=t.slice(m0.index,m0.index+60);
+   const head=/\d+(-\d+)+\s*$/.test(before),toc=/[·・.]{5,}|-{6,}/.test(after);
+   hits.push({p:i+1,score:n+(head?6:0)-(toc?8:0),n,sn:snip(t,new RegExp(rws[0].source,'g'),any)})});
+  if(hits.length){hits.sort((a,b)=>b.score-a.score||a.p-b.p);groups.push({F,f,hits});total+=hits.length}}
+ groups.sort((a,b)=>ORDER.indexOf(a.F.k)-ORDER.indexOf(b.F.k)||a.F.f-b.F.f);
+ if(!groups.length){box.innerHTML=`<div class="sw">“${esc(q)}” 결과 없음</div>`;return}
+ const key=words.slice().sort((a,b)=>b.length-a.length)[0];
+ box.innerHTML=`<div class="sum"><span>“${esc(q)}” ${groups.length}개 자료 · ${total}쪽</span><button type="button" id="sclose">닫기</button></div>`+groups.map((g,gi)=>{
+  const li=h=>`<li tabindex="0" data-k="${g.F.k}" data-f="${g.F.f}" data-p="${h.p}"><span class="pg">${part(g.F,g.f,h.p)}${h.p}쪽</span><span class="sn">${h.sn}</span></li>`;
+  return `<div class="sg"><div class="sgh"><b>${esc(SRC[g.F.k]||g.F.k)}</b><span>${esc(g.f.name)}</span><em>${g.hits.length}쪽</em></div>
+  <ul>${g.hits.slice(0,5).map(li).join('')}</ul>${g.hits.length>5?`<button type="button" class="more" data-g="${gi}">+ ${g.hits.length-5}쪽 더 보기</button>`:''}</div>`}).join('');
+ box._groups=groups;box._key=key}
+$('sform').addEventListener('submit',e=>{e.preventDefault();search($('sq').value)});
+let st;$('sq').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(()=>search($('sq').value),350)});
+$('sq').addEventListener('focus',()=>{loadIdx().catch(()=>{})},{once:true});
+$('sres').addEventListener('click',e=>{const box=$('sres');
+ if(e.target.id==='sclose'){$('sq').value='';search('');return}
+ const mb=e.target.closest('.more');if(mb){const g=box._groups[+mb.dataset.g],ul=mb.previousElementSibling;
+  ul.innerHTML+=g.hits.slice(5).map(h=>`<li tabindex="0" data-k="${g.F.k}" data-f="${g.F.f}" data-p="${h.p}"><span class="pg">${part(g.F,g.f,h.p)}${h.p}쪽</span><span class="sn">${h.sn}</span></li>`).join('');mb.remove();return}
+ const li=e.target.closest('li[data-k]');if(li)open(li.dataset.k,SRC[li.dataset.k]||'',{fi:+li.dataset.f,page:+li.dataset.p,q:box._key})});
+$('sres').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('li[data-k]'))e.target.click()});
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{S=j.sources||{};$('meta').textContent=`마지막 확인 ${j.checked_at} · 매주 월요일 자동 확인`;render()})
  .catch(()=>{$('meta').textContent='자료를 불러오지 못함';$('g1').innerHTML='<div class="empty">data.json 없음</div>'});
 }

@@ -65,7 +65,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | id | 이름 | 위치 | 비고 |
 |---|---|---|---|
 | sign | 서류 서명 | tools/sign | PDF 서명란(인)·㊞·(서명 또는 인)과 소속·직급·성명 빈칸을 찾아 채움. 스캔본은 표 선·빨간 도장을 지운 뒤 Tesseract로 세 번 판독해 합침: ①표 칸 판독(가로·세로선으로 칸을 찾아 칸마다 3배 확대, PSM 7 — 작은 표 글자에 가장 확실, 브라우저마다 결과가 달라지는 문제 대응) ②페이지 2배 ③원래 크기(PSM 6), 칸 위치는 세로선(행 높이가 낮아도 잡도록 최소 28px, 글자 획은 길이로 걸러냄)으로 잡음. 자주 틀리는 라벨(속촉·청명·적책 등)도 인식. 이미 내 이름이 적힌 칸은 글자 안 넣음. 넣는 글자 크기는 표 칸 높이의 50%(14~36px)로 맞추고 칸 너비를 넘으면 줄임(cellRows). 다른 사람 이름이 있는 줄·이미 도장 찍힌 칸은 건너뜀. pdf.js 3.11.174, pdf-lib 1.17.1, tesseract.js 5.1.1 |
-| cost | 원가 기준 | tools/cost | 위 줄 전기·소방·통신 카드, 아래 '건설공사' 넓은 카드 안에 기계·건축·토목·조경(같은 건설공사 표준품셈, 누르면 해당 부문 첫 쪽: data.json files[].sections, check_cost.py의 pdf_sections가 pypdf로 찾음, viewer.html ?page=) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 Actions에서 LibreOffice로 원본 인쇄 모양 PDF(<번호>.preview.pdf)로 변환해 viewer로 보여 주고 열면 표 영역이 화면에 꽉 차게 맞춤(content_box가 찾은 files[].fit → viewer.html ?fit=), hwp·zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
+| cost | 원가 기준 | tools/cost | 맨 위 '품셈 통합 검색': Actions가 매주 모든 PDF(엑셀은 미리보기 PDF)의 쪽별 글자를 tools/cost/search.json(약 7MB, 압축 전송 1.2MB)으로 만들고(check_cost.py build_search, pypdfium2), 페이지는 처음 검색창을 누를 때 불러와 브라우저에서 검색(띄어쓰기 무시, 여러 단어는 모두 포함). 결과는 자료별로 묶고 본문 항목(번호 붙은 제목) 위·목차 아래로 정렬, 건설공사는 부문 표시. 누르면 보기 창이 그 쪽(?page=)에서 열리고 검색어 강조(?q=). 위 줄 전기·소방·통신 카드, 아래 '건설공사' 넓은 카드 안에 기계·건축·토목·조경(같은 건설공사 표준품셈, 누르면 해당 부문 첫 쪽: data.json files[].sections, check_cost.py의 pdf_sections가 pypdf로 찾음, viewer.html ?page=) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 Actions에서 LibreOffice로 원본 인쇄 모양 PDF(<번호>.preview.pdf)로 변환해 viewer로 보여 주고 열면 표 영역이 화면에 꽉 차게 맞춤(content_box가 찾은 files[].fit → viewer.html ?fit=), hwp·zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
 | mail | 웹메일 | https://mail.sisul.or.kr/ | 바로가기만. 자동 로그인은 브라우저 비밀번호 저장 기능 사용. 확장 프로그램 방식은 만들었다가 여러 직원이 쓰기엔 설치가 번거로워 보류·삭제(필요하면 커밋 51c5fae에서 extensions/mail-login 복원, 크롬 웹 스토어 비공개 등록 검토) |
 | sogaek | 소액경비 | https://sogaek-app.web.app | 별도 저장소 sogaek-app-source |
 | promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
@@ -84,6 +84,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-16: 원가 기준에 품셈 통합 검색 추가. 17개 파일 모두 글자 있는 PDF 확인(그림·간지 일부 쪽만 글자 없음). '터파기' 9개 자료 292쪽, 검색 0.2초. 건설공사 부문에 유지관리부문(911쪽) 추가.
 - 2026-12-16: 웹메일 자동 로그인 확장 프로그램 보류 — 사용자 판단(여러 직원이 쓰기엔 설치가 번거로움). 저장소에서 삭제, 커밋 51c5fae에 남아 있음.
 - 2026-12-16: 웹메일 자동 로그인 확장 프로그램(extensions/mail-login, MV3) 추가. 회사 PC에 확장 설치 가능 확인(사용자). 가짜 로그인 페이지로 저장·암호화·자동 로그인·반복 방지·끄기 시험 통과. 웹메일 로그인은 암호화 없는 단순 POST(https://mail.sisul.or.kr/cocomail/login_f.nvd).
 - 2026-12-16: 웹메일 바로가기 추가(일정·소통, mail 아이콘 새로 추가).

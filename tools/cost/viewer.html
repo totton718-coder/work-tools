@@ -48,7 +48,7 @@ function fitBox(){const f=(P.get('fit')||'').split(',').map(Number);if(f.length!
  const s=Math.min(cw/(bw*k),ch/(bh*k));v.currentScale=s;
  const left=x0+f[0]*W-((cw+pad*2)/(s*k)-bw)/2,top=y1-f[1]*H+((ch+pad*2)/(s*k)-bh)/2;
  v.scrollPageIntoView({pageNumber:1,destArray:[null,{name:'XYZ'},left,top,null],allowNegativeOffset:true});return true}
-bus.on('pagesinit',()=>{if(!fitBox())setZoom(P.get('zoom')||'1');const pn=+P.get('page');if(pn>1)v.currentPageNumber=pn;const m=$('msg');if(m)m.remove()});
+bus.on('pagesinit',()=>{if(!fitBox())setZoom(P.get('zoom')||'1');const pn=+P.get('page');if(pn>1)v.currentPageNumber=pn;const qq=P.get('q');if(qq){$('q').value=qq;setTimeout(()=>bus.dispatch('find',{source:window,type:'',query:qq,caseSensitive:false,entireWord:false,highlightAll:true,findPrevious:false}),400)}const m=$('msg');if(m)m.remove()});
 bus.on('pagechanging',e=>{$('pg').value=e.pageNumber});
 bus.on('scalechanging',e=>{const z=$('zoom'),pv=e.presetValue||String(e.scale);
  if([...z.options].some(o=>o.value===pv&&!o.hidden))z.value=pv;else{const c=z.querySelector('[value=custom]');c.textContent=Math.round(e.scale*100)+'%';c.hidden=false;z.value='custom'}});
