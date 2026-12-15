@@ -400,7 +400,13 @@
      "path": "files/pps/1.xlsx",
      "size": 97501,
      "ext": "xlsx",
-     "preview": "files/pps/1.preview.pdf"
+     "preview": "files/pps/1.preview.pdf",
+     "fit": [
+      0.0202,
+      0.1342,
+      0.9786,
+      0.8758
+     ]
     },
     {
      "name": "건축공사 간접공사비 적용기준(260413).xlsx",
@@ -408,7 +414,13 @@
      "path": "files/pps/2.xlsx",
      "size": 93557,
      "ext": "xlsx",
-     "preview": "files/pps/2.preview.pdf"
+     "preview": "files/pps/2.preview.pdf",
+     "fit": [
+      0.0249,
+      0.1342,
+      0.9739,
+      0.8758
+     ]
     },
     {
      "name": "국가유산 수리 간접공사비 적용기준(260413).xlsx",
@@ -416,7 +428,13 @@
      "path": "files/pps/3.xlsx",
      "size": 86549,
      "ext": "xlsx",
-     "preview": "files/pps/3.preview.pdf"
+     "preview": "files/pps/3.preview.pdf",
+     "fit": [
+      0.0249,
+      0.1376,
+      0.9739,
+      0.8725
+     ]
     }
    ],
    "body": ""

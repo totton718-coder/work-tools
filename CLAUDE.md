@@ -65,7 +65,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | id | 이름 | 위치 | 비고 |
 |---|---|---|---|
 | sign | 서류 서명 | tools/sign | PDF 서명란(인)·㊞·(서명 또는 인)과 소속·직급·성명 빈칸을 찾아 채움. 스캔본은 표 선·빨간 도장을 지운 뒤 Tesseract(kor, PSM 6)로 판독, 칸 위치는 세로선으로 잡음. 다른 사람 이름이 있는 줄·이미 도장 찍힌 칸은 건너뜀. pdf.js 3.11.174, pdf-lib 1.17.1, tesseract.js 5.1.1 |
-| cost | 원가 기준 | tools/cost | 위 줄 전기·소방·통신 카드, 아래 '건설공사' 넓은 카드 안에 기계·건축·토목·조경(같은 건설공사 표준품셈, 누르면 해당 부문 첫 쪽: data.json files[].sections, check_cost.py의 pdf_sections가 pypdf로 찾음, viewer.html ?page=) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 Actions에서 LibreOffice로 원본 인쇄 모양 PDF(<번호>.preview.pdf)로 변환해 viewer로 보여 주고 쪽 맞춤으로 시작(여백은 crop_pdf로 잘라 둠), hwp·zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
+| cost | 원가 기준 | tools/cost | 위 줄 전기·소방·통신 카드, 아래 '건설공사' 넓은 카드 안에 기계·건축·토목·조경(같은 건설공사 표준품셈, 누르면 해당 부문 첫 쪽: data.json files[].sections, check_cost.py의 pdf_sections가 pypdf로 찾음, viewer.html ?page=) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 Actions에서 LibreOffice로 원본 인쇄 모양 PDF(<번호>.preview.pdf)로 변환해 viewer로 보여 주고 열면 표 영역이 화면에 꽉 차게 맞춤(content_box가 찾은 files[].fit → viewer.html ?fit=), hwp·zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
 | sogaek | 소액경비 | https://sogaek-app.web.app | 별도 저장소 sogaek-app-source |
 | promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
 | penote | PENote | https://pe-note.vercel.app | 별도 저장소 PENote |
@@ -83,6 +83,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-15: 제비율 보기 수정 — 여백 자르기 취소(원본 쪽 그대로), 대신 표 영역(fit)을 찾아 원문보기 때 그 영역이 화면에 꽉 차게 배율·위치를 잡음.
 - 2026-12-15: 원가 기준 카드에 게시일 강조(오른쪽 위 파란 날짜), 제목 끝 괄호는 아랫줄로. 제비율 미리보기 PDF는 여백을 잘라(crop_pdf, CropBox) '쪽 맞춤'으로 표 전체가 한 화면에 보이게 시작, 표로 보기 버튼 삭제.
 - 2026-12-15: 원가 기준 직렬 배치 변경(전기·소방·통신 3칸 + 건설공사 묶음 카드에 기계·건축·토목·조경). 각 부문 첫 쪽(조경 147·토목 361·건축 623·기계 699쪽)에서 열림, 개정 시 Actions가 쪽수 다시 찾음.
 - 2026-12-15: 소방 품셈 수동 갱신(2026년 적용, 본문 PDF+대비표 2개, 부록 점검표는 내려받기 실패로 제외). 수동 값은 자동 확인 실패에도 유지되게 함. 제비율 보기 기본 배율 130%(viewer.html ?zoom).

@@ -75,32 +75,21 @@ def disp_name(r, fallback):
     return raw.replace("+", " ").strip()
 
 
-def crop_pdf(path, pad=8):
-    """빈 여백을 잘라 표 부분만 남긴다(CropBox). 보기 창에서 '쪽 맞춤'이 곧 표 맞춤이 되도록."""
+def content_box(path):
+    """첫 쪽에서 내용(표)이 있는 영역을 쪽 크기 대비 비율 [왼, 위, 오른, 아래]로. 보기 창이 그 영역을 화면에 꽉 차게 맞춘다."""
     try:
         import pypdfium2 as pdfium
-        from pypdf import PdfReader, PdfWriter
         doc = pdfium.PdfDocument(str(path))
-        boxes = []
-        for i in range(len(doc)):
-            img = doc[i].render(scale=1).to_pil().convert("L")
-            bb = img.point(lambda v: 255 if v < 240 else 0).getbbox()
-            boxes.append((bb, img.size))
+        img = doc[0].render(scale=1).to_pil().convert("L")
         doc.close()
-        r = PdfReader(str(path))
-        w = PdfWriter()
-        for pg, (bb, (iw, ih)) in zip(r.pages, boxes):
-            if bb:
-                x0, y0 = float(pg.mediabox.left), float(pg.mediabox.bottom)
-                sx, sy = float(pg.mediabox.width) / iw, float(pg.mediabox.height) / ih
-                l, t_, rr, b = bb
-                pg.cropbox.lower_left = (x0 + max(l * sx - pad, 0), y0 + max((ih - b) * sy - pad, 0))
-                pg.cropbox.upper_right = (x0 + min(rr * sx + pad, iw * sx), y0 + min((ih - t_) * sy + pad, ih * sy))
-            w.add_page(pg)
-        with open(path, "wb") as fh:
-            w.write(fh)
-    except Exception as e:  # noqa: BLE001
-        print("  여백 자르기 실패", path, e)
+        bb = img.point(lambda v: 255 if v < 240 else 0).getbbox()
+        if not bb:
+            return None
+        w, h = img.size
+        return [round(bb[0] / w, 4), round(bb[1] / h, 4), round(bb[2] / w, 4), round(bb[3] / h, 4)]
+    except Exception as ex:  # noqa: BLE001
+        print("  내용 영역 찾기 실패", path, ex)
+        return None
 
 
 def to_pdf(src):
@@ -117,7 +106,6 @@ def to_pdf(src):
         made = tmp / (src.stem + ".pdf")
         if made.exists() and made.stat().st_size > 1024:
             made.replace(out)
-            crop_pdf(out)
             return out
     except Exception as e:  # noqa: BLE001
         print("  변환 실패", src.name, e)
@@ -419,6 +407,11 @@ def main():
                        body=prev.get("body", ""), changed_at=prev.get("changed_at", ""), last_ok=prev.get("last_ok", ""))
             if prev.get("manual_at"):  # 사람이 넣은 값은 자동 확인이 실패해도 '수동 확인'으로 유지
                 rec.update(status="manual", manual_at=prev["manual_at"])
+        for f in rec.get("files", []):  # 엑셀 미리보기: 표 영역 맞춤 정보
+            if f.get("preview") and not f.get("fit"):
+                fit = content_box(DATA.parent / f["preview"])
+                if fit:
+                    f["fit"] = fit
         if key == "kict_pumsem":  # 직렬 카드가 해당 부문 첫 쪽에서 열리도록
             for f in rec.get("files", []):
                 if f.get("ext") == "pdf" and f.get("path") and not f.get("sections"):

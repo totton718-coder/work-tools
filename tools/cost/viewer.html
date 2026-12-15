@@ -42,7 +42,13 @@ const find=new pdfjsViewer.PDFFindController({eventBus:bus,linkService:link});
 const v=new pdfjsViewer.PDFViewer({container:$('wrap'),viewer:$('viewer'),eventBus:bus,linkService:link,findController:find,textLayerMode:1,removePageBorders:true});
 link.setViewer(v);
 const setZoom=val=>{v.currentScaleValue=val};
-bus.on('pagesinit',()=>{setZoom(P.get('zoom')||'1');const pn=+P.get('page');if(pn>1)v.currentPageNumber=pn;const m=$('msg');if(m)m.remove()});
+function fitBox(){const f=(P.get('fit')||'').split(',').map(Number);if(f.length!==4||f.some(isNaN))return false;
+ const pv=v.getPageView(0);if(!pv||!pv.pdfPage)return false;const [x0,y0,x1,y1]=pv.pdfPage.view,W=x1-x0,H=y1-y0,k=96/72,pad=16;
+ const cw=$('wrap').clientWidth-pad*2,ch=$('wrap').clientHeight-pad*2,bw=(f[2]-f[0])*W,bh=(f[3]-f[1])*H;
+ const s=Math.min(cw/(bw*k),ch/(bh*k));v.currentScale=s;
+ const left=x0+f[0]*W-((cw+pad*2)/(s*k)-bw)/2,top=y1-f[1]*H+((ch+pad*2)/(s*k)-bh)/2;
+ v.scrollPageIntoView({pageNumber:1,destArray:[null,{name:'XYZ'},left,top,null],allowNegativeOffset:true});return true}
+bus.on('pagesinit',()=>{if(!fitBox())setZoom(P.get('zoom')||'1');const pn=+P.get('page');if(pn>1)v.currentPageNumber=pn;const m=$('msg');if(m)m.remove()});
 bus.on('pagechanging',e=>{$('pg').value=e.pageNumber});
 bus.on('scalechanging',e=>{const z=$('zoom'),pv=e.presetValue||String(e.scale);
  if([...z.options].some(o=>o.value===pv&&!o.hidden))z.value=pv;else{const c=z.querySelector('[value=custom]');c.textContent=Math.round(e.scale*100)+'%';c.hidden=false;z.value='custom'}});
