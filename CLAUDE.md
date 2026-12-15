@@ -41,10 +41,12 @@ tools/<id>/index.html  저장소 안에 있는 도구 하나
 | penote | PENote | https://pe-note.vercel.app | 별도 저장소 PENote |
 
 ## 지금 상태
+- GitHub 저장소 totton718-coder/work-tools(Public)에 올림. 배포 주소: https://totton718-coder.github.io/work-tools/ (Settings → Pages에서 main / root로 켜야 함)
 - 런처(검색, 분류별 격자, 자주 쓰는 도구, 편집 모드에서 숨기기·바로가기 추가)와 서류 서명 도구가 들어가 있음.
 - 작업 알림판·PowerMap은 주소를 아직 모름 → tools.js의 url 채우기.
 
 ## 다음 할 일
+- GitHub Pages 켜졌는지 확인하고, 배포된 서류 서명 도구로 실제 서명 넣기 한 번 시험
 - 작업 알림판·PowerMap 주소 넣기
 - 서류 서명: 날짜 칸([2026년 월 일]) 자동 채우기 검토, 실제 서류 몇 건 더 넣어 인식률 확인
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
