@@ -80,7 +80,7 @@ const saveSeen=()=>{try{localStorage.setItem('cost_seen',JSON.stringify(seen))}c
 const daysAgo=d=>d?(Date.now()-new Date(d.replace(' ','T')+(d.length>10?':00':'T00:00:00')+'+09:00'))/864e5:1e9;
 const size=b=>b>1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024))+'KB';
 const local=s=>(s.files||[]).filter(f=>f.path);
-function mainFile(s){const L=local(s);return L.find(f=>f.ext==='pdf'&&/원문|전문|공고자료|품셈/.test(f.name))||L.find(f=>f.ext==='pdf')||L[0]}
+function mainFile(s){const L=local(s);return L.find(f=>f.ext==='pdf'&&/원문|전문|공고자료|품셈/.test(f.name))||L.find(f=>f.ext==='pdf')||L.find(f=>f.preview)||L[0]}
 function status(s){return s.status==='ok'?`<span class="st ok"><i></i>자동 확인 ${esc(s.checked_at)}</span>`
  :s.status==='fail'?`<span class="st fail"><i></i>확인 실패 ${esc(s.checked_at)}${s.last_ok?' · 마지막 성공 '+esc(s.last_ok):''}</span>`
  :`<span class="st"><i></i>수동 확인 ${esc(s.checked_at)}</span>`}
@@ -101,15 +101,16 @@ function open(key,kind){const s=S[key];if(!s)return;cur=key;const L=s.latest||{}
  $('side').innerHTML=`<button class="x" id="close">← 닫기</button><div><div class="meta">${esc(kind)} · ${esc(s.org)}</div><h3>${esc(L.title||s.name)}</h3><div class="meta">게시 ${esc(L.date||'-')}</div></div>
  ${s.body?`<div class="body">${esc(s.body)}</div>`:''}
  ${files.length?`<ul class="flist">${files.map((f,i)=>f.path?`<li data-i="${i}"><div class="nm">${esc(f.name)}</div><div class="sz">${esc((f.ext||'').toUpperCase())} · ${size(f.size||0)}</div>
-  <div class="fb"><button class="btn pri" data-view="${i}">원문보기</button><a class="btn" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div></li>`
+  <div class="fb"><button class="btn pri" data-view="${i}">원문보기</button>${f.preview?`<button class="btn" data-table="${i}">표로 보기</button>`:''}<a class="btn" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div></li>`
   :`<li><div class="nm">${esc(f.name)}</div><div class="sz">받기 실패 · <a href="${esc(f.src)}" target="_blank" rel="noopener">원본에서 받기</a></div></li>`).join('')}</ul>`:''}
  <div class="links">${L.url?`<a href="${esc(L.url)}" target="_blank" rel="noopener">공고 원문 페이지 ↗</a>`:''}<a href="${esc(s.board)}" target="_blank" rel="noopener">${esc(s.org)} 게시판 ↗</a></div>
  ${status(s)}`;
  const m=mainFile(s);if(m)view(files.indexOf(m));else $('pane').innerHTML=`<div class="msg">원본 사이트에서만 열람 가능<br><a class="btn pri" href="${esc(L.url||s.board)}" target="_blank" rel="noopener">원본 사이트에서 보기 ↗</a></div>`;
  $('dlg').showModal();render()}
-function view(i){const s=S[cur],f=(s.files||[])[i];if(!f)return;
+function view(i,asTable){const s=S[cur],f=(s.files||[])[i];if(!f)return;
  document.querySelectorAll('.flist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));
- if(f.ext==='pdf')$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(f.path)}&name=${encodeURIComponent(f.name)}" title="${esc(f.name)}"></iframe>`;
+ const pdf=f.ext==='pdf'?f.path:f.preview;
+ if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(f.name.replace(/\.xlsx?$/i,'.pdf'))}" title="${esc(f.name)}"></iframe>`;
  else if(/xlsx?$/.test(f.ext))sheet(f);
  else $('pane').innerHTML=`<div class="msg">${esc(f.name)}<br>${f.ext==='zip'?'압축 파일':'한글(HWP) 파일'} · 미리보기 불가<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}
 let XLSX_P=null;
@@ -124,6 +125,7 @@ document.addEventListener('click',e=>{
  const d=e.target.closest('[data-dl]');if(d){seen[d.dataset.dl]=(S[d.dataset.dl].latest||{}).url;saveSeen();setTimeout(render,200);return}
  if(e.target.closest('#close')){$('dlg').close();return}
  const v=e.target.closest('[data-view]');if(v){view(+v.dataset.view);return}
+ const tb=e.target.closest('[data-table]');if(tb){view(+tb.dataset.table,true);return}
  if(e.target.closest('a'))return;
  const o=e.target.closest('[data-open]');if(o)open(o.dataset.open,o.dataset.kind)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.card'))open(e.target.dataset.open,e.target.dataset.kind)});

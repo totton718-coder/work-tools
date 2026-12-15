@@ -7,6 +7,8 @@ GitHub Actions에서 주 1회 실행해 tools/cost/data.json 을 갱신한다.
 import html
 import json
 import re
+import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -73,6 +75,28 @@ def disp_name(r, fallback):
     return raw.replace("+", " ").strip()
 
 
+def to_pdf(src):
+    """엑셀을 원본 인쇄 모양 그대로 PDF로 (LibreOffice). 실패하면 None."""
+    exe = shutil.which("soffice") or shutil.which("libreoffice")
+    if not exe:
+        return None
+    out = src.with_suffix(".preview.pdf")
+    tmp = src.parent / "_conv"
+    tmp.mkdir(exist_ok=True)
+    try:
+        subprocess.run([exe, "--headless", "--convert-to", "pdf", "--outdir", str(tmp), str(src)],
+                       check=True, timeout=180, capture_output=True)
+        made = tmp / (src.stem + ".pdf")
+        if made.exists() and made.stat().st_size > 1024:
+            made.replace(out)
+            return out
+    except Exception as e:  # noqa: BLE001
+        print("  변환 실패", src.name, e)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return None
+
+
 def fetch_files(key, files, referer=""):
     """files: [{name?, src}] → 저장소에 받아 두고 [{name, src, path, size, ext}] 반환."""
     folder = FILES / key
@@ -98,7 +122,13 @@ def fetch_files(key, files, referer=""):
             fn = f"{len(out) + 1}.{ext}"
             (folder / fn).write_bytes(bytes(data))
             keep.add(fn)
-            out.append({"name": name, "src": f["src"], "path": f"files/{key}/{fn}", "size": size, "ext": ext})
+            rec = {"name": name, "src": f["src"], "path": f"files/{key}/{fn}", "size": size, "ext": ext}
+            if ext in ("xlsx", "xls"):
+                pv = to_pdf(folder / fn)
+                if pv:
+                    keep.add(pv.name)
+                    rec["preview"] = f"files/{key}/{pv.name}"
+            out.append(rec)
         except Exception as e:  # noqa: BLE001
             out.append({"name": f.get("name") or f"첨부{i}", "src": f["src"], "error": str(e)[:80]})
     for old in folder.iterdir():
@@ -321,7 +351,8 @@ def main():
                        changed_at=prev.get("changed_at", "") if prev_url == latest["url"] else now)
             pf = prev.get("files") or []
             same = prev_url == latest["url"] and pf and all(
-                f.get("path") and (DATA.parent / f["path"]).exists() and f.get("size", 0) >= 1024 for f in pf)
+                f.get("path") and (DATA.parent / f["path"]).exists() and f.get("size", 0) >= 1024
+                and (f.get("ext") not in ("xlsx", "xls") or f.get("preview")) for f in pf)
             if same:
                 rec["files"], rec["body"] = prev["files"], prev.get("body", "")
             elif src.get("detail"):
