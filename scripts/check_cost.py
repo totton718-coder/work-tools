@@ -79,7 +79,7 @@ def kea():
         t = clean(m.group(2))
         if "표준품셈" in t and "공표" in t:
             url = base + html.unescape(m.group(1)).replace("&page=1", "")
-            out.append({"title": t, "date": norm_date(tr), "url": url})
+            out.append({"title": t, "date": norm_date(tr[m.end():]), "url": url})
     return out
 
 
@@ -95,7 +95,7 @@ def kici():
         t = clean(m.group(2))
         if "표준품셈" in t:
             pid = m.group(1)
-            out.append({"title": t, "date": norm_date(tr),
+            out.append({"title": t, "date": norm_date(tr[m.end():]),
                         "url": f"{base}/page/support/view.html?board_id=norm_library&post_id={pid}",
                         "download": f"{base}/page/support/download_zip.html?post_id={pid}"})
     return out
@@ -112,7 +112,7 @@ def ekffa():
             continue
         t = clean(m.group(2))
         if "소방공사 표준품셈" in t and "적용" in t and "요청" not in t:
-            out.append({"title": t, "date": norm_date(tr), "url": f"{base}/NR_view.do?bbsSeq={m.group(1)}"})
+            out.append({"title": t, "date": norm_date(tr[m.end():]), "url": f"{base}/NR_view.do?bbsSeq={m.group(1)}"})
     return out
 
 
@@ -140,7 +140,7 @@ def seoul():
     out = []
     page = get("https://news.seoul.go.kr/gov/", params={"s": "서울형 품셈"})
     seen = set()
-    for m in re.finditer(r'href="(https://news\.seoul\.go\.kr/gov/archives/\d+)"[^>]*>(.*?)</a>', page, re.S):
+    for m in re.finditer(r'href="(https://news\.seoul\.go\.kr/gov/archives/\d+)[^"]*"[^>]*>(.*?)</a>', page, re.S):
         url, t = m.group(1), clean(m.group(2))
         if url in seen or not re.search(r"서울형\s*품셈", t) or "해설" in t:
             continue
