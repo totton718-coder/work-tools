@@ -113,6 +113,7 @@ const size=b=>b>1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024
 const local=s=>(s.files||[]).filter(f=>f.path);
 function mainFile(s){const L=local(s);return L.find(f=>f.ext==='pdf'&&/원문|전문|공고자료|품셈/.test(f.name))||L.find(f=>f.ext==='pdf')||L.find(f=>f.preview)||L[0]}
 function status(s){return s.status==='ok'?`<span class="st ok"><i></i>자동 확인 ${esc(s.checked_at)}</span>`
+ :s.status==='fail'&&s.last_ok&&daysAgo(s.last_ok)<7?`<span class="st"><i></i>마지막 확인 ${esc(s.last_ok)}</span>`   // 일주일 안에 성공했으면 일시적 접속 실패로 보고 회색
  :s.status==='fail'?`<span class="st fail"><i></i>확인 실패 ${esc(s.checked_at)}${s.last_ok?' · 마지막 성공 '+esc(s.last_ok):''}</span>`
  :`<span class="st"><i></i>수동 확인 ${esc(s.manual_at||s.checked_at)}</span>`}
 function ttl(s){const m=String(s||'-').match(/^(.*?)\s*(\([^()]*\))$/);return m&&m[1]?`${esc(m[1])}<span class="ts">${esc(m[2])}</span>`:esc(s||'-')}

@@ -35,10 +35,10 @@ def norm_date(s):
     return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else ""
 
 
-def get(url, tries=3, **kw):
+def get(url, tries=3, timeout=TIMEOUT, **kw):
     for n in range(tries):
         try:
-            r = S.get(url, timeout=TIMEOUT, **kw)
+            r = S.get(url, timeout=timeout, **kw)
             r.raise_for_status()
             break
         except (requests.ConnectionError, requests.Timeout):
@@ -351,7 +351,7 @@ def pps():
     base = "https://www.pps.go.kr/kor/bbs"
     out = []
     for p in range(1, 9):
-        page = get(f"{base}/list.do?key=00038&pageIndex={p}")
+        page = get(f"{base}/list.do?key=00038&pageIndex={p}", tries=5, timeout=45)  # 해외에서 가끔 느림
         for tr in rows(page):
             m = re.search(r"goView\('(\d+)'.*?>(.*?)</a>", tr, re.S)
             if not m:
@@ -366,7 +366,7 @@ def pps():
 
 
 def pps_detail(item):
-    page = get(item["url"])
+    page = get(item["url"], tries=5, timeout=45)
     files, seen = [], set()
     for m in re.finditer(r'href="(/common/fileDown\.do\?[^"]+)"', page):
         src = "https://www.pps.go.kr" + html.unescape(m.group(1))

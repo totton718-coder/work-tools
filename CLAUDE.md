@@ -58,7 +58,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | seoul | 서울형 품셈 | news.seoul.go.kr/gov/?s=서울형 품셈 | 검색 결과 → 글의 '수정일' |
 - 2026-12-15 GitHub Actions 첫 실행: kict·kea·kici·pps·seoul 성공. ekffa(소방)는 해외 접속 차단(연결 끊김)으로 실패 → 카드에 '확인 실패'와 이전 값 표시. pps는 첫 회 시간 초과, 두 번째 성공(가끔 느림).
 - 첨부파일: 각 출처의 *_detail()이 본문·첨부 주소를 모으고 fetch_files()가 받아 저장(60MB 넘거나 1KB 미만·HTML이면 실패 처리, Referer로 원문 페이지 전달). 같은 공고면 다시 받지 않음. 전기는 공지 첨부 + '표준품셈 전문'(sub_data/all.php?pcode=A의 pdf.js viewer 파일)
-- 상태: ok(자동 확인 성공) / fail(실패, 이전 값 유지) / manual(사람이 확인해 넣은 값). data.json에 manual_at이 있으면 자동 확인이 실패해도 manual로 유지
+- 상태: ok(자동 확인 성공) / fail(실패, 이전 값 유지 — 7일 안에 성공 기록 있으면 화면엔 회색 '마지막 확인') / manual(사람이 확인해 넣은 값). data.json에 manual_at이 있으면 자동 확인이 실패해도 manual로 유지
 - 소방(ekffa) 수동 갱신법: Claude 내장 브라우저(사용자 PC)로 NR_view.do 첨부 내려받기 → 다운로드 폴더 읽기 권한 → tools/cost/files/ekffa/<번호>.pdf 복사 → data.json ekffa의 latest·files·body·status=manual·manual_at 수정
 
 ## 도구 목록
@@ -84,6 +84,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-16: 조달청(pps) 일시적 접속 실패 대응 — 01:02 회차 ConnectTimeout으로 '확인 실패' 표시(00:52·02:55 회차는 성공). pps 요청은 5회 재시도·45초 대기(get tries/timeout 인자). 화면은 실패해도 7일 안에 성공 기록(last_ok)이 있으면 회색 '마지막 확인 …'으로, 7일 넘게 실패하면 빨간 '확인 실패'.
 - 2026-12-16: 표준시장단가 BIM단가 상세설명서 부록을 통합 검색에서 제외(check_cost.py NO_SEARCH, 사용자 요청). search.json 7.2MB → 5.3MB, '터파기' 259건 → 149건. 표준시장단가 원문보기는 공고자료(본 단가집)가 목록 첫 줄·기본으로 열림.
 - 2026-12-16: 파일 목록에서 '(공고문)…' 파일은 맨 아래로(사용자: 공고문은 중요하지 않음). 표준시장단가 공고자료 = 본 단가집(258쪽, 제1~6장), 부록 = BIM단가 상세설명서(1,457쪽, 제5장 BIM 구조물 단가의 공종별 상세 산출 근거).
 - 2026-12-16: 파일 목록에서 HWP와 같은 이름의 PDF를 한 줄로 합침(fileRows) — 이름은 확장자 없이, 'PDF 2.2MB · HWP 803KB', 버튼 원문보기(PDF)·PDF 받기·HWP 받기. 사용자 요청(같은 내용이라 하나만).
