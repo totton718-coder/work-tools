@@ -960,22 +960,7 @@
     }
    ],
    "changed_at": "",
-   "files": [
-    {
-     "name": "★ 건설엔지니어링 대가 등에 관한 기준 일부개정안(채번)최종.pdf",
-     "src": "https://www.law.go.kr/LSW/flDownload.do?flSeq=171211499",
-     "path": "files/ceng_fee/1.pdf",
-     "size": 559417,
-     "ext": "pdf"
-    },
-    {
-     "name": "★ 건설엔지니어링 대가 등에 관한 기준 일부개정안(채번)최종.hwpx",
-     "src": "https://www.law.go.kr/LSW/flDownload.do?flSeq=171210775",
-     "path": "files/ceng_fee/2.hwpx",
-     "size": 140702,
-     "ext": "hwpx"
-    }
-   ],
+   "files": [],
    "body": ""
   },
   "safety_fee": {
