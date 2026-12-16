@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-16 14:15",
+ "checked_at": "2026-12-16 14:18",
  "sources": {
   "kict_pumsem": {
    "name": "건설공사 표준품셈",
@@ -7,8 +7,8 @@
    "board": "https://cost.kict.re.kr/#/notice/file/calculation",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년 적용 건설공사 표준품셈 개정사항 정오표 및 원문",
     "date": "2026-01-26",
@@ -102,8 +102,8 @@
    "board": "https://cost.kict.re.kr/#/notice/file/price",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년도 하반기 건설공사 표준시장단가 적용공종 및 단가 공고 안내",
     "date": "2026-05-08",
@@ -230,8 +230,8 @@
    "board": "https://sec.kea.kr/sub_news/notice.php",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년도 하반기 적용 전기부문 표준품셈 제ㆍ개정 공표",
     "date": "2026-07-01",
@@ -289,8 +289,8 @@
    "board": "https://www.kici.re.kr/page/support/cost/norm.html",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년 적용 정보통신공사 표준품셈 안내(2026.1.1일부터 적용)",
     "date": "2025-12-23",
@@ -354,7 +354,7 @@
    "board": "https://www.ekffa.or.kr/fe/bbs/37/NR_list.do",
    "status": "manual",
    "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
-   "checked_at": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
    "latest": {
     "title": "2026년 적용 소방공사 표준품셈(타공종 개정사항 반영)",
     "date": "2026-01-02",
@@ -406,8 +406,8 @@
    "board": "https://www.pps.go.kr/kor/bbs/list.do?key=00038",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년 조달청 시설공사 원가계산 간접공사비(제비율) 적용기준 변경 알림",
     "date": "2026-04-07",
@@ -473,8 +473,8 @@
    "board": "https://news.seoul.go.kr/gov/?s=%EC%84%9C%EC%9A%B8%ED%98%95+%ED%92%88%EC%85%88",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년 서울형 품셈 2.0",
     "date": "2026-04-03",
@@ -515,8 +515,8 @@
    "board": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/list.do",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년 하반기 적용 건설업 임금실태조사 보고서",
     "date": "2026-09-01",
@@ -587,8 +587,8 @@
    "board": "https://www.etis.or.kr/bbsList.do?leftParam=1&topParam=3&boardId=TOTALBBS&categorygroup2=TB050",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년도 엔지니어링업체 임금실태조사 결과공표",
     "date": "2026-12-07",
@@ -667,8 +667,8 @@
    "board": "https://www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=304",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년 적용 SW기술자 평균임금 공표 (조사년도 2025년)",
     "date": "2025-12-19",
@@ -748,8 +748,8 @@
    "board": "https://www.kbiz.or.kr/ko/contents/bbs/list.do?mnSeq=325",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "2026년 하반기 중소제조업 직종별 임금조사 보고서",
     "date": "2026-11-26",
@@ -807,8 +807,8 @@
    "board": "https://www.law.go.kr/행정규칙/엔지니어링사업대가의기준",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "엔지니어링사업대가의 기준 (산업통상부고시 제2026-124호)",
     "date": "2026-11-20",
@@ -875,8 +875,8 @@
    "board": "https://www.law.go.kr/행정규칙/전력기술관리법운영요령",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "전력기술관리법운영요령 (기후에너지환경부고시 제2025-61호)",
     "date": "2025-12-18",
@@ -943,8 +943,8 @@
    "board": "https://www.law.go.kr/행정규칙/건설엔지니어링대가등에관한기준",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "건설엔지니어링 대가 등에 관한 기준 (국토교통부고시 제2026-620호)",
     "date": "2026-11-03",
@@ -998,8 +998,8 @@
    "board": "https://www.law.go.kr/행정규칙/시설물의안전및유지관리실시등에관한지침",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "시설물의 안전 및 유지관리 실시 등에 관한 지침 (국토교통부고시 제2026-444호)",
     "date": "2026-08-21",
@@ -1062,8 +1062,8 @@
    "board": "https://www.law.go.kr/행정규칙/측량대가의기준",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "측량대가의 기준 (국토지리정보원고시 제2026-5753호)",
     "date": "2026-12-02",
@@ -1113,8 +1113,8 @@
    "board": "https://www.law.go.kr/행정규칙/지방자치단체입찰및계약집행기준",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "지방자치단체 입찰 및 계약집행기준 (행정안전부예규 제395호)",
     "date": "2026-11-06",
@@ -1163,10 +1163,9 @@
    "name": "정보통신공사 감리 표준품셈",
    "org": "산업통상부 · 한국엔지니어링산업연구원",
    "board": "https://www.engcost.or.kr/getRecordComm.do?nm=%ED%91%9C%EC%A4%80%ED%92%88%EC%85%88%20%EC%A0%9C%C2%B7%EA%B0%9C%EC%A0%95%20%EC%9D%B4%EB%A0%A5&id=030400&page=1",
-   "status": "ok",
-   "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "status": "fail",
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='www.engcost.or.kr', port=443): Max retries exceeded with url: /getRevisionList.do (Caused by ConnectTimeoutError(<HTTPSConnection(host",
+   "checked_at": "2026-12-16 14:18",
    "latest": {
     "title": "정보통신공사 감리 표준품셈 (2025년 공표)",
     "date": "2025-01-01",
@@ -1185,17 +1184,33 @@
      "body": "환산 및 보정계수 개정 정보통신공사업법 시행령에 따른 책임감리원 변환 등 표준품셈 적용사항 추가"
     }
    ],
-   "changed_at": "",
    "files": [
     {
      "name": "[25년 공표] 정보통신공사 감리 표준품셈.pdf",
      "src": "https://www.engcost.or.kr/upload_file/rv_file/ics/%5B25%EB%85%84%20%EA%B3%B5%ED%91%9C%5D%20%EC%A0%95%EB%B3%B4%ED%86%B5%EC%8B%A0%EA%B3%B5%EC%82%AC%20%EA%B0%90%EB%A6%AC%20%ED%91%9C%EC%A4%80%ED%92%88%EC%85%88.pdf",
      "path": "files/ict_sup/1.pdf",
      "size": 259075,
-     "ext": "pdf"
+     "ext": "pdf",
+     "marks": [
+      [
+       "제2장 정보통신공사 감리",
+       7
+      ],
+      [
+       "제1장 총칙(산정 방법)",
+       3
+      ],
+      [
+       "제3장 공동주택",
+       19
+      ]
+     ],
+     "start": 7
     }
    ],
-   "body": "환산 및 보정계수 개정 정보통신공사업법 시행령에 따른 책임감리원 변환 등 표준품셈 적용사항 추가"
+   "body": "환산 및 보정계수 개정 정보통신공사업법 시행령에 따른 책임감리원 변환 등 표준품셈 적용사항 추가",
+   "changed_at": "",
+   "last_ok": "2026-12-16 14:15"
   },
   "sw_fee": {
    "name": "SW사업 대가산정 가이드",
@@ -1203,8 +1218,8 @@
    "board": "https://www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=276",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 14:15",
-   "last_ok": "2026-12-16 14:15",
+   "checked_at": "2026-12-16 14:18",
+   "last_ok": "2026-12-16 14:18",
    "latest": {
     "title": "[사업대가] SW사업 대가산정 가이드(2026년 개정판)",
     "date": "2026-11-24",
