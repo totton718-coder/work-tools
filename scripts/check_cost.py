@@ -121,7 +121,11 @@ def fetch_files(key, files, referer=""):
     out, keep = [], set()
     for i, f in enumerate(files, 1):
         try:
-            r = S.get(f["src"], timeout=120, stream=True, headers={"Referer": referer} if referer else None)
+            hd = {"Referer": referer} if referer else None
+            if f.get("post"):  # 폼 전송으로 받는 곳(엔지니어링협회)
+                r = S.post(f["src"], data=f["post"], timeout=120, stream=True, headers=hd)
+            else:
+                r = S.get(f["src"], timeout=120, stream=True, headers=hd)
             r.raise_for_status()
             name = f.get("name") or disp_name(r, f"첨부{i}")
             ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
@@ -404,6 +408,144 @@ def seoul_detail(item):
     return "", files[:3]
 
 
+# ---------- 노임단가 ----------
+YMD2 = re.compile(r"(\d{2})\.(\d{2})\.(\d{2})")
+
+
+def ymd2(s):
+    m = YMD2.search(s or "")
+    return f"20{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else norm_date(s)
+
+
+def half_apply(title, survey=False):
+    """제목의 연도·반기로 적용 시작일. survey=True면 '조사' 기준(상반기 조사→7.1, 하반기 조사→다음 해 1.1)."""
+    y = re.search(r"(20\d{2})", title or "")
+    if not y:
+        return ""
+    y = int(y.group(1))
+    if survey:
+        return f"{y}.07.01" if "상반기" in title else f"{y + 1}.01.01"
+    return f"{y}.09.01" if "하반기" in title else f"{y}.01.01"
+
+
+def cak():
+    """대한건설협회 건설임금(건설업 임금실태조사 = 시중노임단가)."""
+    base = "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/"
+    page = get(base + "list.do")
+    out = []
+    for tr in rows(page):
+        m = re.search(r'href="view\.do\?article_seq=(\d+)[^"]*"[^>]*>(.*?)</a>', tr, re.S)
+        if not m:
+            continue
+        t = clean(m.group(2))
+        if "임금실태조사" in t and "보고서" in t and "적용" in t:
+            out.append({"title": t, "date": ymd2(tr[m.end():]), "url": f"{base}view.do?article_seq={m.group(1)}",
+                        "apply": half_apply(t)})
+    return out
+
+
+def cak_detail(item):
+    seq = re.search(r"article_seq=(\d+)", item["url"]).group(1)
+    page = get("https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/list.do")
+    tr = next((x for x in rows(page) if f"article_seq={seq}" in x), "")
+    files = [{"name": clean(m.group(2)), "src": "https://www.cak.or.kr/download.do?uuid=" + m.group(1)}
+             for m in re.finditer(r"fnFileView\('attach',\s*'([^']+)'\)[^>]*>(.*?)</a>", tr, re.S)]
+    names = {f["name"].rsplit(".", 1)[0] for f in files if f["name"].lower().endswith(".hwp")}
+    files = [f for f in files if not (f["name"].lower().endswith(".hwpx") and f["name"][:-5] in names)]  # hwp와 겹치는 hwpx는 생략
+    return "", files
+
+
+def kenca():
+    """한국엔지니어링협회 ETIS 임금실태(엔지니어링 노임단가)."""
+    base = "https://www.etis.or.kr"
+    page = get(base + "/bbsList.do?leftParam=1&topParam=3&boardId=TOTALBBS&categorygroup2=TB050")
+    out = []
+    for tr in rows(page):
+        m = re.search(r"goDetail\('(\d+)'\)[^>]*>(.*?)</a>", tr, re.S)
+        if not m:
+            continue
+        t = clean(m.group(2))
+        if "임금실태조사" in t:
+            out.append({"title": t, "date": norm_date(tr[m.end():]),
+                        "url": f"{base}/bbsView.do?boardNo={m.group(1)}&boardId=TOTALBBS&leftParam=1&topParam=3&categorygroup2=TB050",
+                        "apply": half_apply(t, survey=True)})  # 'N년도 조사' → 다음 해 1.1 적용
+    return out
+
+
+def kenca_detail(item):
+    base = "https://www.etis.or.kr"
+    no = re.search(r"boardNo=(\d+)", item["url"]).group(1)
+    r = S.post(base + "/bbsFileDownList.do", data={"boardNo": no}, timeout=TIMEOUT)
+    r.raise_for_status()
+    files = [{"name": f["filename"].replace("+", " "), "src": f"{base}/bbsFileDownload.do?boardNo={no}&fileSeq={f['fileseq']}",
+              "post": {"boardNo": no, "fileSeq": f["fileseq"], "downloadFile": f"{f['boardid']},{f['filemask']}"}}
+             for f in r.json()]
+    return "", files
+
+
+def kosa():
+    """한국인공지능·소프트웨어산업협회 SW기술자 평균임금."""
+    base = "https://www.sw.or.kr/site/sw/ex/board/"
+    page = get(base + "List.do?cbIdx=304")
+    out = []
+    for tr in rows(page):
+        m = re.search(r'href="[^"]*View\.do\?cbIdx=304&(?:amp;)?bcIdx=(\d+)[^"]*"[^>]*>(.*?)</a>', tr, re.S)
+        if not m:
+            continue
+        t = clean(m.group(2))
+        if "평균임금" in t and "공표" in t:
+            t = re.sub(r"\s*20\d{2}-\d{2}-\d{2}.*$", "", t)
+            y = re.search(r"(20\d{2})년\s*적용", t)
+            out.append({"title": t, "date": norm_date(tr[m.start():]), "url": f"{base}View.do?cbIdx=304&bcIdx={m.group(1)}",
+                        "apply": f"{y.group(1)}.01.01" if y else ""})
+    return out
+
+
+def kosa_detail(item):
+    page = get(item["url"])
+    files, seen = [], set()
+    for m in re.finditer(r'href="(/common/board/Download\.do\?[^"]+)"[^>]*>(.*?)</a>', page, re.S):
+        src = "https://www.sw.or.kr" + html.unescape(m.group(1))
+        nm = re.match(r"(.+?\.(?:hwpx?|pdf|xlsx?|zip))", clean(m.group(2)), re.I)
+        if src in seen or not nm:
+            continue
+        seen.add(src)
+        files.append({"name": nm.group(1), "src": src})
+    return "", files
+
+
+def kbiz():
+    """중소기업중앙회 중소제조업 직종별 임금조사(제조부문 노임)."""
+    base = "https://www.kbiz.or.kr/ko/contents/bbs/"
+    page = get(base + "list.do?mnSeq=325")
+    out = []
+    for tr in rows(page):
+        m = re.search(r"goView\((\d+),[^)]*\)[^>]*>(.*?)</span>", tr, re.S)
+        if not m:
+            continue
+        t = clean(m.group(2))
+        if "직종별 임금조사" in t:
+            out.append({"title": t, "date": norm_date(tr[m.end():]), "url": f"{base}view.do?seq={m.group(1)}&mnSeq=325",
+                        "apply": half_apply(t, survey=True)})
+    return out
+
+
+def kbiz_detail(item):
+    page = get(item["url"])
+    files, seen = [], set()
+    for m in re.finditer(r'href="(/download\.do\?orgalFle=([0-9a-f]+)[^"]*)"', page):
+        src = "https://www.kbiz.or.kr" + html.unescape(m.group(1))
+        if src in seen:
+            continue
+        seen.add(src)
+        try:
+            nm = bytes.fromhex(m.group(2)).decode("utf-8")
+        except ValueError:
+            nm = ""
+        files.append({"name": nm or None, "src": src})
+    return "", files
+
+
 SOURCES = {
     "kict_pumsem": {"name": "건설공사 표준품셈", "org": "국토교통부 · 한국건설기술연구원",
                     "board": "https://cost.kict.re.kr/#/notice/file/calculation",
@@ -422,6 +564,16 @@ SOURCES = {
     "seoul": {"name": "서울형 품셈", "org": "서울시 재무국 계약심사과",
               "board": "https://news.seoul.go.kr/gov/?s=%EC%84%9C%EC%9A%B8%ED%98%95+%ED%92%88%EC%85%88",
               "fn": seoul, "detail": seoul_detail},
+    # 노임단가
+    "cak": {"name": "건설업 시중노임단가", "org": "대한건설협회",
+            "board": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/list.do", "fn": cak, "detail": cak_detail},
+    "kenca": {"name": "엔지니어링 노임단가", "org": "한국엔지니어링협회",
+              "board": "https://www.etis.or.kr/bbsList.do?leftParam=1&topParam=3&boardId=TOTALBBS&categorygroup2=TB050",
+              "fn": kenca, "detail": kenca_detail},
+    "kosa": {"name": "SW기술자 평균임금", "org": "한국인공지능·소프트웨어산업협회",
+             "board": "https://www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=304", "fn": kosa, "detail": kosa_detail},
+    "kbiz": {"name": "중소제조업 직종별 임금", "org": "중소기업중앙회",
+             "board": "https://www.kbiz.or.kr/ko/contents/bbs/list.do?mnSeq=325", "fn": kbiz, "detail": kbiz_detail},
 }
 
 

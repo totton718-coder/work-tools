@@ -14,8 +14,8 @@ main{max-width:1100px;margin:0 auto;padding:6px 20px 50px}
 h2{font-size:15px;color:var(--deep);margin:26px 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
 h2::before{content:'';width:4px;height:15px;border-radius:2px;background:var(--blue)}
 h2::after{content:'';flex:1;height:1px;background:var(--line)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1100px){.grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.grid,.grid.g4{grid-template-columns:minmax(0,1fr)}}
 .card.wide{grid-column:1/-1}
 .subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
 @media(max-width:760px){.subs{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -91,12 +91,14 @@ dialog::backdrop{background:rgba(10,20,40,.55)}
 </style></head><body>
 <header><a href="../../">← 업무 도구함</a><h1>원가 기준자료</h1><p id="meta">불러오는 중…</p></header>
 <main>
- <form class="sbar" id="sform" role="search"><input id="sq" type="search" placeholder="품셈 통합 검색 (예: 터파기)" autocomplete="off" aria-label="품셈 통합 검색"><button>검색</button></form>
+ <form class="sbar" id="sform" role="search"><input id="sq" type="search" placeholder="품셈·노임 통합 검색 (예: 터파기, 내선전공)" autocomplete="off" aria-label="품셈·노임 통합 검색"><button>검색</button></form>
  <div id="sres" hidden></div>
  <h2>직렬별 표준품셈</h2>
  <div class="grid" id="g1"></div>
  <h2>공통 기준</h2>
  <div class="grid" id="g2"></div>
+ <h2>노임단가</h2>
+ <div class="grid g4" id="g3"></div>
 </main>
 <dialog id="dlg"><div class="v"><div class="side" id="side"></div><div class="pane" id="pane"></div></div></dialog>
 <script>
@@ -106,6 +108,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TRADES=[['전기','kea'],['소방','ekffa'],['통신','kici']];
 const BUILD=[['기계','기계설비부문'],['건축','건축부문'],['토목','토목부문'],['조경','공통부문 조경공사']];
 const COMMON=[['제비율','pps'],['표준시장단가','kict_price'],['서울형 품셈','seoul']];
+const WAGES=[['건설','cak','건설·전기·통신 현장 직종'],['엔지니어링','kenca','설계·감리 기술자'],['SW','kosa','SW 사업 기술자'],['제조','kbiz','중소제조업 생산직']];
 let S={},seen={};try{seen=JSON.parse(localStorage.getItem('cost_seen')||'{}')}catch(e){}
 const saveSeen=()=>{try{localStorage.setItem('cost_seen',JSON.stringify(seen))}catch(e){}};
 const daysAgo=d=>d?(Date.now()-new Date(d.replace(' ','T')+(d.length>10?':00':'T00:00:00')+'+09:00'))/864e5:1e9;
@@ -125,7 +128,7 @@ function card(kind,key,note){const s=S[key];if(!s)return '';const L=s.latest||{}
  return `<div class="card" data-open="${esc(key)}" data-kind="${esc(kind)}" tabindex="0" role="button" aria-label="${esc(kind)} ${esc(s.name)} 보기">
  <div class="top"><span class="kind">${esc(kind)}</span>${isNew?'<span class="badge">새 개정</span>':''}${dt(L.date)}</div>
  <div class="org">${esc(s.org)}${note?' · '+esc(note):''}</div>
- <div class="t">${ttl(L.title)}</div>${m?`<div class="d">첨부 ${local(s).length}개</div>`:''}
+ <div class="t">${ttl(L.title)}</div>${L.apply?`<div class="d">적용 ${esc(L.apply)}부터</div>`:''}${m?`<div class="d">첨부 ${local(s).length}개</div>`:''}
  ${status(s)}
  <div class="btns"><button class="btn pri" data-open="${esc(key)}" data-kind="${esc(kind)}">원문보기</button>${dl}</div></div>`}
 function wide(){const key='kict_pumsem',s=S[key];if(!s)return '';const L=s.latest||{},m=mainFile(s),sec=(m&&m.sections)||{};
@@ -136,11 +139,11 @@ function wide(){const key='kict_pumsem',s=S[key];if(!s)return '';const L=s.lates
  ${status(s)}
  <div class="subs">${BUILD.map(([k,n])=>`<button class="sub" data-open="${key}" data-kind="${k}"><b>${k}</b><span>${esc(n)}${sec[k]?' · '+sec[k]+'쪽':''}</span></button>`).join('')}</div>
  <div class="btns"><button class="btn pri" data-open="${key}" data-kind="건설공사">원문보기</button>${dlOf(key)}</div></div>`}
-function render(){$('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n)).join('')+wide();$('g2').innerHTML=COMMON.map(([k,key])=>card(k,key,'')).join('')}
+function render(){$('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n)).join('')+wide();$('g2').innerHTML=COMMON.map(([k,key])=>card(k,key,'')).join('');$('g3').innerHTML=WAGES.map(([k,key,n])=>card(k,key,n)).join('')}
 let cur=null,curKind='';
 function open(key,kind,o){const s=S[key];if(!s)return;cur=key;curKind=kind;const L=s.latest||{},files=s.files||[];
  seen[key]=L.url;saveSeen();
- $('side').innerHTML=`<button class="x" id="close">← 닫기</button><div><div class="meta">${esc(kind)} · ${esc(s.org)}</div><h3>${ttl(L.title||s.name)}</h3><div class="meta">게시 <b>${esc((L.date||'-').replace(/-/g,'.'))}</b></div></div>
+ $('side').innerHTML=`<button class="x" id="close">← 닫기</button><div><div class="meta">${esc(kind)} · ${esc(s.org)}</div><h3>${ttl(L.title||s.name)}</h3><div class="meta">게시 <b>${esc((L.date||'-').replace(/-/g,'.'))}</b>${L.apply?` · 적용 <b>${esc(L.apply)}</b>부터`:''}</div></div>
  ${s.body?`<div class="body">${esc(s.body)}</div>`:''}
  ${files.length?`<ul class="flist">${fileRows(files)}</ul>`:''}
  <div class="links">${L.url?`<a href="${esc(L.url)}" target="_blank" rel="noopener">공고 원문 페이지 ↗</a>`:''}<a href="${esc(s.board)}" target="_blank" rel="noopener">${esc(s.org)} 게시판 ↗</a></div>
@@ -188,8 +191,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.c
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('dlg').addEventListener('close',()=>{$('pane').innerHTML='';cur=null});
 /* 통합 검색 */
-const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈'};
-const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul'];
+const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈',cak:'건설 노임',kenca:'엔지니어링 노임',kosa:'SW 노임',kbiz:'제조 노임'};
+const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul','cak','kenca','kosa','kbiz'];
 let IDX=null,idxP=null,lastQ='';
 function prep(F){const n=F.p.length;F.ci=new Array(n);F.cc=new Array(n);let it='',ch='';   // 앞 쪽에서 이어지는 항목·장 제목
  for(let i=0;i<n;i++){F.ci[i]=it;F.cc[i]=ch;for(const [,l,tt] of (F.h&&F.h[i])||[])if(l)it=tt;else ch=tt}}

@@ -56,6 +56,11 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | ekffa | 소방 표준품셈 | www.ekffa.or.kr/fe/bbs/37/NR_list.do | BBS.view('번호') → NR_view.do?bbsSeq= |
 | pps | 조달청 원가계산 간접공사비(제비율) | www.pps.go.kr/kor/bbs/list.do?key=00038 | goView('bbsSn') → view.do?bbsSn=&key=00038, 1~8쪽 탐색 |
 | seoul | 서울형 품셈 | news.seoul.go.kr/gov/?s=서울형 품셈 | 검색 결과 → 글의 '수정일' |
+| cak | 건설업 시중노임단가(건설·전기·통신 직종, 1.1·9.1 적용) | www.cak.or.kr/lay1/bbs/S1T41C42/A/14/list.do | 목록 행에 첨부(fnFileView 'attach' uuid → /download.do?uuid=), 날짜 yy.mm.dd, 제목에 '적용'·'임금실태조사'·'보고서'. hwp와 겹치는 hwpx는 안 받음 |
+| kenca | 엔지니어링 노임단가(설계·감리 기술자, 'N년도 조사' → 다음 해 1.1 적용) | www.etis.or.kr/bbsList.do?…categorygroup2=TB050 | goDetail('번호') → 첨부 목록 POST /bbsFileDownList.do(JSON) → 받기 POST /bbsFileDownload.do(boardNo, fileSeq, downloadFile='boardid,filemask'). fetch_files의 post 인자 사용. kenca.or.kr은 인증서 오류라 ETIS 사용 |
+| kosa | SW기술자 평균임금(매년 12월 공표, 다음 해 1.1 적용) | www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=304 | View.do?bcIdx= → /common/board/Download.do. PDF 없음(hwp·xlsx, xlsx는 미리보기 PDF) |
+| kbiz | 중소제조업 직종별 임금(상반기 조사 → 7.1, 하반기 조사 → 다음 해 1.1 적용) | www.kbiz.or.kr/ko/contents/bbs/list.do?mnSeq=325 | goView(번호) → view.do?seq= → /download.do?orgalFle=(파일명 UTF-8 16진수) |
+- 노임 출처는 latest에 apply(적용 시작일)를 넣어 카드·보기 창에 '적용 …부터'로 표시.
 - 2026-12-15 GitHub Actions 첫 실행: kict·kea·kici·pps·seoul 성공. ekffa(소방)는 해외 접속 차단(연결 끊김)으로 실패 → 카드에 '확인 실패'와 이전 값 표시. pps는 첫 회 시간 초과, 두 번째 성공(가끔 느림).
 - 첨부파일: 각 출처의 *_detail()이 본문·첨부 주소를 모으고 fetch_files()가 받아 저장(60MB 넘거나 1KB 미만·HTML이면 실패 처리, Referer로 원문 페이지 전달). 같은 공고면 다시 받지 않음. 전기는 공지 첨부 + '표준품셈 전문'(sub_data/all.php?pcode=A의 pdf.js viewer 파일)
 - 상태: ok(자동 확인 성공) / fail(실패, 이전 값 유지 — 7일 안에 성공 기록 있으면 화면엔 회색 '마지막 확인') / manual(사람이 확인해 넣은 값). data.json에 manual_at이 있으면 자동 확인이 실패해도 manual로 유지
