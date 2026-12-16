@@ -585,8 +585,9 @@ def main():
     if DATA.exists():
         try:
             old = json.loads(DATA.read_text(encoding="utf-8")).get("sources", {})
-        except Exception:  # noqa: BLE001
-            old = {}
+        except Exception as e:  # noqa: BLE001  깨진 data.json으로 새로 만들면 수동 값·이전 파일이 사라지므로 멈춤
+            print("data.json을 읽지 못해 중단", e)
+            return 1
     now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     out = {}
     for key, src in SOURCES.items():
