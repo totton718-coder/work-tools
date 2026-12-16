@@ -330,7 +330,7 @@
    "name": "소방공사 표준품셈",
    "org": "한국소방시설협회",
    "board": "https://www.ekffa.or.kr/fe/bbs/37/NR_list.do",
-   "status": "fail",
+   "status": "manual",
    "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "checked_at": "2026-12-16 12:15",
    "latest": {
@@ -375,7 +375,8 @@
    ],
    "body": "□ 2026년 적용 소방공사 표준품셈입니다.\n□ 예정가격 산정 업무에 적극 활용하여 주시기 바랍니다.\n□ 시행일 : 2026년 1월 1일 부터\n  ○ 타공종 표준품셈 2026년 개정사항 반영(2026. 1. 12.)",
    "changed_at": "",
-   "last_ok": "2026-12-16 11:57"
+   "last_ok": "2026-12-16 11:57",
+   "manual_at": "2026-12-15 23:40"
   },
   "pps": {
    "name": "원가계산 제비율(간접공사비)",

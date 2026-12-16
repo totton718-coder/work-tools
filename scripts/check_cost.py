@@ -600,6 +600,8 @@ def main():
             prev_url = (prev.get("latest") or {}).get("url")
             rec.update(status="ok", error="", checked_at=now, last_ok=now, latest=latest, items=items[:5],
                        changed_at=prev.get("changed_at", "") if prev_url == latest["url"] else now)
+            if prev.get("manual_at") and prev_url == latest["url"]:  # 같은 공고면 수동 확인 기록 유지(이후 실패 때 '수동 확인'으로)
+                rec["manual_at"] = prev["manual_at"]
             pf = prev.get("files") or []
             same = prev_url == latest["url"] and pf and all(
                 f.get("path") and (DATA.parent / f["path"]).exists() and f.get("size", 0) >= 1024
