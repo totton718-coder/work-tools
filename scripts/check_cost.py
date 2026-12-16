@@ -567,6 +567,39 @@ def machine_detail(item):
     return "", files
 
 
+WASTE = "https://data.cmpi.or.kr/program/board/"
+
+
+def waste_url(y):
+    from urllib.parse import quote
+    return WASTE + quote(f"[{y}년] 건설폐기물 성상별 중간처리단가.pdf")
+
+
+def waste():
+    """건설폐기물 성상별 중간처리단가(한국건설자원협회 산출, 매년 1.1 적용). 협회 자료실은 로그인 필요 →
+    대한건설협회 거래가격 자료 서버의 연도별 고정 파일 이름을 다음 해부터 거꾸로 확인."""
+    from email.utils import parsedate_to_datetime
+    y0 = datetime.now(KST).year + 1
+    for y in range(y0, y0 - 4, -1):
+        url = waste_url(y)
+        try:
+            r = S.get(url, timeout=TIMEOUT, stream=True)
+        except (requests.ConnectionError, requests.Timeout):
+            raise
+        ok = r.status_code == 200 and "pdf" in r.headers.get("Content-Type", "").lower()
+        lm = r.headers.get("Last-Modified")
+        r.close()
+        if ok:
+            date = parsedate_to_datetime(lm).astimezone(KST).strftime("%Y-%m-%d") if lm else ""
+            return [{"title": f"{y}년 건설폐기물 성상별 중간처리단가", "date": date, "url": url, "apply": f"{y}.01.01"}]
+    return []
+
+
+def waste_detail(item):
+    y = re.search(r"(20\d{2})", item["title"]).group(1)
+    return "", [{"name": f"{y}년 건설폐기물 성상별 중간처리단가.pdf", "src": item["url"]}]
+
+
 def kenca():
     """한국엔지니어링협회 ETIS 임금실태(엔지니어링 노임단가)."""
     base = "https://www.etis.or.kr"
@@ -767,6 +800,8 @@ SOURCES = {
               "fn": seoul, "detail": seoul_detail},
     "machine": {"name": "건설기계의 기계경비 산출표", "org": "대한건설협회",
                 "board": MACHINE + "list.do", "fn": machine, "detail": machine_detail},
+    "waste": {"name": "건설폐기물 성상별 중간처리단가", "org": "한국건설자원협회",
+              "board": "https://www.koras.org/04/data.jsp", "fn": waste, "detail": waste_detail},
     # 노임단가
     "cak": {"name": "건설업 시중노임단가", "org": "대한건설협회",
             "board": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/list.do", "fn": cak, "detail": cak_detail},

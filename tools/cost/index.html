@@ -109,7 +109,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TRADES=[['전기','kea'],['소방','ekffa'],['통신','kici']];
 const BUILD=[['기계','기계설비부문'],['건축','건축부문'],['토목','토목부문'],['조경','공통부문 조경공사']];
-const COMMON=[['제비율','pps'],['표준시장단가','kict_price'],['서울형 품셈','seoul'],['기계경비','machine']];
+const COMMON=[['제비율','pps'],['표준시장단가','kict_price'],['서울형 품셈','seoul'],['기계경비','machine'],['폐기물 처리','waste']];
 const FEES=[['엔지니어링','eng_fee','엔지니어링사업 대가'],['전기 설계·감리','power_fee','전력시설물 설계·감리 대가'],['건설 설계·감리','ceng_fee','건설엔지니어링 대가'],['안전점검','safety_fee','안전점검·정밀안전진단 대가'],['측량','survey_fee','측량 대가'],['정보통신 감리','ict_sup','정보통신공사 감리 표준품셈'],['SW사업','sw_fee','SW사업 대가산정'],['학술연구용역','local_rule','지방계약 집행기준 · 인건비 기준단가']];
 const WAGES=[['건설','cak','건설·전기·통신 현장 직종'],['엔지니어링','kenca','설계·감리 기술자'],['SW','kosa','SW 사업 기술자'],['제조','kbiz','중소제조업 생산직']];
 let S={},seen={};try{seen=JSON.parse(localStorage.getItem('cost_seen')||'{}')}catch(e){}
@@ -197,8 +197,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.c
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('dlg').addEventListener('close',()=>{$('pane').innerHTML='';cur=null});
 /* 통합 검색 */
-const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈',machine:'기계경비 산출표',cak:'건설 노임',kenca:'엔지니어링 노임',kosa:'SW 노임',kbiz:'제조 노임',eng_fee:'엔지니어링 대가',power_fee:'전기 설계·감리 대가',ceng_fee:'건설엔지니어링 대가',safety_fee:'안전점검 대가',survey_fee:'측량 대가',ict_sup:'정보통신 감리 품셈',sw_fee:'SW사업 대가',local_rule:'지방계약 집행기준'};
-const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul','machine','cak','kenca','kosa','kbiz','eng_fee','power_fee','ceng_fee','safety_fee','survey_fee','ict_sup','sw_fee','local_rule'];
+const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈',machine:'기계경비 산출표',waste:'폐기물 처리단가',cak:'건설 노임',kenca:'엔지니어링 노임',kosa:'SW 노임',kbiz:'제조 노임',eng_fee:'엔지니어링 대가',power_fee:'전기 설계·감리 대가',ceng_fee:'건설엔지니어링 대가',safety_fee:'안전점검 대가',survey_fee:'측량 대가',ict_sup:'정보통신 감리 품셈',sw_fee:'SW사업 대가',local_rule:'지방계약 집행기준'};
+const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul','machine','waste','cak','kenca','kosa','kbiz','eng_fee','power_fee','ceng_fee','safety_fee','survey_fee','ict_sup','sw_fee','local_rule'];
 let IDX=null,idxP=null,lastQ='';
 function prep(F){const n=F.p.length;F.ci=new Array(n);F.cc=new Array(n);let it='',ch='';   // 앞 쪽에서 이어지는 항목·장 제목
  for(let i=0;i<n;i++){F.ci[i]=it;F.cc[i]=ch;for(const [,l,tt] of (F.h&&F.h[i])||[])if(l)it=tt;else ch=tt}}
