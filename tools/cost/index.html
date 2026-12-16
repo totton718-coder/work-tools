@@ -56,7 +56,7 @@ dialog::backdrop{background:rgba(10,20,40,.55)}
 .flist .nm{font-size:13px;font-weight:600;word-break:break-all}
 .flist .sz{font-size:11.5px;color:var(--sub)}
 .flist .fb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.flist .fb .btn{padding:4px 9px;font-size:12.5px}.flist .f3{flex-wrap:nowrap;gap:4px}.flist .f3 .btn{padding:4px 7px;white-space:nowrap}
+.flist .fb .btn{padding:4px 9px;font-size:12.5px}.mk{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.mkb{font:inherit;font-size:12px;border:1px solid #cfe0f5;background:#eef5fd;color:var(--deep);border-radius:14px;padding:3px 9px;cursor:pointer;text-align:left}.mkb span{color:var(--blue);font-weight:700;margin-left:5px}.mkb:hover{background:#dcebfb}.flist .f3{flex-wrap:nowrap;gap:4px}.flist .f3 .btn{padding:4px 7px;white-space:nowrap}
 .links{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .links a{color:var(--blue)}
 .pane{position:relative;background:#525659;overflow:auto}
@@ -155,6 +155,7 @@ function open(key,kind,o){const s=S[key];if(!s)return;cur=key;curKind=kind;const
  const m=mainFile(s);if(o&&o.fi!=null&&files[o.fi])view(o.fi,false,o);else if(m)view(files.indexOf(m));else $('pane').innerHTML=`<div class="msg">원본 사이트에서만 열람 가능<br><a class="btn pri" href="${esc(L.url||s.board)}" target="_blank" rel="noopener">원본 사이트에서 보기 ↗</a></div>`;
  $('dlg').showModal();render()}
 // 파일 목록: HWP와 같은 이름의 PDF는 한 줄로 합침(보기는 PDF, 다운로드는 둘 다), 공고문은 맨 아래
+const marks=(f,i)=>f&&f.marks&&f.marks.length?`<div class="mk">${f.marks.map(([l,p])=>`<button type="button" class="mkb" data-view="${i}" data-page="${p}">${esc(l)}<span>${p}쪽</span></button>`).join('')}</div>`:'';
 function fileRows(files){const pair=new Map(),skip=new Set();
  files.forEach(f=>{const t=f.path&&twinPdf(files,f);if(t&&!skip.has(f)){pair.set(f,t);skip.add(t)}});
  const notice=f=>/^\(?공고문\)?/.test(f.name||'');   // 공고문은 맨 아래로
@@ -164,16 +165,16 @@ function fileRows(files){const pair=new Map(),skip=new Set();
   const t=pair.get(f);
   if(t){const pi=files.indexOf(t);
    return `<li data-i="${pi}" data-j="${i}"><div class="nm">${esc(t.name.replace(/\.pdf$/i,''))}</div><div class="sz">PDF ${size(t.size||0)} · HWP ${size(f.size||0)}</div>
-  <div class="fb f3"><button class="btn pri" data-view="${pi}">원문보기</button><a class="btn" href="${esc(t.path)}" download="${esc(t.name)}">PDF 받기</a><a class="btn" href="${esc(f.path)}" download="${esc(f.name)}">HWP 받기</a></div></li>`}
+  <div class="fb f3"><button class="btn pri" data-view="${pi}">원문보기</button><a class="btn" href="${esc(t.path)}" download="${esc(t.name)}">PDF 받기</a><a class="btn" href="${esc(f.path)}" download="${esc(f.name)}">HWP 받기</a></div>${marks(t,pi)}</li>`}
   return `<li data-i="${i}"><div class="nm">${esc(f.name)}</div><div class="sz">${esc((f.ext||'').toUpperCase())} · ${size(f.size||0)}</div>
-  <div class="fb"><button class="btn pri" data-view="${i}">원문보기</button><a class="btn" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div></li>`}).join('')}
+  <div class="fb"><button class="btn pri" data-view="${i}">원문보기</button><a class="btn" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>${marks(f,i)}</li>`}).join('')}
 // HWP와 이름이 같은 PDF가 함께 올라와 있으면 원문보기는 그 PDF로
 const baseNm=n=>n.replace(/\.[^.]+$/,'').replace(/\s+/g,'');
 function twinPdf(files,f){if(!/^hwpx?$/i.test(f.ext||''))return null;const b=baseNm(f.name);return files.find(x=>x!==f&&x.path&&x.ext==='pdf'&&baseNm(x.name)===b)||null}
 function view(i,asTable,o={}){const s=S[cur],f=(s.files||[])[i];if(!f)return;
  document.querySelectorAll('.flist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i||+li.dataset.j===i));
  const tw=twinPdf(s.files||[],f),pdf=f.ext==='pdf'?f.path:f.preview||(tw&&tw.path);const pf=tw&&pdf===tw.path?tw:f;
- if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(pf.name.replace(/\.(xlsx?|hwpx?)$/i,'.pdf'))}${f.fit&&!(o.page>1)?'&fit='+f.fit.join(','):''}${o.page?'&page='+o.page:f.sections&&f.sections[curKind]?'&page='+f.sections[curKind]:''}${o.q?'&q='+encodeURIComponent(o.q):''}" title="${esc(f.name)}"></iframe>`;
+ if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(pf.name.replace(/\.(xlsx?|hwpx?)$/i,'.pdf'))}${f.fit&&!(o.page>1)&&!f.start?'&fit='+f.fit.join(','):''}${o.page?'&page='+o.page:f.sections&&f.sections[curKind]?'&page='+f.sections[curKind]:f.start?'&page='+f.start:''}${o.q?'&q='+encodeURIComponent(o.q):''}" title="${esc(f.name)}"></iframe>`;
  else if(/xlsx?$/.test(f.ext))sheet(f);
  else $('pane').innerHTML=`<div class="msg">${esc(f.name)}<br>${f.ext==='zip'?'압축 파일':'한글(HWP) 파일'} · 미리보기 불가<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}
 let XLSX_P=null;
@@ -187,7 +188,7 @@ async function sheet(f){$('pane').innerHTML='<div class="msg">표 여는 중…<
 document.addEventListener('click',e=>{
  const d=e.target.closest('[data-dl]');if(d){seen[d.dataset.dl]=(S[d.dataset.dl].latest||{}).url;saveSeen();setTimeout(render,200);return}
  if(e.target.closest('#close')){$('dlg').close();return}
- const v=e.target.closest('[data-view]');if(v){view(+v.dataset.view);return}
+ const v=e.target.closest('[data-view]');if(v){view(+v.dataset.view,false,v.dataset.page?{page:+v.dataset.page}:{});return}
  const tb=e.target.closest('[data-table]');if(tb){view(+tb.dataset.table,true);return}
  if(e.target.closest('a'))return;
  const o=e.target.closest('[data-open]');if(o)open(o.dataset.open,o.dataset.kind)});

@@ -140,6 +140,57 @@ def hwp_preview(src):
     return None
 
 
+# 원문에서 바로 볼 쪽: (이름, 정규식). 첫 번째가 원문보기 시작 쪽. 목차 쪽(점선)은 건너뜀.
+BYL = r"\[\s*별\s*표\s*{}\s*\]"
+MARKS = {
+    "eng_fee": "byl", "power_fee": "byl", "survey_fee": "byl",
+    "local_rule": [("별표2 학술연구용역 인건비", BYL.format(2) + r"\s*학술"), ("별표1 일반관리비율", BYL.format(1) + r"\s*일\s*반")],
+    "safety_fee": [("대가 산정", r'비용\(이하\s*"대가"'), ("별표22 기준인원수", BYL.format(22)), ("별표23 조정비", BYL.format(23)),
+                   ("별표25 직접경비", BYL.format(25)), ("별표26 선택과업", BYL.format(26))],
+    "sw_fee": [("개발비·FP 단가", r"기능점수당\s*단가는\s*가장\s*최근"), ("ISP/BPR 단가", r"ISP/BPR\s*단가\s*="),
+               ("학술연구용역 인건비", r"인건비\s*적용\s*기준\s*\n?\s*구분\s*등급")],
+    "cak": [("개별직종 노임단가", r"^\s*(?:-\s*\d+\s*-)?\s*Ⅲ\.\s*개\s*별\s*직\s*종\s*노\s*임\s*단\s*가")],
+    "kbiz": [("직종별 조사노임", r"\(단위\s*:\s*원\)\s*업\s*종\s*직종코드")],
+    "kict_price": [("토목", r"^\s*(?:<[^>]*>\s*)?제\s*2\s*장\s+토목공사\s*표준시장단가"), ("건축", r"^\s*(?:<[^>]*>\s*)?제\s*3\s*장\s+건축공사\s*표준시장단가"),
+                   ("기계설비", r"^\s*(?:<[^>]*>\s*)?제\s*4\s*장\s+기계설비공사"), ("BIM 구조물", r"^\s*(?:<[^>]*>\s*)?제\s*5\s*장\s+BIM"),
+                   ("간접공사비 참고", r"^\s*(?:<[^>]*>\s*)?제\s*6\s*장\s+표준시장단가\s*적용시")],
+}
+NO_START = {"kict_price", "survey_fee"}  # 쪽 표시만 하고 원문보기는 첫 쪽부터
+
+
+def find_marks(key, path):
+    rule = MARKS.get(key)
+    if not rule:
+        return None
+    try:
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument(str(path))
+        texts = [doc[i].get_textpage().get_text_range() for i in range(len(doc))]
+        doc.close()
+    except Exception as e:  # noqa: BLE001
+        print("  쪽 찾기 실패", path, e)
+        return None
+    toc = lambda t, m: re.search(r"[·.…]{6,}", t[m.end():m.end() + 120])  # noqa: E731
+    out = []
+    if rule == "byl":  # 별표 제목마다
+        seen = set()
+        for i, t in enumerate(texts):
+            for m in re.finditer(r"\[\s*별\s*표\s*(\d+(?:의\d+)?)\s*\]\s*([^\r\n<]{2,40})", t):
+                lab = "별표" + m.group(1)
+                if lab in seen or toc(t, m):
+                    continue
+                seen.add(lab)
+                out.append([f"{lab} {re.sub(r'[(（].*$', '', m.group(2)).strip()}"[:24], i + 1])
+    else:
+        for lab, pat in rule:
+            for i, t in enumerate(texts):
+                m = re.search(pat, t)
+                if m and not toc(t, m):
+                    out.append([lab, i + 1])
+                    break
+    return out or None
+
+
 def fetch_files(key, files, referer=""):
     """files: [{name?, src}] → 저장소에 받아 두고 [{name, src, path, size, ext}] 반환."""
     folder = FILES / key
@@ -608,7 +659,17 @@ def law_detail(item):
     r.raise_for_status()
     files = [{"name": clean(m.group(2)), "src": f"{LAW}/LSW/flDownload.do?flSeq={m.group(1)}"}
              for m in re.finditer(r'flSeq=(\d+)"[^>]*>\s*<b>(.*?)</b>', r.text, re.S)]
-    files.sort(key=lambda f: not f["name"].lower().endswith(".pdf"))  # PDF 먼저
+    if not any("전문" in f["name"] for f in files):  # 일부개정안만 있으면 본문의 별표 PDF를 받음
+        page = get(f"{LAW}/LSW/admRulLsInfoR.do?admRulSeq={seq}")
+        byl, seen = [], set()
+        for m in re.finditer(r'flDownload\.do\?flSeq=(\d+)&(?:amp;)?flNm=([^&"]+)[^>]*>\s*<img[^>]*alt="PDF', page):
+            nm = requests.utils.unquote(m.group(2).replace("+", " "))
+            if nm not in seen and re.match(r"\[별(표|지)", nm):
+                seen.add(nm)
+                byl.append({"name": nm + ".pdf", "src": f"{LAW}/LSW/flDownload.do?flSeq={m.group(1)}"})
+        files = byl + files
+    else:
+        files.sort(key=lambda f: not f["name"].lower().endswith(".pdf"))  # PDF 먼저
     return "", files
 
 
@@ -725,6 +786,13 @@ def main():
                 pv = hwp_preview(DATA.parent / f["path"])
                 if pv:
                     f["preview"] = f"files/{key}/{pv.name}"
+        main = next((f for f in rec.get("files", []) if f.get("path") and f.get("ext") == "pdf"
+                     and not f["name"].startswith("(공고문)")), None)
+        if main and key in MARKS and "marks" not in main:  # 바로 볼 쪽
+            mk = find_marks(key, DATA.parent / main["path"])
+            main["marks"] = mk or []
+            if mk and key not in NO_START:
+                main["start"] = mk[0][1]
         for f in rec.get("files", []):  # 엑셀 미리보기: 표 영역 맞춤 정보
             if f.get("preview") and f.get("ext") in ("xlsx", "xls") and not f.get("fit"):
                 fit = content_box(DATA.parent / f["preview"])
