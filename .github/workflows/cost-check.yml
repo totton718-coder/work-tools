@@ -25,7 +25,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests pypdf pypdfium2 pillow
+      - run: pip install requests pypdf pypdfium2 pillow pyhwp playwright
+      - name: HWP 미리보기용 크롬
+        run: python -m playwright install --with-deps chromium >/dev/null
       - name: 엑셀→PDF 변환 도구
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-calc fonts-nanum fonts-noto-cjk >/dev/null
       - run: python scripts/check_cost.py

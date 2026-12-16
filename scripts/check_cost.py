@@ -114,6 +114,30 @@ def to_pdf(src):
     return None
 
 
+def hwp_preview(src):
+    """HWP(5.x)를 미리보기 PDF로: pyhwp로 HTML 변환 → 크롬(Playwright)으로 인쇄. 실패하면 None."""
+    out = src.with_suffix(".preview.pdf")
+    tmp = src.parent / "_hwp"
+    try:
+        from playwright.sync_api import sync_playwright
+        subprocess.run(["hwp5html", "--output", str(tmp), str(src)], check=True, timeout=300, capture_output=True)
+        with sync_playwright() as pw:
+            b = pw.chromium.launch()
+            pg = b.new_page()
+            pg.goto((tmp / "index.xhtml").resolve().as_uri())
+            pg.add_style_tag(content="*{text-decoration:none!important}")  # 변환기가 취소선을 잘못 넣는 문제
+            pg.wait_for_timeout(300)
+            pg.pdf(path=str(out), format="A4", print_background=True)
+            b.close()
+        if out.exists() and out.stat().st_size > 1024:
+            return out
+    except Exception as e:  # noqa: BLE001
+        print("  HWP 변환 실패", src.name, e)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return None
+
+
 def fetch_files(key, files, referer=""):
     """files: [{name?, src}] → 저장소에 받아 두고 [{name, src, path, size, ext}] 반환."""
     folder = FILES / key
@@ -623,8 +647,16 @@ def main():
                        body=prev.get("body", ""), changed_at=prev.get("changed_at", ""), last_ok=prev.get("last_ok", ""))
             if prev.get("manual_at"):  # 사람이 넣은 값은 자동 확인이 실패해도 '수동 확인'으로 유지
                 rec.update(status="manual", manual_at=prev["manual_at"])
+        pdf_names = {f["name"].rsplit(".", 1)[0].replace(" ", "") for f in rec.get("files", [])
+                     if f.get("path") and f.get("ext") == "pdf"}
+        for f in rec.get("files", []):  # 같은 이름 PDF가 없는 HWP는 미리보기 PDF를 만들어 둠
+            if f.get("ext") == "hwp" and f.get("path") and not f.get("preview") \
+                    and f["name"].rsplit(".", 1)[0].replace(" ", "") not in pdf_names:
+                pv = hwp_preview(DATA.parent / f["path"])
+                if pv:
+                    f["preview"] = f"files/{key}/{pv.name}"
         for f in rec.get("files", []):  # 엑셀 미리보기: 표 영역 맞춤 정보
-            if f.get("preview") and not f.get("fit"):
+            if f.get("preview") and f.get("ext") in ("xlsx", "xls") and not f.get("fit"):
                 fit = content_box(DATA.parent / f["preview"])
                 if fit:
                     f["fit"] = fit

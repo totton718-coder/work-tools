@@ -169,7 +169,7 @@ function twinPdf(files,f){if(!/^hwpx?$/i.test(f.ext||''))return null;const b=bas
 function view(i,asTable,o={}){const s=S[cur],f=(s.files||[])[i];if(!f)return;
  document.querySelectorAll('.flist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i||+li.dataset.j===i));
  const tw=twinPdf(s.files||[],f),pdf=f.ext==='pdf'?f.path:f.preview||(tw&&tw.path);const pf=tw&&pdf===tw.path?tw:f;
- if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(pf.name.replace(/\.xlsx?$/i,'.pdf'))}${f.fit&&!(o.page>1)?'&fit='+f.fit.join(','):''}${o.page?'&page='+o.page:f.sections&&f.sections[curKind]?'&page='+f.sections[curKind]:''}${o.q?'&q='+encodeURIComponent(o.q):''}" title="${esc(f.name)}"></iframe>`;
+ if(pdf&&!asTable)$('pane').innerHTML=`<iframe src="viewer.html?file=${encodeURIComponent(pdf)}&name=${encodeURIComponent(pf.name.replace(/\.(xlsx?|hwpx?)$/i,'.pdf'))}${f.fit&&!(o.page>1)?'&fit='+f.fit.join(','):''}${o.page?'&page='+o.page:f.sections&&f.sections[curKind]?'&page='+f.sections[curKind]:''}${o.q?'&q='+encodeURIComponent(o.q):''}" title="${esc(f.name)}"></iframe>`;
  else if(/xlsx?$/.test(f.ext))sheet(f);
  else $('pane').innerHTML=`<div class="msg">${esc(f.name)}<br>${f.ext==='zip'?'압축 파일':'한글(HWP) 파일'} · 미리보기 불가<br><a class="btn pri" href="${esc(f.path)}" download="${esc(f.name)}">파일 다운받기</a></div>`}
 let XLSX_P=null;
