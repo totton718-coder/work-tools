@@ -197,6 +197,10 @@ def page_heads(raw):
     return " ".join(text), heads
 
 
+# 통합 검색에서 뺄 파일(이름 기준) — 표준시장단가 BIM단가 상세설명서 부록(1,457쪽, 결과만 많고 거의 안 씀)
+NO_SEARCH = re.compile(r"BIM단가_?상세설명서")
+
+
 def build_search(sources):
     """통합 검색용: 각 PDF(엑셀은 미리보기 PDF)의 쪽별 글자와 항목 제목을 search.json으로 저장."""
     try:
@@ -207,6 +211,8 @@ def build_search(sources):
     files = []
     for key, s in sources.items():
         for i, f in enumerate(s.get("files", [])):
+            if NO_SEARCH.search(f.get("name", "")):
+                continue
             path = f.get("path") if f.get("ext") == "pdf" else f.get("preview")
             if not path or not (DATA.parent / path).exists():
                 continue
