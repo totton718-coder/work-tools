@@ -146,10 +146,12 @@ function open(key,kind,o){const s=S[key];if(!s)return;cur=key;curKind=kind;const
  ${status(s)}`;
  const m=mainFile(s);if(o&&o.fi!=null&&files[o.fi])view(o.fi,false,o);else if(m)view(files.indexOf(m));else $('pane').innerHTML=`<div class="msg">원본 사이트에서만 열람 가능<br><a class="btn pri" href="${esc(L.url||s.board)}" target="_blank" rel="noopener">원본 사이트에서 보기 ↗</a></div>`;
  $('dlg').showModal();render()}
-// 파일 목록: HWP와 같은 이름의 PDF는 한 줄로 합침(보기는 PDF, 다운로드는 둘 다)
+// 파일 목록: HWP와 같은 이름의 PDF는 한 줄로 합침(보기는 PDF, 다운로드는 둘 다), 공고문은 맨 아래
 function fileRows(files){const pair=new Map(),skip=new Set();
  files.forEach(f=>{const t=f.path&&twinPdf(files,f);if(t&&!skip.has(f)){pair.set(f,t);skip.add(t)}});
- return files.map((f,i)=>{if(skip.has(f))return '';
+ const notice=f=>/^\(?공고문\)?/.test(f.name||'');   // 공고문은 맨 아래로
+ const order=files.map((f,i)=>i).sort((a,b)=>notice(files[a])-notice(files[b])||a-b);
+ return order.map(i=>{const f=files[i];if(skip.has(f))return '';
   if(!f.path)return `<li><div class="nm">${esc(f.name)}</div><div class="sz">받기 실패 · <a href="${esc(f.src)}" target="_blank" rel="noopener">원본에서 받기</a></div></li>`;
   const t=pair.get(f);
   if(t){const pi=files.indexOf(t);
