@@ -573,6 +573,59 @@ def kbiz_detail(item):
     return "", files
 
 
+# ---------- 대가 기준(행정규칙: 국가법령정보센터) ----------
+LAW = "https://www.law.go.kr"
+KDATE = re.compile(r"(20\d{2})\.\s*(\d{1,2})\.\s*(\d{1,2})\.")
+
+
+def kdate(s, dot=False):
+    m = KDATE.search(s or "")
+    if not m:
+        return ""
+    y, mo, d = m.group(1), int(m.group(2)), int(m.group(3))
+    return f"{y}.{mo:02d}.{d:02d}" if dot else f"{y}-{mo:02d}-{d:02d}"
+
+
+def law_rule(name):
+    """행정규칙 현행판: 이름 주소(/행정규칙/이름) → [시행 …] [○○고시 제…호, 발령일, …]."""
+    page = get(LAW + "/행정규칙/" + requests.utils.quote(name.replace(" ", "")))
+    seq = re.search(r"admRulSeq[^0-9]{1,5}(\d{10,})", page)
+    head = re.search(r"\[시행\s*([^\]]*)\]\s*\[([^\]]*)\]", page)
+    title = re.search(r"<title>([^<&]*)", page)
+    if not (seq and head):
+        return []
+    rno = head.group(2).split(",")[0].strip()  # 예: 산업통상부고시 제2026-124호
+    nm = clean(title.group(1)).strip() if title else name
+    return [{"title": f"{nm} ({rno})", "date": kdate(head.group(2)),
+             "url": f"{LAW}/LSW/admRulInfoP.do?admRulSeq={seq.group(1)}", "apply": kdate(head.group(1), dot=True)}]
+
+
+def law_detail(item):
+    seq = re.search(r"admRulSeq=(\d+)", item["url"]).group(1)
+    r = S.post(LAW + "/LSW/admRulAttFlList.do", data={"admRulSeq": seq}, timeout=TIMEOUT)
+    r.raise_for_status()
+    files = [{"name": clean(m.group(2)), "src": f"{LAW}/LSW/flDownload.do?flSeq={m.group(1)}"}
+             for m in re.finditer(r'flSeq=(\d+)"[^>]*>\s*<b>(.*?)</b>', r.text, re.S)]
+    files.sort(key=lambda f: not f["name"].lower().endswith(".pdf"))  # PDF 먼저
+    return "", files
+
+
+def kosa_guide():
+    """KOSA 사업대가 게시판의 'SW사업 대가산정 가이드(N년 개정판)'."""
+    base = "https://www.sw.or.kr/site/sw/ex/board/"
+    page = get(base + "List.do?cbIdx=276")
+    out = []
+    for tr in rows(page):
+        m = re.search(r'href="[^"]*View\.do\?cbIdx=276&(?:amp;)?bcIdx=(\d+)[^"]*"[^>]*>(.*?)</a>', tr, re.S)
+        if not m:
+            continue
+        t = re.sub(r"^공지\s*", "", clean(m.group(2)))
+        t = re.sub(r"\s*20\d{2}-\d{2}-\d{2}.*$", "", t)
+        if "SW사업 대가산정 가이드" in t and "개정판" in t:
+            out.append({"title": t, "date": norm_date(tr[m.start():]), "url": f"{base}View.do?cbIdx=276&bcIdx={m.group(1)}"})
+    return out
+
+
 SOURCES = {
     "kict_pumsem": {"name": "건설공사 표준품셈", "org": "국토교통부 · 한국건설기술연구원",
                     "board": "https://cost.kict.re.kr/#/notice/file/calculation",
@@ -601,6 +654,21 @@ SOURCES = {
              "board": "https://www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=304", "fn": kosa, "detail": kosa_detail},
     "kbiz": {"name": "중소제조업 직종별 임금", "org": "중소기업중앙회",
              "board": "https://www.kbiz.or.kr/ko/contents/bbs/list.do?mnSeq=325", "fn": kbiz, "detail": kbiz_detail},
+    # 대가 기준
+    "eng_fee": {"name": "엔지니어링사업대가의 기준", "org": "산업통상부 고시", "board": LAW + "/행정규칙/엔지니어링사업대가의기준",
+              "fn": lambda: law_rule("엔지니어링사업대가의 기준"), "detail": law_detail},
+    "power_fee": {"name": "전력기술관리법 운영요령", "org": "기후에너지환경부 고시", "board": LAW + "/행정규칙/전력기술관리법운영요령",
+              "fn": lambda: law_rule("전력기술관리법 운영요령"), "detail": law_detail},
+    "ceng_fee": {"name": "건설엔지니어링 대가 등에 관한 기준", "org": "국토교통부 고시", "board": LAW + "/행정규칙/건설엔지니어링대가등에관한기준",
+              "fn": lambda: law_rule("건설엔지니어링 대가 등에 관한 기준"), "detail": law_detail},
+    "safety_fee": {"name": "시설물의 안전 및 유지관리 실시 등에 관한 지침", "org": "국토교통부 고시", "board": LAW + "/행정규칙/시설물의안전및유지관리실시등에관한지침",
+              "fn": lambda: law_rule("시설물의 안전 및 유지관리 실시 등에 관한 지침"), "detail": law_detail},
+    "survey_fee": {"name": "측량대가의 기준", "org": "국토지리정보원 고시", "board": LAW + "/행정규칙/측량대가의기준",
+              "fn": lambda: law_rule("측량대가의 기준"), "detail": law_detail},
+    "local_rule": {"name": "지방자치단체 입찰 및 계약집행기준", "org": "행정안전부 예규", "board": LAW + "/행정규칙/지방자치단체입찰및계약집행기준",
+              "fn": lambda: law_rule("지방자치단체 입찰 및 계약집행기준"), "detail": law_detail},
+    "sw_fee": {"name": "SW사업 대가산정 가이드", "org": "한국인공지능·소프트웨어산업협회",
+               "board": "https://www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=276", "fn": kosa_guide, "detail": kosa_detail},
 }
 
 

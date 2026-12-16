@@ -61,6 +61,10 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | kosa | SW기술자 평균임금(매년 12월 공표, 다음 해 1.1 적용) | www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=304 | View.do?bcIdx= → /common/board/Download.do. PDF 없음(hwp·xlsx, xlsx는 미리보기 PDF) |
 | kbiz | 중소제조업 직종별 임금(상반기 조사 → 7.1, 하반기 조사 → 다음 해 1.1 적용) | www.kbiz.or.kr/ko/contents/bbs/list.do?mnSeq=325 | goView(번호) → view.do?seq= → /download.do?orgalFle=(파일명 UTF-8 16진수) |
 - 노임 출처는 latest에 apply(적용 시작일)를 넣어 카드·보기 창에 '적용 …부터'로 표시.
+| eng_fee·power_fee·ceng_fee·safety_fee·survey_fee·local_rule | 대가 기준 고시·예규(엔지니어링사업대가, 전력기술관리법 운영요령=전기 설계·감리 대가, 건설엔지니어링 대가, 시설물 안전 지침=안전점검 대가, 측량대가, 지방계약 집행기준=학술연구용역 인건비 기준단가) | www.law.go.kr/행정규칙/<이름 붙여쓰기> | law_rule: 페이지의 admRulSeq와 '[시행 …] [○○고시 제…호, 발령일, …]' → 시행일=apply. law_detail: POST /LSW/admRulAttFlList.do(admRulSeq) 첨부(개정 전문 PDF·HWP) → /LSW/flDownload.do?flSeq= |
+| sw_fee | SW사업 대가산정 가이드(N년 개정판) | www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=276 | 제목에 'SW사업 대가산정 가이드'+'개정판', 첨부는 kosa_detail |
+- 인쇄 단가는 정기 공표처가 없어 넣지 않음(조달청 인쇄기준요금 폐지, 인쇄조합연합회 요금표 비정기).
+- HWP 미리보기: 같은 이름 PDF가 없는 HWP는 Actions에서 hwp_preview(pyhwp hwp5html → Playwright 크롬 A4 인쇄, 취소선 끔: 변환기가 취소선을 잘못 넣음)로 <번호>.preview.pdf를 만들고 files[].preview로 보기·검색. LibreOffice는 HWP 5를 못 읽고 hwp5odt는 검증 오류로 실패해서 이 방식 사용. hwpx는 미지원(짝 PDF 있으면 그걸로).
 - 2026-12-15 GitHub Actions 첫 실행: kict·kea·kici·pps·seoul 성공. ekffa(소방)는 해외 접속 차단(연결 끊김)으로 실패 → 카드에 '확인 실패'와 이전 값 표시. pps는 첫 회 시간 초과, 두 번째 성공(가끔 느림).
 - 첨부파일: 각 출처의 *_detail()이 본문·첨부 주소를 모으고 fetch_files()가 받아 저장(60MB 넘거나 1KB 미만·HTML이면 실패 처리, Referer로 원문 페이지 전달). 같은 공고면 다시 받지 않음. 전기는 공지 첨부 + '표준품셈 전문'(sub_data/all.php?pcode=A의 pdf.js viewer 파일)
 - 상태: ok(자동 확인 성공) / fail(실패, 이전 값 유지 — 7일 안에 성공 기록 있으면 화면엔 회색 '마지막 확인') / manual(사람이 확인해 넣은 값). data.json에 manual_at이 있으면 자동 확인이 실패해도 manual로 유지

@@ -91,7 +91,7 @@ dialog::backdrop{background:rgba(10,20,40,.55)}
 </style></head><body>
 <header><a href="../../">← 업무 도구함</a><h1>원가 기준자료</h1><p id="meta">불러오는 중…</p></header>
 <main>
- <form class="sbar" id="sform" role="search"><input id="sq" type="search" placeholder="품셈·노임 통합 검색 (예: 터파기, 내선전공)" autocomplete="off" aria-label="품셈·노임 통합 검색"><button>검색</button></form>
+ <form class="sbar" id="sform" role="search"><input id="sq" type="search" placeholder="품셈·노임·대가 통합 검색 (예: 터파기, 내선전공, 감리원)" autocomplete="off" aria-label="품셈·노임·대가 통합 검색"><button>검색</button></form>
  <div id="sres" hidden></div>
  <h2>직렬별 표준품셈</h2>
  <div class="grid" id="g1"></div>
@@ -99,6 +99,8 @@ dialog::backdrop{background:rgba(10,20,40,.55)}
  <div class="grid" id="g2"></div>
  <h2>노임단가</h2>
  <div class="grid g4" id="g3"></div>
+ <h2>대가 기준</h2>
+ <div class="grid g4" id="g4"></div>
 </main>
 <dialog id="dlg"><div class="v"><div class="side" id="side"></div><div class="pane" id="pane"></div></div></dialog>
 <script>
@@ -108,6 +110,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TRADES=[['전기','kea'],['소방','ekffa'],['통신','kici']];
 const BUILD=[['기계','기계설비부문'],['건축','건축부문'],['토목','토목부문'],['조경','공통부문 조경공사']];
 const COMMON=[['제비율','pps'],['표준시장단가','kict_price'],['서울형 품셈','seoul']];
+const FEES=[['엔지니어링','eng_fee','엔지니어링사업 대가'],['전기 설계·감리','power_fee','전력시설물 설계·감리 대가'],['건설 설계·감리','ceng_fee','건설엔지니어링 대가'],['안전점검','safety_fee','안전점검·정밀안전진단 대가'],['측량','survey_fee','측량 대가'],['SW사업','sw_fee','SW사업 대가산정'],['학술연구용역','local_rule','지방계약 집행기준 · 인건비 기준단가']];
 const WAGES=[['건설','cak','건설·전기·통신 현장 직종'],['엔지니어링','kenca','설계·감리 기술자'],['SW','kosa','SW 사업 기술자'],['제조','kbiz','중소제조업 생산직']];
 let S={},seen={};try{seen=JSON.parse(localStorage.getItem('cost_seen')||'{}')}catch(e){}
 const saveSeen=()=>{try{localStorage.setItem('cost_seen',JSON.stringify(seen))}catch(e){}};
@@ -139,7 +142,7 @@ function wide(){const key='kict_pumsem',s=S[key];if(!s)return '';const L=s.lates
  ${status(s)}
  <div class="subs">${BUILD.map(([k,n])=>`<button class="sub" data-open="${key}" data-kind="${k}"><b>${k}</b><span>${esc(n)}${sec[k]?' · '+sec[k]+'쪽':''}</span></button>`).join('')}</div>
  <div class="btns"><button class="btn pri" data-open="${key}" data-kind="건설공사">원문보기</button>${dlOf(key)}</div></div>`}
-function render(){$('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n)).join('')+wide();$('g2').innerHTML=COMMON.map(([k,key])=>card(k,key,'')).join('');$('g3').innerHTML=WAGES.map(([k,key,n])=>card(k,key,n)).join('')}
+function render(){$('g1').innerHTML=TRADES.map(([k,key,n])=>card(k,key,n)).join('')+wide();$('g2').innerHTML=COMMON.map(([k,key])=>card(k,key,'')).join('');$('g3').innerHTML=WAGES.map(([k,key,n])=>card(k,key,n)).join('');$('g4').innerHTML=FEES.map(([k,key,n])=>card(k,key,n)).join('')}
 let cur=null,curKind='';
 function open(key,kind,o){const s=S[key];if(!s)return;cur=key;curKind=kind;const L=s.latest||{},files=s.files||[];
  seen[key]=L.url;saveSeen();
@@ -191,8 +194,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.c
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('dlg').addEventListener('close',()=>{$('pane').innerHTML='';cur=null});
 /* 통합 검색 */
-const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈',cak:'건설 노임',kenca:'엔지니어링 노임',kosa:'SW 노임',kbiz:'제조 노임'};
-const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul','cak','kenca','kosa','kbiz'];
+const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈',cak:'건설 노임',kenca:'엔지니어링 노임',kosa:'SW 노임',kbiz:'제조 노임',eng_fee:'엔지니어링 대가',power_fee:'전기 설계·감리 대가',ceng_fee:'건설엔지니어링 대가',safety_fee:'안전점검 대가',survey_fee:'측량 대가',sw_fee:'SW사업 대가',local_rule:'지방계약 집행기준'};
+const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul','cak','kenca','kosa','kbiz','eng_fee','power_fee','ceng_fee','safety_fee','survey_fee','sw_fee','local_rule'];
 let IDX=null,idxP=null,lastQ='';
 function prep(F){const n=F.p.length;F.ci=new Array(n);F.cc=new Array(n);let it='',ch='';   // 앞 쪽에서 이어지는 항목·장 제목
  for(let i=0;i<n;i++){F.ci[i]=it;F.cc[i]=ch;for(const [,l,tt] of (F.h&&F.h[i])||[])if(l)it=tt;else ch=tt}}
