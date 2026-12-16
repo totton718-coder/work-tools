@@ -124,7 +124,7 @@ def fetch_files(key, files, referer=""):
             hd = {"Referer": referer} if referer else None
             if f.get("post"):  # 폼 전송으로 받는 곳(엔지니어링협회)
                 base = re.match(r"https?://[^/]+", f["src"]).group(0)
-                r = S.post(f["src"], data=f["post"], timeout=120, stream=True,
+                r = S.post(f["src"].split("?")[0], data=f["post"], timeout=120, stream=True,  # 주소 쿼리와 폼 값이 겹치면 서버가 값을 합쳐 버림
                            headers={**(hd or {}), "Origin": base, "Content-Type": "application/x-www-form-urlencoded"})
             else:
                 r = S.get(f["src"], timeout=120, stream=True, headers=hd)
