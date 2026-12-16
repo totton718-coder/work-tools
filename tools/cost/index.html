@@ -110,7 +110,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TRADES=[['전기','kea'],['소방','ekffa'],['통신','kici']];
 const BUILD=[['기계','기계설비부문'],['건축','건축부문'],['토목','토목부문'],['조경','공통부문 조경공사']];
 const COMMON=[['제비율','pps'],['표준시장단가','kict_price'],['서울형 품셈','seoul']];
-const FEES=[['엔지니어링','eng_fee','엔지니어링사업 대가'],['전기 설계·감리','power_fee','전력시설물 설계·감리 대가'],['건설 설계·감리','ceng_fee','건설엔지니어링 대가'],['안전점검','safety_fee','안전점검·정밀안전진단 대가'],['측량','survey_fee','측량 대가'],['정보통신 감리','ict_sup','정보통신공사 감리 표준품셈'],['소방 설계·감리','eng_fee','엔지니어링사업대가 준용 · 설계 별표2 통신부문 요율 · 감리 실비정액','별표2'],['SW사업','sw_fee','SW사업 대가산정'],['학술연구용역','local_rule','지방계약 집행기준 · 인건비 기준단가']];
+const FEES=[['엔지니어링','eng_fee','엔지니어링사업 대가'],['전기 설계·감리','power_fee','전력시설물 설계·감리 대가'],['건설 설계·감리','ceng_fee','건설엔지니어링 대가'],['안전점검','safety_fee','안전점검·정밀안전진단 대가'],['측량','survey_fee','측량 대가'],['정보통신 감리','ict_sup','정보통신공사 감리 표준품셈'],['SW사업','sw_fee','SW사업 대가산정'],['학술연구용역','local_rule','지방계약 집행기준 · 인건비 기준단가']];
 const WAGES=[['건설','cak','건설·전기·통신 현장 직종'],['엔지니어링','kenca','설계·감리 기술자'],['SW','kosa','SW 사업 기술자'],['제조','kbiz','중소제조업 생산직']];
 let S={},seen={};try{seen=JSON.parse(localStorage.getItem('cost_seen')||'{}')}catch(e){}
 const saveSeen=()=>{try{localStorage.setItem('cost_seen',JSON.stringify(seen))}catch(e){}};
