@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-16 11:57",
+ "checked_at": "2026-12-16 12:10",
  "sources": {
   "kict_pumsem": {
    "name": "건설공사 표준품셈",
@@ -7,8 +7,8 @@
    "board": "https://cost.kict.re.kr/#/notice/file/calculation",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 11:57",
-   "last_ok": "2026-12-16 11:57",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
    "latest": {
     "title": "2026년 적용 건설공사 표준품셈 개정사항 정오표 및 원문",
     "date": "2026-01-26",
@@ -102,8 +102,8 @@
    "board": "https://cost.kict.re.kr/#/notice/file/price",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 11:57",
-   "last_ok": "2026-12-16 11:57",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
    "latest": {
     "title": "2026년도 하반기 건설공사 표준시장단가 적용공종 및 단가 공고 안내",
     "date": "2026-05-08",
@@ -208,8 +208,8 @@
    "board": "https://sec.kea.kr/sub_news/notice.php",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 11:57",
-   "last_ok": "2026-12-16 11:57",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
    "latest": {
     "title": "2026년도 하반기 적용 전기부문 표준품셈 제ㆍ개정 공표",
     "date": "2026-07-01",
@@ -267,8 +267,8 @@
    "board": "https://www.kici.re.kr/page/support/cost/norm.html",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 11:57",
-   "last_ok": "2026-12-16 11:57",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
    "latest": {
     "title": "2026년 적용 정보통신공사 표준품셈 안내(2026.1.1일부터 적용)",
     "date": "2025-12-23",
@@ -330,10 +330,9 @@
    "name": "소방공사 표준품셈",
    "org": "한국소방시설협회",
    "board": "https://www.ekffa.or.kr/fe/bbs/37/NR_list.do",
-   "status": "ok",
-   "error": "",
-   "checked_at": "2026-12-16 11:57",
-   "last_ok": "2026-12-16 11:57",
+   "status": "fail",
+   "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "checked_at": "2026-12-16 12:10",
    "latest": {
     "title": "2026년 적용 소방공사 표준품셈(타공종 개정사항 반영)",
     "date": "2026-01-02",
@@ -351,7 +350,6 @@
      "url": "https://www.ekffa.or.kr/fe/bbs/37/NR_view.do?bbsSeq=19767"
     }
    ],
-   "changed_at": "",
    "files": [
     {
      "name": "2026년_소방공사_표준품셈(타공종_반영).pdf",
@@ -375,7 +373,9 @@
      "ext": "pdf"
     }
    ],
-   "body": "□ 2026년 적용 소방공사 표준품셈입니다.\n□ 예정가격 산정 업무에 적극 활용하여 주시기 바랍니다.\n□ 시행일 : 2026년 1월 1일 부터\n  ○ 타공종 표준품셈 2026년 개정사항 반영(2026. 1. 12.)"
+   "body": "□ 2026년 적용 소방공사 표준품셈입니다.\n□ 예정가격 산정 업무에 적극 활용하여 주시기 바랍니다.\n□ 시행일 : 2026년 1월 1일 부터\n  ○ 타공종 표준품셈 2026년 개정사항 반영(2026. 1. 12.)",
+   "changed_at": "",
+   "last_ok": "2026-12-16 11:57"
   },
   "pps": {
    "name": "원가계산 제비율(간접공사비)",
@@ -383,8 +383,8 @@
    "board": "https://www.pps.go.kr/kor/bbs/list.do?key=00038",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 11:57",
-   "last_ok": "2026-12-16 11:57",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
    "latest": {
     "title": "2026년 조달청 시설공사 원가계산 간접공사비(제비율) 적용기준 변경 알림",
     "date": "2026-04-07",
@@ -450,8 +450,8 @@
    "board": "https://news.seoul.go.kr/gov/?s=%EC%84%9C%EC%9A%B8%ED%98%95+%ED%92%88%EC%85%88",
    "status": "ok",
    "error": "",
-   "checked_at": "2026-12-16 11:57",
-   "last_ok": "2026-12-16 11:57",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
    "latest": {
     "title": "2026년 서울형 품셈 2.0",
     "date": "2026-04-03",
@@ -485,6 +485,268 @@
     }
    ],
    "body": ""
+  },
+  "cak": {
+   "name": "건설업 시중노임단가",
+   "org": "대한건설협회",
+   "board": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/list.do",
+   "status": "ok",
+   "error": "",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
+   "latest": {
+    "title": "2026년 하반기 적용 건설업 임금실태조사 보고서",
+    "date": "2026-09-01",
+    "url": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/view.do?article_seq=160598",
+    "apply": "2026.09.01"
+   },
+   "items": [
+    {
+     "title": "2026년 하반기 적용 건설업 임금실태조사 보고서",
+     "date": "2026-09-01",
+     "url": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/view.do?article_seq=160598",
+     "apply": "2026.09.01"
+    },
+    {
+     "title": "2026년 상반기 적용 건설업 임금실태조사 보고서",
+     "date": "2025-12-31",
+     "url": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/view.do?article_seq=153402",
+     "apply": "2026.01.01"
+    },
+    {
+     "title": "2025년 하반기 적용 건설업 임금실태조사 보고서",
+     "date": "2025-09-01",
+     "url": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/view.do?article_seq=141632",
+     "apply": "2025.09.01"
+    },
+    {
+     "title": "2025년 상반기 적용 건설업 임금실태조사 보고서",
+     "date": "2025-01-02",
+     "url": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/view.do?article_seq=117502",
+     "apply": "2025.01.01"
+    },
+    {
+     "title": "2024년 하반기 적용 건설업 임금실태조사 보고서",
+     "date": "2024-08-30",
+     "url": "https://www.cak.or.kr/lay1/bbs/S1T41C42/A/14/view.do?article_seq=5320",
+     "apply": "2024.09.01"
+    }
+   ],
+   "changed_at": "2026-12-16 12:10",
+   "body": "",
+   "files": [
+    {
+     "name": "[붙임] 2026년 하반기 적용 건설업 임금실태조사 보고서.hwp",
+     "src": "https://www.cak.or.kr/download.do?uuid=a4575bd3-7598-48e9-bec3-e8e83628fc22.hwp",
+     "path": "files/cak/1.hwp",
+     "size": 318464,
+     "ext": "hwp"
+    },
+    {
+     "name": "[붙임] 2026년 하반기 적용 건설업 임금실태조사 보고서.pdf",
+     "src": "https://www.cak.or.kr/download.do?uuid=b7c2d717-6f9a-44aa-918e-a7e8900b8545.pdf",
+     "path": "files/cak/2.pdf",
+     "size": 1450937,
+     "ext": "pdf"
+    }
+   ]
+  },
+  "kenca": {
+   "name": "엔지니어링 노임단가",
+   "org": "한국엔지니어링협회",
+   "board": "https://www.etis.or.kr/bbsList.do?leftParam=1&topParam=3&boardId=TOTALBBS&categorygroup2=TB050",
+   "status": "ok",
+   "error": "",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
+   "latest": {
+    "title": "2026년도 엔지니어링업체 임금실태조사 결과공표",
+    "date": "2026-12-07",
+    "url": "https://www.etis.or.kr/bbsView.do?boardNo=179663181506278&boardId=TOTALBBS&leftParam=1&topParam=3&categorygroup2=TB050",
+    "apply": "2027.01.01"
+   },
+   "items": [
+    {
+     "title": "2026년도 엔지니어링업체 임금실태조사 결과공표",
+     "date": "2026-12-07",
+     "url": "https://www.etis.or.kr/bbsView.do?boardNo=179663181506278&boardId=TOTALBBS&leftParam=1&topParam=3&categorygroup2=TB050",
+     "apply": "2027.01.01"
+    },
+    {
+     "title": "2025년도 엔지니어링업체 임금실태조사 결과공표",
+     "date": "2025-12-02",
+     "url": "https://www.etis.or.kr/bbsView.do?boardNo=176466268144302&boardId=TOTALBBS&leftParam=1&topParam=3&categorygroup2=TB050",
+     "apply": "2026.01.01"
+    },
+    {
+     "title": "2024년도 엔지니어링업체 임금실태조사 결과공표",
+     "date": "2024-12-04",
+     "url": "https://www.etis.or.kr/bbsView.do?boardNo=173327825909489&boardId=TOTALBBS&leftParam=1&topParam=3&categorygroup2=TB050",
+     "apply": "2025.01.01"
+    },
+    {
+     "title": "2023년도 엔지니어링업체 임금실태조사 결과공표",
+     "date": "2023-12-06",
+     "url": "https://www.etis.or.kr/bbsView.do?boardNo=170183741482015&boardId=TOTALBBS&leftParam=1&topParam=3&categorygroup2=TB050",
+     "apply": "2024.01.01"
+    },
+    {
+     "title": "2022년도 엔지니어링업체 임금실태조사 결과공표",
+     "date": "2022-12-13",
+     "url": "https://www.etis.or.kr/bbsView.do?boardNo=167089652407274&boardId=TOTALBBS&leftParam=1&topParam=3&categorygroup2=TB050",
+     "apply": "2023.01.01"
+    }
+   ],
+   "changed_at": "2026-12-16 12:10",
+   "body": "",
+   "files": [
+    {
+     "name": "2026년도 엔지니어링업체 임금실태조사 결과공표문.pdf",
+     "src": "https://www.etis.or.kr/bbsFileDownload.do?boardNo=179663181506278&fileSeq=1",
+     "error": "정상 파일이 아님(0B)"
+    },
+    {
+     "name": "2026년도 엔지니어링업체 임금실태조사 보고서.hwp",
+     "src": "https://www.etis.or.kr/bbsFileDownload.do?boardNo=179663181506278&fileSeq=2",
+     "error": "정상 파일이 아님(0B)"
+    },
+    {
+     "name": "엔지니어링 노임단가(연도별)(2026).xls",
+     "src": "https://www.etis.or.kr/bbsFileDownload.do?boardNo=179663181506278&fileSeq=3",
+     "error": "정상 파일이 아님(0B)"
+    }
+   ]
+  },
+  "kosa": {
+   "name": "SW기술자 평균임금",
+   "org": "한국인공지능·소프트웨어산업협회",
+   "board": "https://www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=304",
+   "status": "ok",
+   "error": "",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
+   "latest": {
+    "title": "2026년 적용 SW기술자 평균임금 공표 (조사년도 2025년)",
+    "date": "2025-12-19",
+    "url": "https://www.sw.or.kr/site/sw/ex/board/View.do?cbIdx=304&bcIdx=64717",
+    "apply": "2026.01.01"
+   },
+   "items": [
+    {
+     "title": "2026년 적용 SW기술자 평균임금 공표 (조사년도 2025년)",
+     "date": "2025-12-19",
+     "url": "https://www.sw.or.kr/site/sw/ex/board/View.do?cbIdx=304&bcIdx=64717",
+     "apply": "2026.01.01"
+    },
+    {
+     "title": "2025년 적용 SW기술자 평균임금 공표 (조사년도 2024년)",
+     "date": "2024-12-03",
+     "url": "https://www.sw.or.kr/site/sw/ex/board/View.do?cbIdx=304&bcIdx=61152",
+     "apply": "2025.01.01"
+    },
+    {
+     "title": "2024년 적용 SW기술자 평균임금 공표 (조사년도 2023년)",
+     "date": "2023-12-19",
+     "url": "https://www.sw.or.kr/site/sw/ex/board/View.do?cbIdx=304&bcIdx=57938",
+     "apply": "2024.01.01"
+    },
+    {
+     "title": "2023년 적용 SW기술자 평균임금 공표 (조사년도 2022년)",
+     "date": "2022-12-21",
+     "url": "https://www.sw.or.kr/site/sw/ex/board/View.do?cbIdx=304&bcIdx=54830",
+     "apply": "2023.01.01"
+    },
+    {
+     "title": "2022년 적용 SW기술자 평균임금 공표 (조사년도 2021년)",
+     "date": "2022-01-10",
+     "url": "https://www.sw.or.kr/site/sw/ex/board/View.do?cbIdx=304&bcIdx=51393",
+     "apply": "2022.01.01"
+    }
+   ],
+   "changed_at": "2026-12-16 12:10",
+   "body": "",
+   "files": [
+    {
+     "name": "유의사항_및_일러두기.hwp",
+     "src": "https://www.sw.or.kr/common/board/Download.do?bcIdx=64717&cbIdx=304&streFileNm=2c1067bc-e05d-405e-b31a-08ae7f99668d.hwp",
+     "path": "files/kosa/1.hwp",
+     "size": 49152,
+     "ext": "hwp"
+    },
+    {
+     "name": "2026년_적용_SW기술자_평균임금_공표.hwp",
+     "src": "https://www.sw.or.kr/common/board/Download.do?bcIdx=64717&cbIdx=304&streFileNm=76e93361-c0f1-45ac-9237-108a1cfde3aa.hwp",
+     "path": "files/kosa/2.hwp",
+     "size": 180224,
+     "ext": "hwp"
+    },
+    {
+     "name": "2026년_적용_SW기술자_평균임금_공표.xlsx",
+     "src": "https://www.sw.or.kr/common/board/Download.do?bcIdx=64717&cbIdx=304&streFileNm=d8ad6f91-ecac-44c5-8a31-d2783488856d.xlsx",
+     "path": "files/kosa/3.xlsx",
+     "size": 75958,
+     "ext": "xlsx",
+     "preview": "files/kosa/3.preview.pdf",
+     "fit": [
+      0.0721,
+      0.0451,
+      0.8725,
+      0.848
+     ]
+    }
+   ]
+  },
+  "kbiz": {
+   "name": "중소제조업 직종별 임금",
+   "org": "중소기업중앙회",
+   "board": "https://www.kbiz.or.kr/ko/contents/bbs/list.do?mnSeq=325",
+   "status": "ok",
+   "error": "",
+   "checked_at": "2026-12-16 12:10",
+   "last_ok": "2026-12-16 12:10",
+   "latest": {
+    "title": "2026년 하반기 중소제조업 직종별 임금조사 보고서",
+    "date": "2026-11-26",
+    "url": "https://www.kbiz.or.kr/ko/contents/bbs/view.do?seq=164379&mnSeq=325",
+    "apply": "2027.01.01"
+   },
+   "items": [
+    {
+     "title": "2026년 하반기 중소제조업 직종별 임금조사 보고서",
+     "date": "2026-11-26",
+     "url": "https://www.kbiz.or.kr/ko/contents/bbs/view.do?seq=164379&mnSeq=325",
+     "apply": "2027.01.01"
+    },
+    {
+     "title": "2026년 상반기 중소제조업 직종별 임금조사 보고서",
+     "date": "2026-06-30",
+     "url": "https://www.kbiz.or.kr/ko/contents/bbs/view.do?seq=163372&mnSeq=325",
+     "apply": "2026.07.01"
+    },
+    {
+     "title": "2025년 하반기 중소제조업 직종별 임금조사 보고서",
+     "date": "2025-11-28",
+     "url": "https://www.kbiz.or.kr/ko/contents/bbs/view.do?seq=161708&mnSeq=325",
+     "apply": "2026.01.01"
+    },
+    {
+     "title": "2025년 상반기 중소제조업 직종별 임금조사 보고서",
+     "date": "2025-06-27",
+     "url": "https://www.kbiz.or.kr/ko/contents/bbs/view.do?seq=160550&mnSeq=325",
+     "apply": "2025.07.01"
+    }
+   ],
+   "changed_at": "2026-12-16 12:10",
+   "body": "",
+   "files": [
+    {
+     "name": "2026년 하반기 중소제조업 직종별임금조사 보고서.pdf",
+     "src": "https://www.kbiz.or.kr/download.do?orgalFle=32303236eb858420ed9598ebb098eab8b020eca491ec868ceca09ceca1b0ec978520eca781eca285ebb384ec9e84eab888eca1b0ec82ac20ebb3b4eab3a0ec849c2e706466&saveFle=179565514110334825.pdf&fleDwnDs=bbsAttachFile&seqEncr=76344e52786a612b65612b386b3669517655624d67673d3d",
+     "path": "files/kbiz/1.pdf",
+     "size": 1144870,
+     "ext": "pdf"
+    }
+   ]
   }
  }
 }
