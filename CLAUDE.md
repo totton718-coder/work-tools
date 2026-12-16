@@ -62,6 +62,9 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | kbiz | 중소제조업 직종별 임금(상반기 조사 → 7.1, 하반기 조사 → 다음 해 1.1 적용) | www.kbiz.or.kr/ko/contents/bbs/list.do?mnSeq=325 | goView(번호) → view.do?seq= → /download.do?orgalFle=(파일명 UTF-8 16진수) |
 - 노임 출처는 latest에 apply(적용 시작일)를 넣어 카드·보기 창에 '적용 …부터'로 표시.
 | eng_fee·power_fee·ceng_fee·safety_fee·survey_fee·local_rule | 대가 기준 고시·예규(엔지니어링사업대가, 전력기술관리법 운영요령=전기 설계·감리 대가, 건설엔지니어링 대가, 시설물 안전 지침=안전점검 대가, 측량대가, 지방계약 집행기준=학술연구용역 인건비 기준단가) | www.law.go.kr/행정규칙/<이름 붙여쓰기> | law_rule: 페이지의 admRulSeq와 '[시행 …] [○○고시 제…호, 발령일, …]' → 시행일=apply. law_detail: POST /LSW/admRulAttFlList.do(admRulSeq) 첨부(개정 전문 PDF·HWP) → /LSW/flDownload.do?flSeq= |
+| ict_sup | 정보통신공사 감리 표준품셈(엔지니어링 표준품셈, 산업통상부 인가) | www.engcost.or.kr (엔지니어링 대가산정 서비스) | engcost(depth3 코드): POST /getRevisionList.do {depth3} → JSON 중 cur_chk=y의 publicdt·executedt·atch_file_json.path → ENGCOST+경로 받기. 코드: 정보통신공사 감리 1030200000, 정보통신공사 설계 1030100000, 전기설비 엔지니어링 1030300000, 기계설비 엔지니어링 1040100000 등(카테고리 화면의 depth3 속성) |
+- 소방 설계·감리: 별도 기준 없음 — 소방시설공사업법 시행규칙 제21조가 엔지니어링사업대가의 기준을 준용(설계=통신부문 공사비 요율, 감리=실비정액가산). 화면 '소방 설계·감리' 카드는 eng_fee를 열되 data-mark='별표2'로 별표2 통신부문 요율 쪽에서 엶(card의 4번째 인자 mark, open의 o.mark).
+- 정보통신 감리업무 수행기준(과기정통부 2020.1.2 공표)은 한국정보통신감리협회 gamli.or.kr 게시판에만 있음(행정규칙 아님, 2020년 이후 개정 없음) → 넣지 않음.
 | sw_fee | SW사업 대가산정 가이드(N년 개정판) | www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=276 | 제목에 'SW사업 대가산정 가이드'+'개정판', 첨부는 kosa_detail |
 - 인쇄 단가는 정기 공표처가 없어 넣지 않음(조달청 인쇄기준요금 폐지, 인쇄조합연합회 요금표 비정기).
 - HWP 미리보기: 같은 이름 PDF가 없는 HWP는 Actions에서 hwp_preview(pyhwp hwp5html → Playwright 크롬 A4 인쇄, 취소선 끔: 변환기가 취소선을 잘못 넣음)로 <번호>.preview.pdf를 만들고 files[].preview로 보기·검색. pyhwp는 six가 필요한데 의존성에 없어 워크플로에서 따로 설치. LibreOffice는 HWP 5를 못 읽고 hwp5odt는 검증 오류로 실패해서 이 방식 사용. hwpx는 미지원(짝 PDF 있으면 그걸로).
@@ -93,6 +96,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-16: 정보통신 감리 대가 추가(ict_sup, engcost.or.kr 정보통신공사 감리 표준품셈 2025.1.1 시행, 2장 7쪽부터 열림)와 '소방 설계·감리' 카드(엔지니어링사업대가 별표2 통신부문 요율 16쪽부터). 행정규칙 중 정보통신·소방 감리 대가 고시는 없음(확인).
 - 2026-12-16: 원문 바로 볼 쪽 — check_cost.py MARKS(출처별 (이름, 정규식) 또는 'byl'=별표 제목 자동)로 주 PDF의 files[].marks=[[이름, 쪽]]·start(첫 표시 쪽, NO_START 제외)를 찾아 둠(목차 점선 쪽 제외, 쪽 번호 고정 아님 → 개정판에도 다시 찾음). 화면: 원문보기가 start 쪽에서 열리고 파일 아래 바로가기 버튼. 예: 엔지니어링 별표1 14쪽, 전기 설계·감리 별표1 33쪽·별표2 34쪽, 지방계약 별표2 학술연구용역 인건비 114쪽, 안전점검 대가 32쪽·별표22 100쪽, SW 개발비·FP 단가 166쪽, 건설 노임 개별직종 10쪽, 제조 노임 19쪽, 표준시장단가 장별(토목5·건축101·기계설비171·BIM192·간접공사비256). 건설엔지니어링 대가는 첨부가 '일부개정안'뿐이라 '전문' 첨부가 없으면 admRulLsInfoR.do의 별표 PDF를 받게 함.
 - 2026-12-16: 고시·예규(law.go.kr) 카드의 보기 창 링크를 '국가법령정보센터에서 보기 ↗' 하나로(원래 '공고 원문'·'○○ 고시 게시판' 둘 다 법령정보센터로 가서 헷갈림, 사용자 지적).
 - 2026-12-16: 대가 기준 7개 추가(화면 '대가 기준' 칸): 엔지니어링사업대가·전력기술관리법 운영요령(전기 설계·감리)·건설엔지니어링 대가·시설물 안전 지침(안전점검)·측량대가·지방계약 집행기준(학술연구용역 인건비)은 국가법령정보센터 행정규칙에서 현행판·개정 전문 PDF/HWP, SW사업 대가산정 가이드는 KOSA. Actions 7개 모두 성공, 검색 목록 30개 파일 4,450쪽.
