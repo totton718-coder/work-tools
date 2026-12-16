@@ -689,6 +689,32 @@ def kosa_guide():
     return out
 
 
+# ---------- 엔지니어링 표준품셈(엔지니어링 대가산정 서비스) ----------
+ENGCOST = "https://www.engcost.or.kr"
+
+
+def engcost(code, name):
+    """depth3 코드의 현행 표준품셈(cur_chk=y): POST /getRevisionList.do → 공표일·시행일·파일 경로."""
+    r = S.post(ENGCOST + "/getRevisionList.do", data={"depth3": code}, timeout=TIMEOUT)
+    r.raise_for_status()
+    rows = json.loads(r.text or "null") or []
+    cur = next((x for x in rows if x.get("cur_chk") == "y"), rows[0] if rows else None)
+    if not cur:
+        return []
+    path = ((cur.get("atch_file_json") or {}).get("path")) or ""
+    ex = (cur.get("executedt") or "").replace("-", ".")
+    return [{"title": f"{name} 표준품셈 ({cur.get('publicdt', '')[:4]}년 공표)", "date": cur.get("publicdt", ""),
+             "url": f"{ENGCOST}/getRecordComm.do?id=030400#{code}-{cur.get('sub_ver', '')}", "apply": ex,
+             "file": path, "body": clean(cur.get("content", ""))}]
+
+
+def engcost_detail(item):
+    path = item.get("file") or ""
+    if not path:
+        return item.get("body", ""), []
+    return item.get("body", ""), [{"name": path.rsplit("/", 1)[-1], "src": ENGCOST + requests.utils.quote(path, safe="/")}]
+
+
 SOURCES = {
     "kict_pumsem": {"name": "건설공사 표준품셈", "org": "국토교통부 · 한국건설기술연구원",
                     "board": "https://cost.kict.re.kr/#/notice/file/calculation",
@@ -730,6 +756,9 @@ SOURCES = {
               "fn": lambda: law_rule("측량대가의 기준"), "detail": law_detail},
     "local_rule": {"name": "지방자치단체 입찰 및 계약집행기준", "org": "행정안전부 예규", "board": LAW + "/행정규칙/지방자치단체입찰및계약집행기준",
               "fn": lambda: law_rule("지방자치단체 입찰 및 계약집행기준"), "detail": law_detail},
+    "ict_sup": {"name": "정보통신공사 감리 표준품셈", "org": "산업통상부 · 한국엔지니어링산업연구원",
+                "board": ENGCOST + "/getRecordComm.do?nm=%ED%91%9C%EC%A4%80%ED%92%88%EC%85%88%20%EC%A0%9C%C2%B7%EA%B0%9C%EC%A0%95%20%EC%9D%B4%EB%A0%A5&id=030400&page=1",
+                "fn": lambda: engcost("1030200000", "정보통신공사 감리"), "detail": engcost_detail},
     "sw_fee": {"name": "SW사업 대가산정 가이드", "org": "한국인공지능·소프트웨어산업협회",
                "board": "https://www.sw.or.kr/site/sw/ex/board/List.do?cbIdx=276", "fn": kosa_guide, "detail": kosa_detail},
 }
