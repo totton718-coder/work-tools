@@ -7,6 +7,7 @@ GitHub Actions에서 주 1회 실행해 tools/cost/data.json 을 갱신한다.
 import html
 import json
 import re
+import signal
 import shutil
 import subprocess
 import sys
@@ -843,9 +844,13 @@ def main():
             return 1
     now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     out = {}
+    def _slow(*_):
+        raise TimeoutError("응답 지연(5분 초과)")
+    signal.signal(signal.SIGALRM, _slow)
     for key, src in SOURCES.items():
         prev = old.get(key, {})
         rec = {k: v for k, v in src.items() if k not in ("fn", "detail")}
+        signal.alarm(300)  # 한 출처가 응답을 끌며 전체 실행을 붙잡지 않게
         try:
             items = sorted(src["fn"](), key=lambda x: x.get("date", ""), reverse=True)
             if not items:
@@ -876,6 +881,7 @@ def main():
                        body=prev.get("body", ""), changed_at=prev.get("changed_at", ""), last_ok=prev.get("last_ok", ""))
             if prev.get("manual_at"):  # 사람이 넣은 값은 자동 확인이 실패해도 '수동 확인'으로 유지
                 rec.update(status="manual", manual_at=prev["manual_at"])
+        signal.alarm(0)
         pdf_names = {f["name"].rsplit(".", 1)[0].replace(" ", "") for f in rec.get("files", [])
                      if f.get("path") and f.get("ext") == "pdf"}
         for f in rec.get("files", []):  # 같은 이름 PDF가 없는 HWP는 미리보기 PDF를 만들어 둠
