@@ -599,7 +599,7 @@ def main():
             latest = items[0]
             prev_url = (prev.get("latest") or {}).get("url")
             rec.update(status="ok", error="", checked_at=now, last_ok=now, latest=latest, items=items[:5],
-                       changed_at=prev.get("changed_at", "") if prev_url == latest["url"] else now)
+                       changed_at=prev.get("changed_at", "") if prev_url == latest["url"] or not prev else now)  # 처음 추가한 출처는 '새 개정' 아님
             if prev.get("manual_at") and prev_url == latest["url"]:  # 같은 공고면 수동 확인 기록 유지(이후 실패 때 '수동 확인'으로)
                 rec["manual_at"] = prev["manual_at"]
             pf = prev.get("files") or []
