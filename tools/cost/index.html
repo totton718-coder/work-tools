@@ -149,7 +149,8 @@ function open(key,kind,o){const s=S[key];if(!s)return;cur=key;curKind=kind;const
  $('side').innerHTML=`<button class="x" id="close">← 닫기</button><div><div class="meta">${esc(kind)} · ${esc(s.org)}</div><h3>${ttl(L.title||s.name)}</h3><div class="meta">게시 <b>${esc((L.date||'-').replace(/-/g,'.'))}</b>${L.apply?` · 적용 <b>${esc(L.apply)}</b>부터`:''}</div></div>
  ${s.body?`<div class="body">${esc(s.body)}</div>`:''}
  ${files.length?`<ul class="flist">${fileRows(files)}</ul>`:''}
- <div class="links">${L.url?`<a href="${esc(L.url)}" target="_blank" rel="noopener">공고 원문 페이지 ↗</a>`:''}<a href="${esc(s.board)}" target="_blank" rel="noopener">${esc(s.org)} 게시판 ↗</a></div>
+ <div class="links">${/law\.go\.kr/.test(L.url||'')?`<a href="${esc(L.url)}" target="_blank" rel="noopener">국가법령정보센터에서 보기 ↗</a>`   // 고시·예규는 법령정보센터 한 곳
+  :`${L.url?`<a href="${esc(L.url)}" target="_blank" rel="noopener">공고 원문 페이지 ↗</a>`:''}<a href="${esc(s.board)}" target="_blank" rel="noopener">${esc(s.org)} 게시판 ↗</a>`}</div>
  ${status(s)}`;
  const m=mainFile(s);if(o&&o.fi!=null&&files[o.fi])view(o.fi,false,o);else if(m)view(files.indexOf(m));else $('pane').innerHTML=`<div class="msg">원본 사이트에서만 열람 가능<br><a class="btn pri" href="${esc(L.url||s.board)}" target="_blank" rel="noopener">원본 사이트에서 보기 ↗</a></div>`;
  $('dlg').showModal();render()}
