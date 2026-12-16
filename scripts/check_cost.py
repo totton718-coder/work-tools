@@ -120,7 +120,9 @@ def hwp_preview(src):
     tmp = src.parent / "_hwp"
     try:
         from playwright.sync_api import sync_playwright
-        subprocess.run(["hwp5html", "--output", str(tmp), str(src)], check=True, timeout=300, capture_output=True)
+        cp = subprocess.run(["hwp5html", "--output", str(tmp), str(src)], timeout=300, capture_output=True, text=True)
+        if cp.returncode != 0:
+            raise RuntimeError("hwp5html: " + (cp.stderr or cp.stdout)[-400:])
         with sync_playwright() as pw:
             b = pw.chromium.launch()
             pg = b.new_page()
