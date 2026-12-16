@@ -123,7 +123,9 @@ def fetch_files(key, files, referer=""):
         try:
             hd = {"Referer": referer} if referer else None
             if f.get("post"):  # 폼 전송으로 받는 곳(엔지니어링협회)
-                r = S.post(f["src"], data=f["post"], timeout=120, stream=True, headers=hd)
+                base = re.match(r"https?://[^/]+", f["src"]).group(0)
+                r = S.post(f["src"], data=f["post"], timeout=120, stream=True,
+                           headers={**(hd or {}), "Origin": base, "Content-Type": "application/x-www-form-urlencoded"})
             else:
                 r = S.get(f["src"], timeout=120, stream=True, headers=hd)
             r.raise_for_status()
@@ -139,7 +141,8 @@ def fetch_files(key, files, referer=""):
                 if size > MAX_BYTES:
                     raise RuntimeError("파일이 너무 큼")
             if data[:5] == b"<!DOC" or data[:5].lower() == b"<html" or size < 1024:
-                raise RuntimeError(f"정상 파일이 아님({size}B)")
+                raise RuntimeError(f"정상 파일이 아님({size}B, {r.status_code}, {r.headers.get('Content-Type', '')}, "
+                                   f"{r.headers.get('Content-Length', '-')}, {bytes(data[:40])!r})")
             fn = f"{len(out) + 1}.{ext}"
             (folder / fn).write_bytes(bytes(data))
             keep.add(fn)
