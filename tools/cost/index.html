@@ -197,8 +197,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.c
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('dlg').addEventListener('close',()=>{$('pane').innerHTML='';cur=null});
 /* 통합 검색 */
-const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈',cak:'건설 노임',kenca:'엔지니어링 노임',kosa:'SW 노임',kbiz:'제조 노임',eng_fee:'엔지니어링 대가',power_fee:'전기 설계·감리 대가',ceng_fee:'건설엔지니어링 대가',safety_fee:'안전점검 대가',survey_fee:'측량 대가',sw_fee:'SW사업 대가',local_rule:'지방계약 집행기준'};
-const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul','cak','kenca','kosa','kbiz','eng_fee','power_fee','ceng_fee','safety_fee','survey_fee','sw_fee','local_rule'];
+const SRC={kea:'전기',ekffa:'소방',kici:'통신',kict_pumsem:'건설공사',kict_price:'표준시장단가',pps:'제비율',seoul:'서울형 품셈',cak:'건설 노임',kenca:'엔지니어링 노임',kosa:'SW 노임',kbiz:'제조 노임',eng_fee:'엔지니어링 대가',power_fee:'전기 설계·감리 대가',ceng_fee:'건설엔지니어링 대가',safety_fee:'안전점검 대가',survey_fee:'측량 대가',ict_sup:'정보통신 감리 품셈',sw_fee:'SW사업 대가',local_rule:'지방계약 집행기준'};
+const ORDER=['kea','ekffa','kici','kict_pumsem','kict_price','pps','seoul','cak','kenca','kosa','kbiz','eng_fee','power_fee','ceng_fee','safety_fee','survey_fee','ict_sup','sw_fee','local_rule'];
 let IDX=null,idxP=null,lastQ='';
 function prep(F){const n=F.p.length;F.ci=new Array(n);F.cc=new Array(n);let it='',ch='';   // 앞 쪽에서 이어지는 항목·장 제목
  for(let i=0;i<n;i++){F.ci[i]=it;F.cc[i]=ch;for(const [,l,tt] of (F.h&&F.h[i])||[])if(l)it=tt;else ch=tt}}
