@@ -2,7 +2,7 @@
 
 > **이어서 작업할 때 먼저 읽기 (2026-12-20 Claude 채팅 → Claude Code 인수인계)**
 > - 배포: https://totton718-coder.github.io/work-tools/ (main 브랜치 push → 1~2분 뒤 GitHub Pages 반영. 반영 확인은 Ctrl+F5)
-> - 저장소 안 도구 3개: 서류 서명(tools/sign) · 원가 기준(tools/cost, 매주 Actions 자동 수집) · PDF 편집(tools/pdf). 나머지(웹메일·소액경비·약속 잡기·PENote)는 바깥 사이트 바로가기.
+> - 저장소 안 도구 4개: 서류 서명(tools/sign) · 원가 기준(tools/cost, 매주 Actions 자동 수집) · PDF 편집(tools/pdf) · 소액경비(원본 sogaek/ → 빌드 tools/sogaek, 자세한 건 sogaek/CLAUDE.md). 나머지(웹메일·약속 잡기·PENote)는 바깥 사이트 바로가기.
 > - 최근 작업: PDF 편집 도구 신설·보완(2026-12-20). 사용자 피드백을 받아 바로 고치는 방식으로 진행 중 — 다음 할 일 목록 참고.
 > - 사용자는 작업 끝에 이 파일(지금 상태·다음 할 일·작업 기록)을 꼭 갱신하길 원함.
 > - 이 저장소는 Public. 이름·소속·시험 문서·회사 내부 자료는 여기 적지 말고 비공개 저장소 **work-notes**의 `work-tools.md`에 적는다(작업 때 그 저장소도 세션에 붙여 읽기).
@@ -11,7 +11,7 @@
 GitHub Pages로 배포하고, 첫 화면(index.html)에서 아이콘을 눌러 각 도구를 연다.
 
 ## 원칙
-- 서버·DB 없이 정적 파일만 쓴다. GitHub Pages에 그대로 올라간다.
+- 서버·DB 없이 정적 파일만 쓴다. GitHub Pages에 그대로 올라간다. 빌드가 있는 건 소액경비(sogaek/)뿐이고, 결과(tools/sogaek/)는 Actions가 만들어 커밋한다.
 - 서류·서명·개인정보는 서버로 보내지 않는다. 처리는 브라우저 안에서, 저장은 각 PC의 localStorage에.
 - 도구함 전체가 로그인 필수(2026-12-20 사용자 결정). `common/auth.js`가 Firebase 로그인(소액경비와 같은 프로젝트 sogaek-app, 이메일·비밀번호)을 확인하고, 로그인 전엔 화면을 가림. 계정은 가입을 막아 두고 Firebase 콘솔(Authentication → 사용자 추가)에서 만든다. 저장소가 Public이라 화면 파일 자체는 주소로 열 수 있음 — 로그인은 화면 문이고, 지켜야 할 데이터는 Firestore 보안 규칙으로 막는다.
 - 그 밖의 Firebase 데이터 저장은 기기 간 동기화가 꼭 필요한 것만(약속 잡기의 dept-promise, 소액경비의 sogaek-app).
@@ -32,6 +32,8 @@ common/auth.js         로그인(필수) WorkAuth.user/onChange(fn)/signOut(). �
 common/profile.js      내 정보(부서·직급·이름) 공용 모듈 WorkProfile.get()/set()/isSet()
 common/org.js          서울시설공단 조직 목록 window.SISUL_ORG ("본부>처·실>팀>관리소" 문자열 배열)
 tools/<id>/index.html  저장소 안에 있는 도구 하나
+sogaek/                소액경비 원본(src·tests·scripts·build.mjs, npm). 빌드 결과 → tools/sogaek/ (손으로 고치지 말 것)
+.github/workflows/sogaek-build.yml  sogaek/ 바뀌어 main에 올라오면 시험·빌드 → tools/sogaek/ 커밋
 .nojekyll              GitHub Pages가 파일을 그대로 쓰게 함
 scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.json 갱신
 .github/workflows/cost-check.yml  위 스크립트를 매주 월 09:00(KST)·스크립트 수정 시 실행, data.json 바뀌면 커밋
@@ -92,7 +94,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | cost | 원가 기준 | tools/cost | 맨 위 '품셈 통합 검색': Actions가 매주 모든 PDF(엑셀은 미리보기 PDF)의 쪽별 글자를 tools/cost/search.json(약 5.3MB, BIM단가 상세설명서 부록은 NO_SEARCH로 제외)으로 만들고(check_cost.py build_search, pypdfium2), search.json에 쪽별 항목 제목(h: [위치, 0=장/1=항목, 제목], page_heads가 '1-38 …'·'제N장 …' 줄을 뽑음)도 넣어 결과마다 장 › 항목 제목을 보여 줌. 페이지는 처음 검색창을 누를 때 불러와 브라우저에서 검색(대소문자·띄어쓰기 무시, 여러 단어는 모두 포함). 결과는 자료별로 묶고 검색어가 항목 제목에 든 쪽 위·목차 아래로 정렬, 건설공사는 부문 표시. 누르면 보기 창이 그 쪽(?page=)에서 열리고 검색어 강조(?q=). 위 줄 전기·소방·통신 카드, 아래 '건설공사' 넓은 카드 안에 기계·건축·토목·조경(같은 건설공사 표준품셈, 누르면 해당 부문 첫 쪽: data.json files[].sections, check_cost.py의 pdf_sections가 pypdf로 찾음, viewer.html ?page=) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 Actions에서 LibreOffice로 원본 인쇄 모양 PDF(<번호>.preview.pdf)로 변환해 viewer로 보여 주고 열면 표 영역이 화면에 꽉 차게 맞춤(content_box가 찾은 files[].fit → viewer.html ?fit=), hwp는 이름이 같은 PDF가 있으면 목록에서 그 PDF와 한 줄로 합쳐 PDF로 보여 주고 둘 다 받기 가능(twinPdf·fileRows), 없으면 다운로드만, zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
 | pdf | PDF 편집 | tools/pdf | PDF·사진을 끌어다 놓으면 쪽 미리보기 격자(쪽 많아도 보이는 것만 그림). 클릭·Shift 선택, 빈 곳에서 끌면 사각형 범위 선택(Ctrl·Shift면 더하기, 화면 끝에서 자동 스크롤, 빈 곳 클릭은 선택 해제), Delete 삭제, R/Shift+R 회전, 끌어서 순서 이동(선택한 쪽 묶음 이동), 두 번 클릭 크게 보기, Ctrl+Z 되돌리기(60단계), 빈 쪽 추가, 쪽 위에 파일 놓으면 그 자리에 끼움. 저장: 전체 PDF·선택한 쪽 PDF(pdf-lib copyPages, 회전 반영)·사진으로(150dpi JPG, 여러 쪽이면 zip). 사진은 EXIF 회전 반영해 JPG로 다시 만들어(긴 변 3000px) A4 맞춤(여백 20pt, 가로 사진은 가로 A4) 또는 원래 크기. pdf.js 3.11.174, pdf-lib 1.17.1, JSZip 3.10.1. 서버 전송 없음 |
 | mail | 웹메일 | https://mail.sisul.or.kr/ | 바로가기만. 자동 로그인은 브라우저 비밀번호 저장 기능 사용. 확장 프로그램 방식은 만들었다가 여러 직원이 쓰기엔 설치가 번거로워 보류·삭제(필요하면 커밋 51c5fae에서 extensions/mail-login 복원, 크롬 웹 스토어 비공개 등록 검토) |
-| sogaek | 소액경비 | https://sogaek-app.web.app | 별도 저장소 sogaek-app-source |
+| sogaek | 소액경비 | tools/sogaek (원본 sogaek/) | 2026-12-20 별도 저장소 sogaek-app-source(비공개)에서 옮겨 옴. 산출기초조사서·추산 공문·지급결의·사진대지. 도구함 로그인 그대로 Firebase 연동(인증키·업체·서류). 자세한 건 sogaek/CLAUDE.md, 개발 기록은 work-notes/sogaek.md |
 | promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
 | penote | PENote | https://pe-note.vercel.app | 별도 저장소 PENote |
 
@@ -100,7 +102,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - GitHub 저장소 totton718-coder/work-tools(Public), main 브랜치, GitHub Pages(main / root) 켜져 있음.
 - 로그인 필수(common/auth.js). 첫 화면 머리 띠에 로그아웃. 처음 내 정보 입력 창은 로그인 뒤에 열림(먼저 열리면 로그인 창 클릭이 막혔음).
 - 첫 화면: 검색, 분류별 격자, 자주 쓰는 도구, 편집 모드(숨기기·바로가기 추가), 내 정보(부서·직급·이름).
-- 도구: 서류 서명 · 원가 기준(품셈·노임·대가 기준·통합 검색) · PDF 편집 · 웹메일 · 소액경비 · 약속 잡기 · PENote.
+- 도구: 서류 서명 · 원가 기준(품셈·노임·대가 기준·통합 검색) · PDF 편집 · 소액경비 · 웹메일 · 약속 잡기 · PENote.
 - 원가 기준 자동 수집: .github/workflows/cost-check.yml이 매주 월 09:00(KST)·스크립트 수정 시 실행 → 결과를 github-actions[bot]이 커밋. 그래서 push 전 항상 `git pull --rebase` 먼저(봇 커밋과 충돌 잦음). 소방(ekffa)만 해외 접속 차단이라 수동 갱신.
 - 작업 알림판·PowerMap은 별도 사이트로 운영하기로 해서 도구함에 넣지 않음.
 
@@ -112,7 +114,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 커밋 메시지는 한국어로 짧게. 작업마다 아래 '작업 기록'에 날짜와 한 줄.
 
 ## 다음 할 일
-- 도구함 로그인·소액경비 편입(2026-12-20 사용자 결정, 순서대로): ① 이 파일에서 개인정보 빼기(완료, 비공개 저장소 work-notes로 옮김) ② 도구함 로그인(완료: 필수, common/auth.js) ③ 소액경비 빌드 결과를 tools/sogaek/에 올리기(소스는 비공개 sogaek-app-source에 그대로, Firebase 승인 도메인에 github.io 추가는 사용자가 콘솔에서). 저장소는 Public 유지(Pages는 비공개로 해도 사이트가 공개라 의미 없음).
+- 도구함 로그인·소액경비 편입(2026-12-20 사용자 결정, 순서대로): ① 이 파일에서 개인정보 빼기(완료, 비공개 저장소 work-notes로 옮김) ② 도구함 로그인(완료: 필수, common/auth.js) ③ 소액경비 편입(완료: 원본까지 sogaek/로 옮김 — 사용자가 예전 사이트 운영 안 하기로). 남은 것: 사용자 실제 계정으로 소액경비 연동·서류 만들기 확인, 확인되면 예전 사이트(sogaek-app.web.app) 정리·sogaek-app-source 보관(archive). 이메일·비밀번호 로그인은 Firebase 승인 도메인 추가 없이 됨(확인).
 - PDF 편집: 사용자 시험 중 — 피드백 오는 대로 보완. 보류 기능(쓰다가 필요하면): PDF 압축(스캔본 용량 줄이기, 그림 PDF로 다시 만듦), 쪽 번호 넣기, 한 쪽씩 나누기(zip). 한글·워드→PDF와 암호 걸기·풀기는 브라우저만으로 불가라 제외.
 - 다른 도구 후보(2026-12-19 제안, 사용자 미정): 원가계산서 작성기(제비율·노임 자동 적용), 사진대지 만들기, 계약금액·부가세 계산기, 제출서류 체크리스트, 법정 점검 달력, 전기 계산기 모음.
 - 원가 기준 '희한한 단가'(2026-12-16~17): 건설폐기물 중간처리단가(waste)·기계경비 산출표(machine) 추가 완료. 서울시 외국어 번역 단가·공원녹지 품셈 적용지침은 공개 원출처가 없어 사용자 판단으로 보류. 계약서류 준비용 별도 페이지는 이후 기획 예정.
@@ -124,6 +126,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-20: 소액경비를 도구함으로 편입 — 원본을 sogaek/로 옮기고(시험·검증 파일의 실제 업체명·사업자번호·계좌·직원 이름·공문 번호는 가짜 값으로 바꿈, 개발 기록은 work-notes/sogaek.md), 빌드 결과 tools/sogaek/(약 27MB, 글꼴 포함)와 Actions(sogaek-build.yml) 추가. 관리소 전용 기본값(관련근거·예산과목·부서명) 삭제, 부서명은 내 정보에서. 모든 화면에 도구함 로그인·'← 업무 도구함'. 시험: 단위 18개 통과, 로그인 전 잠김·도구함 로그인 뒤 소액경비 5화면 열림·로그인 공유('로그인 안 됨'이 아닌 연동 단계까지 진행).
 - 2026-12-20: 도구함 로그인 필수(common/auth.js, 소액경비 Firebase 계정 그대로). 모든 페이지 head에서 불러와 로그인 전 화면 가림, 같은 주소 iframe(원가 기준 보기 창)은 건너뜀, 첫 화면에 로그아웃. 시험: 처음 접속 잠김·틀린 비밀번호(실제 Firebase 응답)·로그인(가짜 응답)·새로 고침 유지·다른 도구 이동 유지·로그아웃·로그아웃 뒤 도구 직접 열기 잠김·iframe 건너뜀. Firebase 키는 주소 제한 없음 확인(github.io에서 요청 가능).
 - 2026-12-20: 공개 저장소에서 개인정보 정리 — CLAUDE.md의 이름·소속·시험 문서 이름·회사 내부 게시판·웹메일 로그인 방식을 비공개 메모(work-notes)로 옮기고, profile.js·첫 화면 예시 부서명을 일반 이름으로. 원칙의 중복 줄 정리. 예전 커밋 기록에는 남아 있음.
 - 2026-12-20: Claude Code로 넘어가기 전 인수인계 정리(맨 위 요약, 지금 상태 갱신, 작업·시험 방법, 다음 할 일에 PDF 편집·도구 후보 추가).

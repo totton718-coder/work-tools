@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>환경 점검 — 소액경비 집행서류 자동화</title>
+<link rel="stylesheet" href="assets/webfonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="../../common/auth.js"></script>
+</head>
+<body>
+<header class="appbar"><div class="appbar-in"><a class="hub" href="../../">← 업무 도구함</a><a class="brand" href="index.html"><span class="logo" aria-hidden="true">결</span><span>소액경비 서류</span></a><nav class="appnav"><a href="index.html">처음</a><a href="estimate.html">추산</a><a href="payment.html">지급결의</a><a href="photo-sheet.html">사진대지</a><a href="settings.html">설정</a></nav><span class="sync-state" id="sync-state"></span></div></header>
+<main>
+  <h1>환경 점검</h1>
+  <div id="auto"></div>
+  <div class="card row" data-id="folder">
+    <h3>폴더에 바로 저장</h3><span class="pill wait">대기</span>
+    <div class="detail">버튼을 누르고 아무 폴더(예: 바탕화면의 새 폴더)를 고른 뒤 [허용]을 눌러 주세요. 그 안에 <b>_환경점검_테스트</b> 폴더와 테스트 파일이 만들어집니다(확인 후 지워도 됨).</div>
+    <div class="actions"><button id="btn-folder">폴더 골라서 저장 시험</button></div>
+  </div>
+  <div class="summary" id="summary"></div>
+  <textarea id="report" readonly></textarea>
+  <div class="actions" style="margin-top:8px">
+    <button id="btn-copy" class="secondary">결과 복사</button>
+    <span id="copy-msg" style="color:var(--muted);font-size:14px"></span>
+  </div>
+</main>
+<script src="assets/errors.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/env-check.js"></script>
+</body>
+</html>

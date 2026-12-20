@@ -1,0 +1,140 @@
+/* 사진대지 편집기 — 시안(2026-11-18): 왼쪽 쪽 썸네일 + A4 양식, 오른쪽 넓은 보관함 */
+body.photo main { max-width: 1480px; }
+.ps { --page-max: 640px; }
+
+/* 도구 막대 (상단바 아래 고정) */
+.ps-toolbar {
+  position: sticky; top: var(--bar-h); z-index: 15;
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; margin: 0 0 18px;
+}
+.ps-toolbar h1 { font-size: 26px; margin: 0 6px 0 0; }
+.ps-field { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.ps-field > span { color: var(--muted); white-space: nowrap; }
+.ps-field input { width: 130px; }
+.ps-field .ps-in-title { width: 96px; }
+.ps-field .ps-in-case { width: 150px; }
+.ps-fit { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.ps-fit > span { color: var(--muted); }
+/* 사진 맞춤: 버튼 묶음 모양(안은 라디오 그대로) */
+.ps-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.ps-seg label { position: relative; display: inline-flex; align-items: center; padding: 6px 12px; cursor: pointer; color: var(--ink); border-left: 1px solid var(--line); }
+.ps-seg label:first-child { border-left: 0; }
+.ps-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ps-seg label:has(input:checked) { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.ps-seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ps-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; order: 5; }
+/* 양식 제목·건명은 둘째 줄(작게) */
+.ps-toolbar::after { content: ''; flex-basis: 100%; order: 6; }
+.ps-field.meta { order: 7; font-size: 14px; }
+.ps-field.meta input { padding: 4px 8px; font-size: 14px; }
+.ps-buttons button { font-weight: 700; padding: 8px 14px; }
+.ps-buttons button.plain { color: var(--ink); border-color: var(--line); }
+
+.ps-main { display: grid; grid-template-columns: auto minmax(420px, 1fr); gap: 28px; align-items: start; }
+.ps-left { display: grid; grid-template-columns: 76px minmax(0, var(--page-max)); gap: 18px; align-items: start; }
+@media (max-width: 1100px) {
+  .ps-main { grid-template-columns: 1fr; }
+  .ps-left { grid-template-columns: minmax(0, var(--page-max)); }
+  .ps-thumbs { display: none !important; }
+  .ps-lib { order: -1; position: static !important; max-height: none !important; }
+}
+
+/* ── 쪽 썸네일 ── */
+.ps-thumbs { position: sticky; top: calc(var(--bar-h) + var(--ps-toolbar-h, 70px) + 26px); display: flex; flex-direction: column; gap: 14px; }
+.ps-thumbpage { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; background: transparent; border: 0; color: var(--muted); font-size: 14px; }
+.ps-thumbpage .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 72px; aspect-ratio: 210 / 297; padding: 14px 7px 10px; background: #fff; border: 1.5px solid var(--line); }
+.ps-thumbpage .mini i { background: #F0F2F0; }
+.ps-thumbpage .mini i.f { background: #C9D2DA; }
+.ps-thumbpage:first-child .mini { border: 2px solid var(--accent); }
+.ps-thumbpage.blank .mini { opacity: .6; }
+
+/* ── A4 미리보기 (양식 글씨: 명조) ── */
+.ps-pages { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-bottom: 40px; }
+.ps-page-label { width: 100%; max-width: var(--page-max); font-size: 14px; color: var(--muted); margin-top: 10px; }
+.ps-page-label:first-child { margin-top: 0; }
+.ps-page {
+  position: relative; width: 100%; max-width: var(--page-max); aspect-ratio: 210 / 297;
+  background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 4px rgba(30,39,50,.10); container-type: inline-size;
+  font-family: var(--serif); color: #1a1a1a;
+}
+.ps-page.is-blank { opacity: .72; }
+.ps-p-title { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.ps-p-case, .ps-p-date { position: absolute; display: flex; align-items: center; white-space: nowrap; }
+.ps-p-no { position: absolute; left: 0; right: 0; text-align: center; color: #333; }
+.ps-pages-note { width: 100%; max-width: var(--page-max); margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+
+.ps-cell { position: absolute; border: 1px solid #8C939B; display: flex; flex-direction: column; background: #fff; }
+.ps-photo { position: relative; flex: none; overflow: hidden; border-bottom: 1px solid #8C939B; }
+.ps-photo canvas { display: block; width: 100%; height: 100%; }
+.ps-photo.filled { cursor: grab; }
+/* 빈 칸: 빗금 */
+.ps-empty {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: repeating-linear-gradient(135deg, #fff 0 10px, #F2F4F2 10px 20px); color: var(--muted); font-size: 14px; font-family: var(--sans);
+}
+.ps-tools { position: absolute; top: 4px; right: 4px; display: none; gap: 4px; }
+.ps-cell:hover .ps-tools, .ps-cell:focus-within .ps-tools { display: flex; }
+.ps-tool { padding: 2px 8px; font-size: 14px; line-height: 1.4; background: rgba(255,255,255,.94); color: var(--ink); border: 1px solid var(--line); }
+.ps-tool-text { font-size: 13px; }
+.ps-caption {
+  flex: 1; min-height: 0; width: 100%; border: 0 !important; border-radius: 0 !important; padding-bottom: 0 !important;
+  text-align: center; background: transparent !important; font-family: inherit !important; color: inherit;
+  resize: none; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.ps-caption.too-long { box-shadow: inset 0 0 0 2px var(--warn); background: var(--warn-bg) !important; }
+/* 설명 입력 중: 노란 배경 */
+.ps-caption:focus { outline: 2px solid #D9A93F; outline-offset: -2px; background: #FFF4D6 !important; }
+.ps-caption::placeholder { color: #8B95A1; font-family: var(--sans); }
+/* 끌어 놓을 칸: 남색 테두리 + "여기에 놓기" */
+.ps-cell.over { outline: 3px solid var(--accent); outline-offset: -1px; z-index: 2; }
+.ps-cell.over .ps-empty { background: var(--accent-soft); color: var(--accent); font-size: 0; }
+.ps-cell.over .ps-empty::after { content: '여기에 놓기'; font: 700 16px/1 var(--sans); }
+.ps-cell.dragging { opacity: .45; }
+.ps.placing .ps-cell { cursor: copy; }
+.ps.placing .ps-cell:hover { outline: 3px solid var(--accent); outline-offset: -1px; z-index: 2; }
+
+/* ── 사진 보관함 ── */
+.ps-lib {
+  /* --ps-toolbar-h: 도구 막대 실제 높이 (editor.js 가 ResizeObserver 로 갱신) */
+  position: sticky; top: calc(var(--bar-h) + var(--ps-toolbar-h, 70px) + 26px); max-height: calc(100vh - var(--bar-h) - var(--ps-toolbar-h, 70px) - 40px); overflow: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 0 18px;
+}
+.ps-lib.over { outline: 3px solid var(--accent); }
+.ps-lib-head { display: flex; align-items: center; gap: 10px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.ps-lib-head b { font-size: 18px; }
+.ps-lib-head button { margin-left: auto; font-weight: 700; }
+.ps-lib-count { color: var(--muted); font-size: 15px; }
+.ps-filter { display: flex; gap: 8px; padding: 14px 22px 4px; }
+.ps-filter button { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-weight: 500; }
+.ps-filter button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ps-sel-hint { font-size: 14px; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 6px 8px; margin: 8px 22px 0; }
+.ps-lib-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 12px 22px 0; }
+@media (max-width: 1300px) { .ps-lib-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ps-lib-grid.empty { display: none; }
+.ps-thumb { min-width: 0; position: relative; border: 1px solid var(--line); border-radius: 6px; cursor: grab; background: #fff; overflow: hidden; }
+.ps-thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.ps-thumb-name { display: block; font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 8px; }
+/* 배치한 사진: 흐리게 + 칸 번호 */
+.ps-thumb.used img, .ps-thumb.used .ps-thumb-name { opacity: .45; }
+.ps-thumb.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.ps-badge { position: absolute; left: 6px; top: 6px; min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #6E7B8A; color: #fff; border-radius: 999px; padding: 0 7px; }
+.ps-thumb-del { position: absolute; right: 4px; top: 4px; display: none; padding: 0 6px; font-size: 12px; line-height: 1.6; background: rgba(255,255,255,.94); color: var(--stamp); border-color: var(--line); }
+.ps-thumb:hover .ps-thumb-del { display: block; }
+.ps-lib-drop {
+  margin: 16px 22px 0; border: 1.5px dashed #BFC8C1; border-radius: 8px; padding: 18px 10px; text-align: center; color: var(--muted); font-size: 15px;
+}
+.ps-lib.over .ps-lib-drop { border-color: var(--accent); color: var(--accent); }
+
+.ps-status {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: none;
+  background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 18px; font-size: 15px; z-index: 20;
+}
+.ps-status.show { display: block; }
+
+/* ── PDF 미리보기 ── */
+.ps-overlay { position: fixed; inset: 0; background: rgba(30,39,50,.5); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ps-overlay-box { background: #fff; border-radius: 10px; width: min(1000px, 100%); height: min(92vh, 1200px); display: flex; flex-direction: column; overflow: hidden; }
+.ps-overlay-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.ps-overlay-bar .grow { flex: 1; }
+.ps-overlay-box iframe { flex: 1; border: 0; width: 100%; }

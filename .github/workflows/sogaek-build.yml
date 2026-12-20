@@ -1,0 +1,44 @@
+# 소액경비 원본(sogaek/)이 바뀌어 main 에 올라오면: 시험 → 빌드 → tools/sogaek/ 에 결과 커밋 (GitHub Pages 가 그대로 배포)
+name: 소액경비 빌드
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sogaek/**'
+      - '.github/workflows/sogaek-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sogaek-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sogaek
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: sogaek/.nvmrc
+          cache: npm
+          cache-dependency-path: sogaek/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:hub
+      - name: 결과 커밋
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tools/sogaek/
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -m "소액경비 빌드 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

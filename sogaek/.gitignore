@@ -1,0 +1,8 @@
+# 실제 업무 예시 파일(개인정보 포함) — 절대 커밋 금지
+samples/*
+!samples/README.md
+node_modules/
+dist/
+test-output/
+build-cache/
+*.log

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추산 — 소액경비 집행서류 자동화</title>
+<link rel="stylesheet" href="assets/webfonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/estimate.css">
+<script src="../../common/auth.js"></script>
+</head>
+<body class="est">
+<header class="appbar"><div class="appbar-in"><a class="hub" href="../../">← 업무 도구함</a><a class="brand" href="index.html"><span class="logo" aria-hidden="true">결</span><span>소액경비 서류</span></a><nav class="appnav"><a href="index.html">처음</a><a href="estimate.html" class="on" aria-current="page">추산</a><a href="payment.html">지급결의</a><a href="photo-sheet.html">사진대지</a><a href="settings.html">설정</a></nav><span class="sync-state" id="sync-state"></span></div></header>
+<main class="est-layout">
+  <aside class="est-side" id="steps" aria-label="진행 단계">
+    <h1>추산</h1>
+    <p class="side-case" id="side-case">새 건</p>
+    <ol class="vsteps">
+      <li><a href="#s-files" data-step="1"><b><i class="n">1</i><i class="ok">완</i></b><span>서류 넣기<small id="ss-1"></small></span></a></li>
+      <li><a href="#review" data-step="2"><b><i class="n">2</i><i class="ok">완</i></b><span>확인·수정<small id="ss-2"></small></span></a></li>
+      <li><a href="#nts-card" data-step="3"><b><i class="n">3</i><i class="ok">완</i></b><span>상태조회<small id="ss-3"></small></span></a></li>
+      <li><a href="#out-card" data-step="4"><b><i class="n">4</i><i class="ok">완</i></b><span>작성 날짜<small id="ss-4"></small></span></a></li>
+      <li><a href="#gm-card" data-step="5"><b><i class="n">5</i><i class="ok">완</i></b><span>공문 텍스트<small id="ss-5"></small></span></a></li>
+      <li><a href="#save-card" data-step="6"><b><i class="n">6</i><i class="ok">완</i></b><span>폴더에 저장<small id="ss-6"></small></span></a></li>
+    </ol>
+    <div class="side-info"><div id="side-info"></div><a href="#info-card" id="side-info-edit">작성자 고치기</a></div>
+  </aside>
+  <div class="est-main">
+  <details class="card" id="info-card">
+    <summary><b>작성자 정보</b> <span class="muted" id="info-summary"></span></summary>
+    <div class="grid2">
+      <label class="inline"><span>부서명</span><input type="text" id="i-dept" placeholder="부서명"></label>
+      <span></span>
+      <label class="inline"><span>조사자</span><input type="text" id="i-s-name" list="people-list" placeholder="성명" autocomplete="off"><select id="i-s-rank" class="rank"><option value="">직급</option><option value="1급">1급</option><option value="2급">2급</option><option value="3급">3급</option><option value="4급">4급</option><option value="5급">5급</option><option value="6급">6급</option><option value="7급">7급</option><option value="8급">8급</option><option value="9급">9급</option></select></label>
+      <label class="inline"><span>확인자<br><small>(부서장)</small></span><input type="text" id="i-c-name" list="people-list" placeholder="성명" autocomplete="off"><select id="i-c-rank" class="rank"><option value="">직급</option><option value="1급">1급</option><option value="2급">2급</option><option value="3급">3급</option><option value="4급">4급</option><option value="5급">5급</option><option value="6급">6급</option><option value="7급">7급</option><option value="8급">8급</option><option value="9급">9급</option></select></label>
+      <datalist id="people-list"></datalist>
+    </div>
+  </details>
+
+  <section class="card" id="s-files">
+    <h2 class="step"><span>1</span> 서류 넣기<em class="grow"></em><small class="hchip" id="files-chip"></small></h2>
+    <ul class="checklist" id="checklist"></ul>
+    <div id="drop" class="drop" tabindex="0">
+      <b>견적서·비교견적서·사업자등록증·통장사본 파일을 여기로 끌어다 놓으세요</b>
+      <span>PDF · 엑셀 · 그림</span>
+      <button type="button" id="btn-pick">파일 고르기</button>
+      <input type="file" id="file-input" multiple hidden accept=".pdf,.xls,.xlsx,.xlsm,image/*">
+    </div>
+    <div id="files"></div>
+  </section>
+
+  <section class="card" id="review" hidden>
+    <h2 class="step"><span>2</span> 확인·수정</h2>
+    <div id="vendors" class="vendors"></div>
+    <div id="warns"></div>
+    <div class="table-wrap"><table id="items" class="items"></table></div>
+    <div class="row-actions"><button type="button" class="secondary" id="btn-add-row">＋ 줄 추가</button></div>
+    <div id="totals" class="totals"></div>
+  </section>
+
+  <section class="card" id="nts-card" hidden>
+    <h2 class="step"><span>3</span> 사업자 상태조회<em class="grow"></em><button type="button" class="secondary" id="btn-nts">두 업체 상태조회</button></h2>
+    <p class="sub" id="nts-msg"></p>
+    <div class="actions" id="nts-key-box" hidden>
+      <label class="inline"><span>국세청 인증키</span><input type="password" id="nts-key-once" autocomplete="off" placeholder="공공데이터포털 일반 인증키 (처음 한 번만)"><button type="button" id="btn-nts-key">저장하고 조회</button></label>
+    </div>
+    <div id="nts-result"></div>
+  </section>
+
+  <section class="card" id="out-card" hidden>
+    <h2 class="step"><span>4</span> 산출기초조사서 작성 날짜</h2>
+    <div class="actions">
+      <label class="inline" style="width:auto"><span>작성 날짜</span><input type="text" id="i-date" style="width:150px;flex:none" placeholder="2026-07-27"></label>
+      <span class="muted small">기본값: 오늘</span>
+    </div>
+  </section>
+
+  <section class="card" id="gm-card" hidden>
+    <h2 class="step"><span>5</span> 공문 텍스트</h2>
+    <div class="gm-grid">
+      <label class="inline"><span>관련근거</span><input type="text" id="gm-ref" list="gm-ref-list"><button type="button" class="secondary" data-save-list="refBases" data-from="gm-ref">목록에 저장</button></label>
+      <datalist id="gm-ref-list"></datalist>
+      <label class="inline"><span>건명</span><input type="text" id="gm-title"></label>
+      <label class="inline top"><span>목적 문장</span><textarea id="gm-purpose" rows="2"></textarea></label>
+      <label class="inline top"><span>보수내용<br><small>(한 줄에 하나)</small></span><textarea id="gm-work" rows="4"></textarea></label>
+      <label class="inline"><span>예산과목</span><input type="text" id="gm-budget" list="gm-budget-list"><button type="button" class="secondary" data-save-list="budgetItems" data-from="gm-budget">목록에 저장</button></label>
+      <datalist id="gm-budget-list"></datalist>
+      <div class="gm-bankrow">
+        <figure id="gm-bank-view" class="gm-bank-view" hidden>
+          <figcaption><span id="gm-bank-name">통장사본</span><span class="muted small">눌러서 크게</span></figcaption>
+          <div class="gm-bank-img" title="누르면 크게 보기"></div>
+        </figure>
+        <div class="gm-bank">
+          <h3>집행방법 <span class="muted">(계좌이체)</span></h3>
+          <label class="inline"><span>은행</span><input type="text" id="gm-bank" placeholder="예: 국민은행"><small class="need-hint">입력 필요</small></label>
+          <label class="inline"><span>계좌번호</span><input type="text" id="gm-account" placeholder="통장사본 계좌번호"><small class="need-hint">입력 필요</small></label>
+          <label class="inline"><span>예금주</span><input type="text" id="gm-holder"><small class="need-hint">입력 필요</small></label>
+          <label class="inline"><span>상호</span><input type="text" id="gm-firm"></label>
+          <p class="muted small" id="gm-bank-note"></p>
+        </div>
+      </div>
+    </div>
+    <div class="gm-preview" id="gm-preview" aria-label="공문 미리보기"></div>
+    <textarea id="gm-out" readonly rows="16" hidden></textarea>
+    <div class="actions"><button type="button" id="btn-gm-copy">공문 복사</button><button type="button" class="secondary" id="btn-gm-txt">공문.txt 저장</button><span class="muted small" id="gm-msg"></span></div>
+  </section>
+
+  <section class="card" id="save-card" hidden>
+    <h2 class="step"><span>6</span> 폴더에 저장</h2>
+    <div class="actions"><span class="muted">저장 위치</span><b id="sv-root">아직 고르지 않음</b><button type="button" class="secondary" id="btn-sv-root">상위 폴더 고르기</button></div>
+    <label class="inline" style="margin-top:8px"><span>폴더 이름</span><input type="text" id="sv-folder"><span class="muted" style="min-width:0">› 추산</span></label>
+    <ul id="sv-list" class="sv-list"></ul>
+    <div class="actions" style="margin-top:8px"><button type="button" id="btn-save">추산 서류 한꺼번에 저장</button><button type="button" class="secondary" id="btn-zip">ZIP으로 내려받기</button></div>
+    <div id="sv-result"></div>
+  </section>
+  </div>
+</main>
+<script src="assets/errors.js"></script>
+<script src="assets/fonts.js"></script>
+<script src="assets/pdf-worker.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/estimate.js"></script>
+</body>
+</html>

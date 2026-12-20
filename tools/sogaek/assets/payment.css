@@ -1,0 +1,28 @@
+.case-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.case-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.case-item .t { font-weight: 600; }
+.case-item .s { font-size: 14px; color: var(--muted); }
+.case-item .done { font-size: 12px; background: var(--ok-bg); color: var(--ok); border-radius: 999px; padding: 0 8px; margin-left: 6px; }
+.case-sum { margin-top: 12px; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; background: #f6f9fe; }
+.case-sum h3 { margin: 0 0 6px; font-size: 16px; }
+.case-sum .kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 3px 10px; font-size: 14px; }
+.cmp { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 14px; }
+.cmp th, .cmp td { border: 1px solid var(--line); padding: 6px 10px; }
+.cmp th { background: #eef2f8; }
+.cmp td.num { text-align: right; }
+.cmp td.ok { color: var(--ok); font-weight: 600; text-align: center; }
+.cmp td.bad { color: var(--fail); font-weight: 600; text-align: center; }
+.cmp input { width: 100%; padding: 4px 8px; text-align: right; }
+#photo-card .ps-toolbar { top: 0; }
+
+/* 건정보 없는 예전 건: 고칠 수 있는 건 정보 + 파일 종류 표 */
+.manual-kv { align-items: center; }
+.manual-kv input { width: 100%; max-width: 420px; }
+.manual-kv input.num { max-width: 180px; text-align: right; }
+.files-map { margin-top: 10px; }
+.files-map td { padding: 4px 8px; }
+.files-map select { width: 100%; }
+
+/* 처음 화면에서 "이어하기"로 들어온 건 */
+.resume { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; padding: 10px 14px; border: 1px solid #C9D9E2; border-radius: 8px; background: var(--accent-soft); }
+.resume span { flex: 1 1 260px; }

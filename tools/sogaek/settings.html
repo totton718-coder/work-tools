@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설정 — 소액경비 집행서류 자동화</title>
+<link rel="stylesheet" href="assets/webfonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/estimate.css">
+<link rel="stylesheet" href="assets/settings.css">
+<script src="../../common/auth.js"></script>
+</head>
+<body>
+<header class="appbar"><div class="appbar-in"><a class="hub" href="../../">← 업무 도구함</a><a class="brand" href="index.html"><span class="logo" aria-hidden="true">결</span><span>소액경비 서류</span></a><nav class="appnav"><a href="index.html">처음</a><a href="estimate.html">추산</a><a href="payment.html">지급결의</a><a href="photo-sheet.html">사진대지</a><a href="settings.html" class="on" aria-current="page">설정</a></nav><span class="sync-state" id="sync-state"></span></div></header>
+<main>
+  <h1>설정</h1>
+  <nav class="sec-tabs" id="sec-tabs" aria-label="설정 바로가기">
+    <a href="#cloud-card">계정</a><a href="#s-author">작성자</a><a href="#vendor-card">업체</a><a href="#s-lists">목록</a><a href="#s-names">파일 이름</a><a href="#s-backup">백업</a>
+  </nav>
+
+  <section class="card" id="cloud-card">
+    <h2>계정</h2>
+    <div class="actions" id="cloud-out">
+      <input type="email" id="cloud-email" autocomplete="username" placeholder="이메일" style="flex:1 1 200px">
+      <input type="password" id="cloud-pw" autocomplete="current-password" placeholder="비밀번호" style="flex:1 1 160px">
+      <button type="button" id="btn-cloud-login">로그인</button>
+    </div>
+    <div class="actions" id="cloud-in" hidden>
+      <b id="cloud-user"></b><span class="muted small" id="cloud-last"></span>
+      <span class="grow"></span>
+      <button type="button" class="secondary" id="btn-cloud-now">지금 맞추기</button>
+      <button type="button" class="secondary" id="btn-cloud-logout">로그아웃</button>
+    </div>
+    <div class="actions acc-row" id="nts-done" hidden>
+      <span class="acc-label">국세청 인증키</span>
+      <span class="pill ok" id="nts-pill">✔ 인증 완료</span>
+      <span id="nts-state" class="muted small"></span>
+      <span class="grow"></span>
+      <button type="button" class="secondary" id="btn-nts-change">키 바꾸기</button>
+    </div>
+    <div class="actions acc-row" id="nts-edit">
+      <span class="acc-label">국세청 인증키</span>
+      <input type="password" id="s-nts" autocomplete="off" placeholder="공공데이터포털 일반 인증키" style="flex:1 1 300px">
+      <button type="button" id="btn-nts-save">저장</button>
+      <button type="button" class="secondary" id="btn-nts-cancel" hidden>취소</button>
+    </div>
+    <div id="cloud-msg" class="small"></div>
+    <div id="nts-msg" class="small"></div>
+  </section>
+
+  <section class="card" id="s-author">
+    <h2>작성자</h2>
+    <div class="grid2">
+      <label class="inline"><span>부서명</span><input type="text" id="s-dept"></label>
+      <span></span>
+      <label class="inline"><span>조사자</span><input type="text" id="s-s-name" placeholder="성명"><select id="s-s-rank" class="rank"></select></label>
+      <label class="inline"><span>확인자(부서장)</span><input type="text" id="s-c-name" placeholder="성명"><select id="s-c-rank" class="rank"></select></label>
+    </div>
+    <h3>기억한 사람</h3>
+    <table class="tbl" id="people"></table>
+  </section>
+
+  <section class="card" id="vendor-card">
+    <div class="actions h2-row"><h2>업체 관리</h2><span class="grow"></span><button type="button" class="secondary" id="btn-v-new">새 업체 등록</button></div>
+    <table class="tbl" id="vendors"></table>
+    <div id="v-editor" class="v-editor" hidden>
+      <h3 id="v-title">새 업체 등록</h3>
+      <div class="grid2">
+        <label class="inline"><span>상호 *</span><input type="text" data-vf="상호"></label>
+        <label class="inline"><span>사업자등록번호 *</span><input type="text" data-vf="사업자등록번호" placeholder="000-00-00000"></label>
+        <label class="inline"><span>대표자</span><input type="text" data-vf="대표자"></label>
+        <label class="inline"><span>주소</span><input type="text" data-vf="주소"></label>
+        <label class="inline"><span>업태</span><input type="text" data-vf="업태"></label>
+        <label class="inline"><span>종목</span><input type="text" data-vf="종목"></label>
+        <label class="inline"><span>은행</span><input type="text" data-vf="은행" placeholder="예: 국민은행"></label>
+        <label class="inline"><span>계좌번호</span><input type="text" data-vf="계좌번호"></label>
+        <label class="inline"><span>예금주</span><input type="text" data-vf="예금주"></label>
+        <label class="inline"><span>메모</span><input type="text" data-vf="메모"></label>
+      </div>
+      <div class="v-files">
+        <div class="v-file" data-kind="bizreg"><b>사업자등록증</b><span class="v-fname muted">없음</span>
+          <button type="button" class="secondary" data-vact="pick">파일 넣기</button><button type="button" class="secondary" data-vact="view">보기</button><button type="button" class="secondary danger" data-vact="del">지우기</button>
+          <input type="file" accept=".pdf,image/*" hidden></div>
+        <div class="v-file" data-kind="bank"><b>통장사본</b><span class="v-fname muted">없음</span>
+          <button type="button" class="secondary" data-vact="pick">파일 넣기</button><button type="button" class="secondary" data-vact="view">보기</button><button type="button" class="secondary danger" data-vact="del">지우기</button>
+          <input type="file" accept=".pdf,image/*" hidden></div>
+      </div>
+      <div class="actions"><button type="button" id="btn-v-save">저장</button><button type="button" class="secondary" id="btn-v-cancel">닫기</button><span class="grow"></span><button type="button" class="secondary danger" id="btn-v-delete">이 업체 지우기</button></div>
+    </div>
+  </section>
+
+  <section class="card" id="s-lists">
+    <h2>자주 쓰는 목록</h2>
+    <label class="inline top"><span>관련근거</span><textarea id="s-refs" rows="3" placeholder="한 줄에 하나 (맨 위가 기본값)"></textarea></label>
+    <label class="inline top" style="margin-top:8px"><span>예산과목</span><textarea id="s-budgets" rows="3" placeholder="한 줄에 하나 (맨 위가 기본값)"></textarea></label>
+  </section>
+
+  <section class="card" id="s-names">
+    <div class="actions h2-row"><h2>저장 파일 이름</h2><span class="grow"></span><button type="button" class="secondary" id="btn-names-reset">기본값으로</button></div>
+    <div id="names" class="grid2"></div>
+  </section>
+
+  <section class="card">
+    <div class="actions h2-row"><h2>저장 폴더</h2><span id="root-name" class="muted"></span><span class="grow"></span><button type="button" class="secondary" id="btn-root">바꾸기</button></div>
+  </section>
+
+  <section class="card" id="s-backup">
+    <div class="actions h2-row"><h2>백업·초기화</h2><span class="grow"></span>
+      <button type="button" class="secondary" id="btn-export">내보내기</button>
+      <button type="button" class="secondary" id="btn-import">가져오기</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button type="button" class="secondary danger" id="btn-clear">모든 설정 지우기</button>
+    </div>
+  </section>
+</main>
+<script src="assets/errors.js"></script>
+<script src="assets/fonts.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/settings.js"></script>
+</body>
+</html>

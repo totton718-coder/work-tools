@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지급결의 — 소액경비 집행서류 자동화</title>
+<link rel="stylesheet" href="assets/webfonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/estimate.css">
+<link rel="stylesheet" href="assets/photo-sheet.css">
+<link rel="stylesheet" href="assets/payment.css">
+<script src="../../common/auth.js"></script>
+</head>
+<body>
+<header class="appbar"><div class="appbar-in"><a class="hub" href="../../">← 업무 도구함</a><a class="brand" href="index.html"><span class="logo" aria-hidden="true">결</span><span>소액경비 서류</span></a><nav class="appnav"><a href="index.html">처음</a><a href="estimate.html">추산</a><a href="payment.html" class="on" aria-current="page">지급결의</a><a href="photo-sheet.html">사진대지</a><a href="settings.html">설정</a></nav><span class="sync-state" id="sync-state"></span></div></header>
+<main>
+  <h1>지급결의 — 서류 정리</h1>
+
+  <section class="card">
+    <h2 class="step"><span>1</span> 추산 건 불러오기</h2>
+    <div class="actions">
+      <button type="button" id="btn-list">저장된 건 목록 보기</button>
+      <button type="button" class="secondary" id="btn-pick-case">건 폴더 직접 고르기</button>
+      <span class="muted small" id="root-note"></span>
+    </div>
+    <div id="case-list" class="case-list"></div>
+    <div id="drop-case" class="drop" tabindex="0" style="margin-top:10px">
+      <b>또는 추산 서류 파일을 여기로 끌어다 놓으세요</b>
+      <span>건정보.json 없어도 됨</span>
+    </div>
+    <div id="case-info"></div>
+  </section>
+
+  <section class="card" id="tax-card" hidden>
+    <h2 class="step"><span>2</span> 전자세금계산서 확인</h2>
+    <div id="drop-tax" class="drop" tabindex="0">
+      <b>세금계산서 파일(PDF 또는 그림)을 여기로 끌어다 놓으세요</b>
+      <button type="button" id="btn-pick-tax">파일 고르기</button>
+      <input type="file" id="tax-input" hidden accept=".pdf,image/*">
+    </div>
+    <div id="tax-result"></div>
+  </section>
+
+  <section class="card" id="photo-card" hidden>
+    <h2 class="step"><span>3</span> 사진대지</h2>
+    <div id="photo-sheet"></div>
+  </section>
+
+  <section class="card" id="save-card" hidden>
+    <h2 class="step"><span>4</span> 지급결의 폴더에 저장</h2>
+    <div class="actions"><span class="muted">저장 위치</span><b id="pv-target"></b></div>
+    <ul id="pv-list" class="sv-list"></ul>
+    <div class="actions" style="margin-top:8px"><button type="button" id="btn-pay-save">지급결의 서류 한꺼번에 저장</button><button type="button" class="secondary" id="btn-pay-zip">ZIP으로 내려받기</button></div>
+    <div id="pv-result"></div>
+  </section>
+</main>
+<script src="assets/errors.js"></script>
+<script src="assets/fonts.js"></script>
+<script src="assets/pdf-worker.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/payment.js"></script>
+</body>
+</html>

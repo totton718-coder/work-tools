@@ -1,0 +1,44 @@
+h3 { font-size: 15px; margin: 16px 0 6px; }
+h2 small, h3 small { font-weight: 400; font-size: 14px; }
+.tbl { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tbl th, .tbl td { border: 1px solid var(--line); padding: 0; }
+.tbl th { background: #eef2f8; padding: 6px; font-weight: 600; }
+.tbl td input, .tbl td select { width: 100%; border: 0; border-radius: 0; padding: 6px 8px; background: transparent; }
+.tbl td.act { width: 40px; text-align: center; }
+.tbl td.act button { padding: 1px 8px; font-size: 12px; border-color: var(--line); background: #fff; color: var(--fail); }
+.tbl td.empty { padding: 10px; color: var(--muted); text-align: center; }
+label.inline.top { align-items: flex-start; }
+textarea { flex: 1 1 400px; font: inherit; font-size: 14px; }
+.grow { flex: 1; }
+button.danger { border-color: var(--fail); color: var(--fail); }
+.ok-msg { color: var(--ok); }
+.err-msg { color: var(--fail); }
+.card > h2:first-child { margin-top: 0; }
+
+.v-editor { margin-top: 12px; border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px; background: #f8faff; }
+.v-editor h3 { margin-top: 0; }
+.v-files { margin: 12px 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.v-file { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.v-file b { min-width: 96px; }
+.v-file .v-fname { flex: 1 1 200px; }
+.v-file button { padding: 3px 10px; font-size: 13px; }
+.v-editor.over { outline: 3px solid var(--accent); }
+.tbl td.txt { padding: 6px 8px; }
+.tbl td.btns { white-space: nowrap; padding: 3px 6px; }
+.tbl td.btns button { padding: 2px 8px; font-size: 12px; }
+.tbl td.small { white-space: nowrap; }
+
+/* 간결한 머리줄: 제목 옆에 버튼 */
+.h2-row { margin: 0 0 8px; align-items: center; }
+.h2-row h2 { margin: 0; }
+.h2-row:only-child { margin-bottom: 0; }
+.acc-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); align-items: center; }
+.acc-label { min-width: 96px; color: var(--muted); font-size: 14px; }
+#cloud-msg:not(:empty), #nts-msg:not(:empty) { margin-top: 6px; }
+
+/* 섹션 바로가기 탭 (상단바 아래 고정) */
+.sec-tabs { position: sticky; top: var(--bar-h); z-index: 20; display: flex; gap: 4px; margin: 10px 0 12px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 6px rgba(27,31,36,.08); overflow-x: auto; }
+.sec-tabs a { padding: 6px 14px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap; }
+.sec-tabs a:hover { background: var(--info-bg); }
+.sec-tabs a.on { background: #e3ecfa; color: var(--accent); font-weight: 700; }
+main > section.card { scroll-margin-top: 120px; }

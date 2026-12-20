@@ -1,0 +1,9 @@
+rules_version = '2';
+// 로그인한 본인(uid) 아래 데이터만 읽고 쓰기. 그 밖은 전부 막힘.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
