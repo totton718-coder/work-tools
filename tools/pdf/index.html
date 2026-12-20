@@ -52,6 +52,8 @@ body.over .grid{outline:3px dashed var(--blue);outline-offset:4px;background:#e6
 #view .vp{left:14px}#view .vq{right:14px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d232b;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:110;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+#band{position:fixed;border:1.5px solid var(--blue);background:rgba(0,87,184,.12);z-index:40;pointer-events:none;display:none}
+body.banding{user-select:none;cursor:crosshair}
 </style></head><body>
 <header><a href="../../">← 업무 도구함</a><h1>PDF 편집</h1><p>미리보기 · 삭제 · 순서 · 회전 · 사진→PDF · 합치기 · PDF→사진</p></header>
 <main>
@@ -80,6 +82,7 @@ body.over .grid{outline:3px dashed var(--blue);outline-offset:4px;background:#e6
 <div id="busy"><div id="busyMsg">처리 중…</div></div>
 <div id="view"><span class="vn" id="vn"></span><button class="vx" id="vx">닫기 ✕</button><button class="vp" id="vp">‹</button><img id="vimg" alt=""><button class="vq" id="vq">›</button></div>
 <div class="toast" id="toast"></div>
+<div id="band"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -146,7 +149,7 @@ function render(){const g=$('grid');const has=pages.length>0;g.hidden=!has;$('dr
   <div class="th"></div><div class="no">${n+1}</div><div class="src" title="${src}">${src}</div></div>`}).join('');
  g.querySelectorAll('.pg').forEach(c=>{const p=pages.find(q=>q.id==c.dataset.id),key=`${p.s}:${p.i}`;if(thumbs.has(key))drawThumb(c);else io.observe(c)});
  info()}
-function info(){const n=sel().length;$('info').innerHTML=pages.length?`<span>전체 ${pages.length}쪽</span><span>선택 ${n}쪽</span><span>클릭 선택 · Shift 범위 · 끌어서 순서 이동 · 두 번 클릭 크게 보기 · Delete 삭제 · R 회전 · Ctrl+Z 되돌리기</span>`:'';
+function info(){const n=sel().length;$('info').innerHTML=pages.length?`<span>전체 ${pages.length}쪽</span><span>선택 ${n}쪽</span><span>클릭 선택 · Shift 범위 · 빈 곳 끌어 여러 쪽 선택 · 쪽 끌어 순서 이동 · 두 번 클릭 크게 보기 · Delete 삭제 · R 회전 · Ctrl+Z 되돌리기</span>`:'';
  const none=!pages.length;['bAll','bL','bR','bDel','bClear','bSave','bImg','bSel'].forEach(b=>$(b).disabled=none);
  $('bSel').disabled=!n;$('bUndo').disabled=!undo.length;$('bAll').textContent=n&&n===pages.length?'선택 해제':'모두 선택';
  $('bImg').textContent=n?`선택 ${n}쪽 사진으로`:'사진으로 저장';
@@ -180,6 +183,28 @@ document.addEventListener('keydown',e=>{if($('view').style.display==='flex'){if(
  else if(e.key==='Delete'||e.key==='Backspace'){if(sel().length){e.preventDefault();del(sel())}}
  else if(e.key.toLowerCase()==='r'&&sel().length){rotate(sel(),e.shiftKey?-90:90)}
  else if(e.key==='Escape'){pages.forEach(p=>p.sel=false);info()}});
+
+/* ---------- 빈 곳에서 끌어서 여러 쪽 선택 (Ctrl·Shift 누르면 기존 선택에 더함) ---------- */
+let bd=null;
+function bandHits(){const x0=Math.min(bd.x,bd.cx),x1=Math.max(bd.x,bd.cx),y0=Math.min(bd.y,bd.cy),y1=Math.max(bd.y,bd.cy);
+ // 화면 고정 좌표 → 문서 좌표 차이를 고려해 시작점은 문서 기준으로 저장
+ const sx=bd.x-(window.scrollX-bd.sx),sy=bd.y-(window.scrollY-bd.sy),a0=Math.min(sx,bd.cx),a1=Math.max(sx,bd.cx),b0=Math.min(sy,bd.cy),b1=Math.max(sy,bd.cy);
+ const band=$('band');band.style.display='block';band.style.left=a0+'px';band.style.top=b0+'px';band.style.width=(a1-a0)+'px';band.style.height=(b1-b0)+'px';
+ const hit=new Set();document.querySelectorAll('.pg').forEach(c=>{const r=c.getBoundingClientRect();if(r.right>a0&&r.left<a1&&r.bottom>b0&&r.top<b1)hit.add(+c.dataset.id)});
+ for(const p of pages)p.sel=bd.base.has(p.id)||hit.has(p.id);info()}
+document.addEventListener('pointerdown',e=>{if(e.button!==0||!pages.length)return;
+ if(e.target.closest('.pg,.tools,button,input,select,a,#view,header'))return;
+ bd={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,sx:window.scrollX,sy:window.scrollY,moved:false,add:e.ctrlKey||e.metaKey||e.shiftKey,
+  base:new Set((e.ctrlKey||e.metaKey||e.shiftKey)?sel().map(p=>p.id):[])};e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!bd)return;bd.cx=e.clientX;bd.cy=e.clientY;
+ if(!bd.moved&&Math.hypot(bd.cx-bd.x,bd.cy-bd.y)<5)return;bd.moved=true;document.body.classList.add('banding');bandHits();
+ // 화면 끝에 닿으면 자동 스크롤
+ clearInterval(bd.t);const edge=40,dy=e.clientY>innerHeight-edge?18:e.clientY<edge?-18:0;
+ if(dy)bd.t=setInterval(()=>{if(!bd)return;window.scrollBy(0,dy);bandHits()},30)});
+function endBand(){if(!bd)return;clearInterval(bd.t);$('band').style.display='none';document.body.classList.remove('banding');
+ if(!bd.moved&&!bd.add){pages.forEach(p=>p.sel=false);info()}   // 빈 곳 클릭 = 선택 해제
+ bd=null}
+document.addEventListener('pointerup',endBand);document.addEventListener('pointercancel',endBand);
 
 /* ---------- 끌어서 순서 바꾸기 ---------- */
 let mark=null;
