@@ -22,6 +22,8 @@ header .date{color:#dbe8f8;font-size:15px;margin-top:8px}
 .wrap{position:relative;z-index:1}
 #edit{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 #edit.on{background:#fff;color:var(--deep)}
+#logout{background:none;color:#dbe8f8;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+#logout:hover{background:rgba(255,255,255,.12);color:#fff}
 .search{margin-top:-58px;padding:0 20px;position:relative;z-index:2}
 .search input{width:100%;font:inherit;font-size:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 20px rgba(20,30,50,.12)}
 .search input:focus{outline:3px solid #9cc3ee}
@@ -75,8 +77,8 @@ dialog input,dialog select{width:100%;font:inherit;font-size:16px;padding:9px 10
 details.step{margin-top:6px}details.step summary{font-size:13px;color:var(--blue);cursor:pointer}
 footer{text-align:center;color:#7d8ba0;font-size:13px;padding:22px 20px 30px;border-top:1px solid var(--line);margin-top:10px}
 footer b{color:var(--deep);font-weight:600}
-</style></head><body>
-<header><div class="wrap"><div class="org"><i></i>서울시설공단</div><div class="top"><h1>업무 도구함</h1><button id="edit">편집</button></div><div class="catch">안전을 누리고 서울을 즐기다</div><div class="date" id="date"></div><button class="me" id="me" hidden></button></div>
+</style><script src="common/auth.js"></script></head><body>
+<header><div class="wrap"><div class="org"><i></i>서울시설공단</div><div class="top"><h1>업무 도구함</h1><button id="edit">편집</button><button id="logout">로그아웃</button></div><div class="catch">안전을 누리고 서울을 즐기다</div><div class="date" id="date"></div><button class="me" id="me" hidden></button></div>
 <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 C240 8 420 62 720 36 S1200 6 1440 30 V70 H0Z" fill="rgba(255,255,255,.12)"/><path d="M0 52 C260 30 480 70 760 50 S1220 28 1440 46 V70 H0Z" fill="#f1f5fa"/></svg></header>
 <div class="search wrap"><input id="q" type="search" placeholder="도구 찾기 (예: 서명, 약속)" autocomplete="off"></div>
 <main class="wrap" id="main"></main>
@@ -215,10 +217,12 @@ function showMe(){const p=WorkProfile.get(),b=$('me');
  $('foot').textContent=(p.dept?p.dept+' ':'')+'업무 도구함'}
 function openMe(first){const p=WorkProfile.get();$('pdept').value=p.dept;deptPath=p.deptPath||'';$('orgpath').textContent=deptPath?deptPath.split('>').join(' › '):'';drawCasc(deptPath?deptPath.split('>'):[]);$('prank').value=p.rank;$('pname').value=p.name;$('pcancel').textContent=first?'나중에':'취소';$('pdlg').showModal();(first?$('pdept'):$('pname')).focus()}
 $('me').onclick=()=>openMe(false);
+$('logout').onclick=()=>{if(confirm('로그아웃할까요?'))WorkAuth.signOut()};
+WorkAuth.onChange(u=>{$('logout').title=u&&u.email||''});
 $('pcancel').onclick=()=>$('pdlg').close();
 $('pform').addEventListener('submit',e=>{e.preventDefault();WorkProfile.set({dept:$('pdept').value,deptPath,rank:$('prank').value,name:$('pname').value});$('pdlg').close();showMe();toast('저장했어요.')});
 showMe();
 render();
-if(!WorkProfile.isSet()&&!sessionStorage.getItem('hub_asked')){try{sessionStorage.setItem('hub_asked','1')}catch(e){}openMe(true)}
+WorkAuth.onChange(u=>{if(u&&!WorkProfile.isSet()&&!sessionStorage.getItem('hub_asked')){try{sessionStorage.setItem('hub_asked','1')}catch(e){}openMe(true)}}); // 로그인 뒤에 열어야 로그인 창을 가리지 않음
 }
 </script></body></html>

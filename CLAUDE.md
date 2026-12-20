@@ -13,7 +13,8 @@ GitHub Pages로 배포하고, 첫 화면(index.html)에서 아이콘을 눌러 �
 ## 원칙
 - 서버·DB 없이 정적 파일만 쓴다. GitHub Pages에 그대로 올라간다.
 - 서류·서명·개인정보는 서버로 보내지 않는다. 처리는 브라우저 안에서, 저장은 각 PC의 localStorage에.
-- 여러 사람이 함께 쓰거나 기기 간 동기화가 꼭 필요한 도구만 Firebase를 붙인다(약속 잡기에서 쓰는 dept-promise처럼).
+- 도구함 전체가 로그인 필수(2026-12-20 사용자 결정). `common/auth.js`가 Firebase 로그인(소액경비와 같은 프로젝트 sogaek-app, 이메일·비밀번호)을 확인하고, 로그인 전엔 화면을 가림. 계정은 가입을 막아 두고 Firebase 콘솔(Authentication → 사용자 추가)에서 만든다. 저장소가 Public이라 화면 파일 자체는 주소로 열 수 있음 — 로그인은 화면 문이고, 지켜야 할 데이터는 Firestore 보안 규칙으로 막는다.
+- 그 밖의 Firebase 데이터 저장은 기기 간 동기화가 꼭 필요한 것만(약속 잡기의 dept-promise, 소액경비의 sogaek-app).
 - 회사 PC는 Windows, 프로그램 설치 불가. 크롬·웨일에서 바로 돌아가야 한다.
 - 화면 글은 한국어. 설명 문구는 최소로, 짧은 라벨 위주로 쓴다("~해요" 식 안내문·저장 위치 설명 같은 문장 넣지 말 것).
 - 사용자는 각자 자기 PC에서 쓴다. 부서·직급·이름은 `common/profile.js`의 WorkProfile 하나로 모든 도구가 함께 쓴다(도구마다 따로 입력받지 말 것).
@@ -27,6 +28,7 @@ GitHub Pages로 배포하고, 첫 화면(index.html)에서 아이콘을 눌러 �
 ```
 index.html             첫 화면(런처). tools.js를 읽어 아이콘 격자를 그림
 tools.js               도구 목록 (window.TOOLS). index.html이 ?v=시각을 붙여 매번 새로 받음(브라우저 캐시로 새 도구가 안 보이던 문제)
+common/auth.js         로그인(필수) WorkAuth.user/onChange(fn)/signOut(). 모든 페이지 <head> 끝에서 불러옴. Firebase compat 13.1.0(jsdelivr)
 common/profile.js      내 정보(부서·직급·이름) 공용 모듈 WorkProfile.get()/set()/isSet()
 common/org.js          서울시설공단 조직 목록 window.SISUL_ORG ("본부>처·실>팀>관리소" 문자열 배열)
 tools/<id>/index.html  저장소 안에 있는 도구 하나
@@ -36,7 +38,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 ```
 
 ## 새 도구 추가하는 법
-1. `tools/<id>/index.html` 만들기 (id는 영문 소문자). 상단에 `<a href="../../">← 업무 도구함</a>` 링크 넣기. 내 정보가 필요하면 `<script src="../../common/profile.js"></script>`로 WorkProfile을 쓴다.
+1. `tools/<id>/index.html` 만들기 (id는 영문 소문자). `</head>` 바로 앞에 `<script src="../../common/auth.js"></script>`(로그인 필수, 빠뜨리면 로그인 없이 열림). 상단에 `<a href="../../">← 업무 도구함</a>` 링크 넣기. 내 정보가 필요하면 `<script src="../../common/profile.js"></script>`로 WorkProfile을 쓴다.
 2. `tools.js`에 한 줄 추가: id, name(6자 안팎), desc, url(`tools/<id>/`), icon, color, category, added(오늘 날짜).
    - icon: pen, mail, calendar, book, bolt, bell, receipt, map, link, wrench, file, camera, chart
    - category: 문서·결재 / 일정·소통 / 시설 / 공부 / 기타
@@ -45,6 +47,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 
 ## localStorage 키
 - 공용: `work_profile`({dept, deptPath, rank, name}) — dept는 부서 이름(예: ○○관리소), deptPath는 전체 경로 — 처음 접속 때 첫 화면에서 입력받고, 머리 띠에 표시. 서류 서명의 부서·직급·성명 칸과 연동
+- 로그인: `work_auth`(지난번 로그인 이메일 — 있으면 화면을 먼저 보여 주고 뒤에서 확인, 로그아웃 시 지움). Firebase 로그인 상태 자체는 IndexedDB firebaseLocalStorageDb(소액경비와 같은 주소면 공유)
 - 런처: `hub_custom`(내가 추가한 바로가기 배열), `hub_hidden`(숨긴 도구 id), `hub_uses`(도구별 누른 횟수)
 - 서류 서명: `sigtool_sig`({url: PNG dataURL, ar: 가로/세로 비}). 예전 `sigtool_org/rank/name`은 work_profile이 없을 때만 읽어 옴
 
@@ -95,6 +98,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 
 ## 지금 상태
 - GitHub 저장소 totton718-coder/work-tools(Public), main 브랜치, GitHub Pages(main / root) 켜져 있음.
+- 로그인 필수(common/auth.js). 첫 화면 머리 띠에 로그아웃. 처음 내 정보 입력 창은 로그인 뒤에 열림(먼저 열리면 로그인 창 클릭이 막혔음).
 - 첫 화면: 검색, 분류별 격자, 자주 쓰는 도구, 편집 모드(숨기기·바로가기 추가), 내 정보(부서·직급·이름).
 - 도구: 서류 서명 · 원가 기준(품셈·노임·대가 기준·통합 검색) · PDF 편집 · 웹메일 · 소액경비 · 약속 잡기 · PENote.
 - 원가 기준 자동 수집: .github/workflows/cost-check.yml이 매주 월 09:00(KST)·스크립트 수정 시 실행 → 결과를 github-actions[bot]이 커밋. 그래서 push 전 항상 `git pull --rebase` 먼저(봇 커밋과 충돌 잦음). 소방(ekffa)만 해외 접속 차단이라 수동 갱신.
@@ -108,7 +112,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 커밋 메시지는 한국어로 짧게. 작업마다 아래 '작업 기록'에 날짜와 한 줄.
 
 ## 다음 할 일
-- 도구함 로그인·소액경비 편입(2026-12-20 사용자 결정, 순서대로): ① 이 파일에서 개인정보 빼기(완료, 비공개 저장소 work-notes로 옮김) ② 도구함 로그인(소액경비와 같은 Firebase 프로젝트 sogaek-app, 필수/선택 미정) ③ 소액경비 빌드 결과를 tools/sogaek/에 올리기(소스는 비공개 sogaek-app-source에 그대로, Firebase 승인 도메인에 github.io 추가는 사용자가 콘솔에서). 저장소는 Public 유지(Pages는 비공개로 해도 사이트가 공개라 의미 없음).
+- 도구함 로그인·소액경비 편입(2026-12-20 사용자 결정, 순서대로): ① 이 파일에서 개인정보 빼기(완료, 비공개 저장소 work-notes로 옮김) ② 도구함 로그인(완료: 필수, common/auth.js) ③ 소액경비 빌드 결과를 tools/sogaek/에 올리기(소스는 비공개 sogaek-app-source에 그대로, Firebase 승인 도메인에 github.io 추가는 사용자가 콘솔에서). 저장소는 Public 유지(Pages는 비공개로 해도 사이트가 공개라 의미 없음).
 - PDF 편집: 사용자 시험 중 — 피드백 오는 대로 보완. 보류 기능(쓰다가 필요하면): PDF 압축(스캔본 용량 줄이기, 그림 PDF로 다시 만듦), 쪽 번호 넣기, 한 쪽씩 나누기(zip). 한글·워드→PDF와 암호 걸기·풀기는 브라우저만으로 불가라 제외.
 - 다른 도구 후보(2026-12-19 제안, 사용자 미정): 원가계산서 작성기(제비율·노임 자동 적용), 사진대지 만들기, 계약금액·부가세 계산기, 제출서류 체크리스트, 법정 점검 달력, 전기 계산기 모음.
 - 원가 기준 '희한한 단가'(2026-12-16~17): 건설폐기물 중간처리단가(waste)·기계경비 산출표(machine) 추가 완료. 서울시 외국어 번역 단가·공원녹지 품셈 적용지침은 공개 원출처가 없어 사용자 판단으로 보류. 계약서류 준비용 별도 페이지는 이후 기획 예정.
@@ -120,6 +124,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-20: 도구함 로그인 필수(common/auth.js, 소액경비 Firebase 계정 그대로). 모든 페이지 head에서 불러와 로그인 전 화면 가림, 같은 주소 iframe(원가 기준 보기 창)은 건너뜀, 첫 화면에 로그아웃. 시험: 처음 접속 잠김·틀린 비밀번호(실제 Firebase 응답)·로그인(가짜 응답)·새로 고침 유지·다른 도구 이동 유지·로그아웃·로그아웃 뒤 도구 직접 열기 잠김·iframe 건너뜀. Firebase 키는 주소 제한 없음 확인(github.io에서 요청 가능).
 - 2026-12-20: 공개 저장소에서 개인정보 정리 — CLAUDE.md의 이름·소속·시험 문서 이름·회사 내부 게시판·웹메일 로그인 방식을 비공개 메모(work-notes)로 옮기고, profile.js·첫 화면 예시 부서명을 일반 이름으로. 원칙의 중복 줄 정리. 예전 커밋 기록에는 남아 있음.
 - 2026-12-20: Claude Code로 넘어가기 전 인수인계 정리(맨 위 요약, 지금 상태 갱신, 작업·시험 방법, 다음 할 일에 PDF 편집·도구 후보 추가).
 - 2026-12-20: PDF 편집 — 라이브러리 받기 전(페이지 연 직후)에 PDF를 놓으면 크롬이 파일을 직접 열어 버리던 문제. <head>에서 바로 dragover·drop 기본 동작을 막고, 준비 전 놓은 파일은 window.__early에 모았다가 준비되면 넣음.
