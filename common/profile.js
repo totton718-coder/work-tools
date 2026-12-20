@@ -1,6 +1,6 @@
 // 모든 도구가 함께 쓰는 내 정보(부서·직급·이름). 각 PC 브라우저에 저장.
 // 사용: <script src="../../common/profile.js"></script> 후 WorkProfile.get() / WorkProfile.set({dept,deptPath,rank,name})
-// dept: 부서 이름(예: 상상나라관리소), deptPath: 전체 경로(예: 문화체육본부>서울어린이대공원>시설팀>상상나라관리소)
+// dept: 부서 이름(예: ○○관리소), deptPath: 전체 경로(예: 문화체육본부>서울어린이대공원>시설팀>○○관리소)
 window.WorkProfile = {
   KEY: 'work_profile',
   get() {
