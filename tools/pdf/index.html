@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF 편집</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#1d232b;--sub:#5b6573;--line:#d5dbe3;--blue:#0057b8;--deep:#003a80;--orange:#f15a22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:linear-gradient(135deg,#003a80,#0057b8 60%,#1a7fd6);color:#fff;padding:16px 20px;border-bottom:4px solid var(--orange)}
+header a{color:#c9d3e3;font-size:13px;text-decoration:none}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#c9d3e3;font-size:14px}
+main{max-width:1500px;margin:0 auto;padding:12px 16px 60px}
+button,.btn{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);white-space:nowrap}
+button:hover{border-color:#9fb3cc}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button.pri:hover{background:var(--deep)}
+button:disabled{opacity:.4;cursor:default}
+.tools{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.tools .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.tools .sp{flex:1}
+.tools select,.tools input[type=text]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tools input[type=text]{width:180px}
+.info{font-size:13px;color:var(--sub);padding:8px 2px 0;display:flex;gap:14px;flex-wrap:wrap}
+.drop{margin-top:16px;border:2px dashed #9fb0c8;border-radius:14px;padding:60px 20px;text-align:center;background:#f8fafc;color:var(--sub)}
+.drop b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px}
+body.over .drop,body.over .grid{outline:3px dashed var(--blue);outline-offset:4px;background:#e6efff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;padding:16px 2px;border-radius:12px}
+.pg{position:relative;background:#fff;border:2px solid transparent;border-radius:10px;padding:8px 8px 6px;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer;user-select:none;display:flex;flex-direction:column;align-items:center}
+.pg:hover{border-color:#b9cbe3}
+.pg.sel{border-color:var(--blue);background:#eaf2fd}
+.pg.drag{opacity:.35}
+.pg .th{width:100%;aspect-ratio:1/1.414;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f3f5f8;border-radius:4px}
+.pg .th img,.pg .th canvas{max-width:100%;max-height:100%;box-shadow:0 0 0 1px #d9dfe7;background:#fff;transition:transform .15s}
+.pg .cb{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:6px;border:2px solid #9fb0c8;background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.pg.sel .cb{background:var(--blue);border-color:var(--blue)}
+.pg .no{margin-top:6px;font-size:13px;font-weight:700}
+.pg .src{font-size:11.5px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg .acts{position:absolute;top:10px;right:10px;display:none;gap:4px}
+.pg:hover .acts{display:flex}
+.pg .acts button{padding:2px 7px;font-size:13px;line-height:1.3;background:rgba(255,255,255,.95)}
+.ins{position:absolute;top:8px;bottom:8px;width:4px;background:var(--orange);border-radius:2px;pointer-events:none}
+.ins.l{left:-11px}.ins.r{right:-11px}
+#busy{position:fixed;inset:0;background:rgba(15,30,50,.35);display:none;align-items:center;justify-content:center;z-index:100}
+#busy div{background:#fff;padding:18px 26px;border-radius:12px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+#view{position:fixed;inset:0;background:rgba(10,20,35,.85);display:none;align-items:center;justify-content:center;z-index:90;padding:30px}
+#view img{max-width:100%;max-height:100%;background:#fff;box-shadow:0 8px 40px rgba(0,0,0,.4)}
+#view .vn{position:absolute;top:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px}
+#view .vx{position:absolute;top:12px;right:16px}
+#view .vp,#view .vq{position:absolute;top:50%;transform:translateY(-50%);font-size:22px;padding:10px 14px}
+#view .vp{left:14px}#view .vq{right:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d232b;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:110;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style></head><body>
+<header><a href="../../">← 업무 도구함</a><h1>PDF 편집</h1><p>미리보기 · 삭제 · 순서 · 회전 · 사진→PDF · 합치기 · PDF→사진</p></header>
+<main>
+ <div class="tools" id="tools">
+  <button id="bAdd">+ 파일 추가</button>
+  <button id="bBlank" title="선택한 쪽 뒤(없으면 맨 뒤)에 빈 A4">+ 빈 쪽</button>
+  <span class="sep"></span>
+  <button id="bAll" title="Ctrl+A">모두 선택</button>
+  <button id="bL" title="왼쪽으로 회전 (Shift+R)">⟲</button>
+  <button id="bR" title="오른쪽으로 회전 (R)">⟳</button>
+  <button id="bDel" title="Delete">삭제</button>
+  <button id="bUndo" title="Ctrl+Z">되돌리기</button>
+  <button id="bClear">모두 비우기</button>
+  <span class="sp"></span>
+  <select id="fit" title="사진 쪽 크기"><option value="a4">사진: A4 맞춤</option><option value="orig">사진: 원래 크기</option></select>
+  <input type="text" id="fname" placeholder="저장 파일 이름" aria-label="저장 파일 이름">
+  <button id="bImg">사진으로 저장</button>
+  <button id="bSel" class="pri">선택한 쪽 저장</button>
+  <button id="bSave" class="pri">전체 PDF 저장</button>
+ </div>
+ <div class="info" id="info"></div>
+ <div class="drop" id="drop"><b>PDF·사진을 끌어다 놓기</b>여러 개 한 번에 · JPG·PNG·GIF·BMP·WEBP<div style="margin-top:14px"><button class="pri" id="bPick">파일 선택</button></div></div>
+ <div class="grid" id="grid" hidden></div>
+ <input type="file" id="file" multiple accept="application/pdf,image/*" hidden>
+</main>
+<div id="busy"><div id="busyMsg">처리 중…</div></div>
+<div id="view"><span class="vn" id="vn"></span><button class="vx" id="vx">닫기 ✕</button><button class="vp" id="vp">‹</button><img id="vimg" alt=""><button class="vq" id="vq">›</button></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const A4=[595.28,841.89];
+let srcs=[];          // {name,type:'pdf'|'img',bytes,doc(pdf.js),lib(pdf-lib, 저장 때),img:{url,w,h,jpg}}
+let pages=[];         // {id,s(소스 번호, -1=빈 쪽),i(쪽 번호),rot,sel}
+let undo=[],nid=1,last=-1,dragIds=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
+function busy(m){$('busyMsg').textContent=m||'처리 중…';$('busy').style.display=m===false?'none':'flex'}
+function snap(){undo.push(pages.map(p=>({...p})));if(undo.length>60)undo.shift()}
+function sel(){return pages.filter(p=>p.sel)}
+
+/* ---------- 파일 읽기 ---------- */
+async function addFiles(list,at){
+ const fs=[...list].filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)||f.type.startsWith('image/'));
+ if(!fs.length){toast('PDF나 사진 파일만 넣을 수 있음');return}
+ snap();const add=[];
+ for(let k=0;k<fs.length;k++){const f=fs[k];busy(`불러오는 중… (${k+1}/${fs.length}) ${f.name}`);
+  try{
+   if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    const doc=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+    const s=srcs.push({name:f.name,type:'pdf',bytes,doc})-1;
+    for(let i=0;i<doc.numPages;i++)add.push({id:nid++,s,i,rot:0,sel:false});
+   }else{
+    const img=await loadImage(f);const s=srcs.push({name:f.name,type:'img',img})-1;
+    add.push({id:nid++,s,i:0,rot:0,sel:false});
+   }
+  }catch(e){console.error(e);toast(`${f.name}: 열 수 없음${/password/i.test(e&&e.name||'')?' (암호 걸린 파일)':''}`)}}
+ busy(false);
+ if(at==null||at<0||at>pages.length)at=pages.length;
+ pages.splice(at,0,...add);render();
+ if(!$('fname').value&&srcs.length)$('fname').value=srcs[0].name.replace(/\.[^.]+$/,'')+(fs.length>1||srcs.length>1?'_합본':'_편집');
+}
+// 사진: 브라우저가 회전 정보(EXIF)를 반영해 그린 모양 그대로 JPG로 다시 만든다(긴 변 최대 3000px)
+function loadImage(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const M=3000,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+  c.toBlob(b=>{if(!b)return rej(new Error('변환 실패'));b.arrayBuffer().then(ab=>res({url:URL.createObjectURL(b),w,h,jpg:new Uint8Array(ab)}))},'image/jpeg',0.92)};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('사진을 열 수 없음'))};im.src=u})}
+
+/* ---------- 미리보기 ---------- */
+const thumbs=new Map();   // `${s}:${i}` -> dataURL
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);drawThumb(e.target)}},{rootMargin:'400px'});
+async function pageCanvas(s,i,width){const d=srcs[s].doc,pg=await d.getPage(i+1),v0=pg.getViewport({scale:1}),sc=width/v0.width,v=pg.getViewport({scale:sc});
+ const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c}
+async function drawThumb(card){const p=pages.find(q=>q.id==card.dataset.id);if(!p)return;const box=card.querySelector('.th');
+ const key=`${p.s}:${p.i}`;let url=thumbs.get(key);
+ if(!url){if(p.s<0)url='blank';else if(srcs[p.s].type==='img')url=srcs[p.s].img.url;else{try{url=(await pageCanvas(p.s,p.i,240)).toDataURL('image/jpeg',0.8)}catch(e){url='err'}}thumbs.set(key,url)}
+ if(url==='blank'){box.innerHTML='<div style="width:70%;aspect-ratio:1/1.414;background:#fff;box-shadow:0 0 0 1px #d9dfe7"></div>'}
+ else if(url==='err'){box.textContent='미리보기 실패'}
+ else box.innerHTML=`<img src="${url}" alt="" draggable="false">`;
+ setRot(card,p.rot)}
+function setRot(card,r){const el=card.querySelector('.th>*');if(el)el.style.transform=r?`rotate(${r}deg)${r%180?' scale(.72)':''}`:''}
+function render(){const g=$('grid');const has=pages.length>0;g.hidden=!has;$('drop').hidden=has;
+ g.innerHTML=pages.map((p,n)=>{const src=p.s<0?'빈 쪽':esc(srcs[p.s].name)+(srcs[p.s].type==='pdf'?` · ${p.i+1}쪽`:'');
+  return `<div class="pg${p.sel?' sel':''}" data-id="${p.id}" draggable="true" tabindex="0"><span class="cb">${p.sel?'✓':''}</span>
+  <div class="acts"><button data-a="l" title="왼쪽 회전">⟲</button><button data-a="r" title="오른쪽 회전">⟳</button><button data-a="d" title="삭제">✕</button></div>
+  <div class="th"></div><div class="no">${n+1}</div><div class="src" title="${src}">${src}</div></div>`}).join('');
+ g.querySelectorAll('.pg').forEach(c=>{const p=pages.find(q=>q.id==c.dataset.id),key=`${p.s}:${p.i}`;if(thumbs.has(key))drawThumb(c);else io.observe(c)});
+ info()}
+function info(){const n=sel().length;$('info').innerHTML=pages.length?`<span>전체 ${pages.length}쪽</span><span>선택 ${n}쪽</span><span>클릭 선택 · Shift 범위 · 끌어서 순서 이동 · 두 번 클릭 크게 보기 · Delete 삭제 · R 회전 · Ctrl+Z 되돌리기</span>`:'';
+ const none=!pages.length;['bAll','bL','bR','bDel','bClear','bSave','bImg','bSel'].forEach(b=>$(b).disabled=none);
+ $('bSel').disabled=!n;$('bUndo').disabled=!undo.length;$('bAll').textContent=n&&n===pages.length?'선택 해제':'모두 선택';
+ $('bImg').textContent=n?`선택 ${n}쪽 사진으로`:'사진으로 저장';
+ document.querySelectorAll('.pg').forEach(c=>{const p=pages.find(q=>q.id==c.dataset.id);c.classList.toggle('sel',!!p.sel);c.querySelector('.cb').textContent=p.sel?'✓':''})}
+
+/* ---------- 선택·편집 ---------- */
+function clickCard(id,e){const n=pages.findIndex(p=>p.id==id);if(n<0)return;
+ if(e.shiftKey&&last>=0){const [a,b]=[Math.min(last,n),Math.max(last,n)];for(let k=a;k<=b;k++)pages[k].sel=true}
+ else pages[n].sel=!pages[n].sel;
+ last=n;info()}
+function rotate(list,d){if(!list.length)return;snap();for(const p of list){p.rot=((p.rot+d)%360+360)%360;const c=document.querySelector(`.pg[data-id="${p.id}"]`);if(c)setRot(c,p.rot)}info()}
+function del(list){if(!list.length)return;snap();const ids=new Set(list.map(p=>p.id));pages=pages.filter(p=>!ids.has(p.id));last=-1;render();toast(`${ids.size}쪽 삭제 · Ctrl+Z로 되돌리기`)}
+function doUndo(){if(!undo.length)return;pages=undo.pop();render()}
+$('bAdd').onclick=$('bPick').onclick=()=>$('file').click();
+$('file').onchange=e=>{const sl=sel(),at=sl.length?pages.indexOf(sl[sl.length-1])+1:null;addFiles(e.target.files,at);e.target.value=''};
+$('bBlank').onclick=()=>{snap();const sl=sel(),at=sl.length?pages.indexOf(sl[sl.length-1])+1:pages.length;pages.splice(at,0,{id:nid++,s:-1,i:0,rot:0,sel:false});render()};
+$('bAll').onclick=()=>{const all=sel().length===pages.length;pages.forEach(p=>p.sel=!all);info()};
+$('bL').onclick=()=>rotate(sel().length?sel():pages,-90);
+$('bR').onclick=()=>rotate(sel().length?sel():pages,90);
+$('bDel').onclick=()=>{const s=sel();if(!s.length)return toast('지울 쪽을 먼저 선택');del(s)};
+$('bUndo').onclick=doUndo;
+$('bClear').onclick=()=>{if(!pages.length)return;snap();pages=[];render()};
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.pg');if(!c)return;const a=e.target.closest('[data-a]');const p=pages.find(q=>q.id==c.dataset.id);
+ if(a){e.stopPropagation();if(a.dataset.a==='d')del([p]);else rotate([p],a.dataset.a==='r'?90:-90);return}
+ clickCard(c.dataset.id,e)});
+$('grid').addEventListener('dblclick',e=>{const c=e.target.closest('.pg');if(c&&!e.target.closest('[data-a]'))openView(pages.findIndex(q=>q.id==c.dataset.id))});
+document.addEventListener('keydown',e=>{if($('view').style.display==='flex'){if(e.key==='Escape')closeView();if(e.key==='ArrowLeft')$('vp').click();if(e.key==='ArrowRight')$('vq').click();return}
+ if(e.target.matches('input,select,textarea'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&pages.length){e.preventDefault();pages.forEach(p=>p.sel=true);info()}
+ else if(e.key==='Delete'||e.key==='Backspace'){if(sel().length){e.preventDefault();del(sel())}}
+ else if(e.key.toLowerCase()==='r'&&sel().length){rotate(sel(),e.shiftKey?-90:90)}
+ else if(e.key==='Escape'){pages.forEach(p=>p.sel=false);info()}});
+
+/* ---------- 끌어서 순서 바꾸기 ---------- */
+let mark=null;
+function clearMark(){if(mark){mark.remove();mark=null}}
+$('grid').addEventListener('dragstart',e=>{const c=e.target.closest('.pg');if(!c)return;const p=pages.find(q=>q.id==c.dataset.id);
+ dragIds=p.sel?sel().map(q=>q.id):[p.id];e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','pg');
+ requestAnimationFrame(()=>dragIds.forEach(id=>{const el=document.querySelector(`.pg[data-id="${id}"]`);if(el)el.classList.add('drag')}))});
+$('grid').addEventListener('dragend',()=>{document.querySelectorAll('.pg.drag').forEach(c=>c.classList.remove('drag'));clearMark();dragIds=null});
+function dropTarget(e){const c=e.target.closest('.pg');if(!c)return null;const r=c.getBoundingClientRect();return{c,after:e.clientX>r.left+r.width/2}}
+$('grid').addEventListener('dragover',e=>{if(!dragIds)return;e.preventDefault();const t=dropTarget(e);clearMark();if(!t)return;
+ mark=document.createElement('i');mark.className='ins '+(t.after?'r':'l');t.c.appendChild(mark)});
+$('grid').addEventListener('drop',e=>{if(!dragIds)return;e.preventDefault();e.stopPropagation();const t=dropTarget(e);clearMark();if(!t)return;
+ const tid=+t.c.dataset.id;if(dragIds.includes(tid))return;snap();
+ const moving=pages.filter(p=>dragIds.includes(p.id));pages=pages.filter(p=>!dragIds.includes(p.id));
+ let at=pages.findIndex(p=>p.id===tid)+(t.after?1:0);pages.splice(at,0,...moving);render()});
+
+/* ---------- 파일 끌어다 놓기 (빈 곳=맨 뒤, 쪽 위=그 자리) ---------- */
+let dc=0;
+window.addEventListener('dragenter',e=>{if(dragIds||!e.dataTransfer.types.includes('Files'))return;dc++;document.body.classList.add('over')});
+window.addEventListener('dragleave',e=>{if(dragIds||!e.dataTransfer.types.includes('Files'))return;if(--dc<=0){dc=0;document.body.classList.remove('over')}});
+window.addEventListener('dragover',e=>{if(!dragIds&&e.dataTransfer.types.includes('Files'))e.preventDefault()});
+window.addEventListener('drop',e=>{if(dragIds||!e.dataTransfer.files.length)return;e.preventDefault();dc=0;document.body.classList.remove('over');
+ const t=dropTarget(e);let at=null;if(t)at=pages.findIndex(p=>p.id==t.c.dataset.id)+(t.after?1:0);addFiles(e.dataTransfer.files,at)});
+
+/* ---------- 크게 보기 ---------- */
+let vi=-1;
+async function openView(n){if(n<0||n>=pages.length)return;vi=n;const p=pages[n];$('view').style.display='flex';$('vn').textContent=`${n+1} / ${pages.length}`;const im=$('vimg');
+ im.style.transform=p.rot?`rotate(${p.rot}deg)`:'';
+ if(p.s<0){im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="595" height="842"><rect width="100%" height="100%" fill="#fff"/></svg>');return}
+ if(srcs[p.s].type==='img'){im.src=srcs[p.s].img.url;return}
+ im.src=thumbs.get(`${p.s}:${p.i}`)||'';const c=await pageCanvas(p.s,p.i,Math.min(1400,window.innerWidth*1.5));if(vi===n)im.src=c.toDataURL('image/jpeg',0.9)}
+function closeView(){$('view').style.display='none';vi=-1}
+$('vx').onclick=closeView;$('view').addEventListener('click',e=>{if(e.target.id==='view')closeView()});
+$('vp').onclick=()=>openView(vi-1);$('vq').onclick=()=>openView(vi+1);
+
+/* ---------- 저장 ---------- */
+function outName(ext,suffix=''){let n=($('fname').value||'문서').trim().replace(/[\\/:*?"<>|]/g,'');return n+suffix+'.'+ext}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function buildPdf(list){const {PDFDocument,degrees}=PDFLib;const out=await PDFDocument.create();const fit=$('fit').value;
+ for(let k=0;k<list.length;k++){const p=list[k];if(k%10===0)busy(`PDF 만드는 중… (${k+1}/${list.length})`);
+  if(p.s<0){const pg=out.addPage(A4);if(p.rot)pg.setRotation(degrees(p.rot));continue}
+  const s=srcs[p.s];
+  if(s.type==='pdf'){if(!s.lib)s.lib=await PDFDocument.load(s.bytes,{ignoreEncryption:true});
+   const [pg]=await out.copyPages(s.lib,[p.i]);out.addPage(pg);if(p.rot)pg.setRotation(degrees((pg.getRotation().angle+p.rot)%360))}
+  else{const im=await out.embedJpg(s.img.jpg),{w,h}=s.img;
+   if(fit==='orig'){const k2=72/96,pg=out.addPage([w*k2,h*k2]);pg.drawImage(im,{x:0,y:0,width:w*k2,height:h*k2});if(p.rot)pg.setRotation(degrees(p.rot))}
+   else{const land=w>h,[W,H]=land?[A4[1],A4[0]]:A4,m=20,sc=Math.min((W-2*m)/w,(H-2*m)/h),dw=w*sc,dh=h*sc;
+    const pg=out.addPage([W,H]);pg.drawImage(im,{x:(W-dw)/2,y:(H-dh)/2,width:dw,height:dh});if(p.rot)pg.setRotation(degrees(p.rot))}}}
+ return out.save()}
+async function savePdf(list,suffix){if(!list.length)return;try{busy('PDF 만드는 중…');const b=await buildPdf(list);download(new Blob([b],{type:'application/pdf'}),outName('pdf',suffix));toast(`${list.length}쪽 저장`)}
+ catch(e){console.error(e);toast('저장 실패: '+(e.message||e))}finally{busy(false)}}
+$('bSave').onclick=()=>savePdf(pages,'');
+$('bSel').onclick=()=>savePdf(sel(),'_선택');
+// 쪽 → JPG (약 150dpi). 한 쪽이면 JPG 하나, 여러 쪽이면 zip
+async function pageJpg(p){let c;
+ if(p.s<0){c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+ else if(srcs[p.s].type==='img'){const im=new Image();im.src=srcs[p.s].img.url;await im.decode();c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0)}
+ else{const pg=await srcs[p.s].doc.getPage(p.i+1),v=pg.getViewport({scale:150/72});c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise}
+ if(p.rot){const r=document.createElement('canvas'),q=p.rot%180!==0;r.width=q?c.height:c.width;r.height=q?c.width:c.height;const x=r.getContext('2d');x.translate(r.width/2,r.height/2);x.rotate(p.rot*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);c=r}
+ return new Promise(res=>c.toBlob(res,'image/jpeg',0.9))}
+$('bImg').onclick=async()=>{const list=sel().length?sel():pages;if(!list.length)return;
+ try{if(list.length===1){busy('사진 만드는 중…');download(await pageJpg(list[0]),outName('jpg',`_${pages.indexOf(list[0])+1}`));return}
+  const z=new JSZip();for(let k=0;k<list.length;k++){busy(`사진 만드는 중… (${k+1}/${list.length})`);z.file(`${String(pages.indexOf(list[k])+1).padStart(3,'0')}.jpg`,await pageJpg(list[k]))}
+  busy('묶는 중…');download(await z.generateAsync({type:'blob'}),outName('zip','_사진'));toast(`${list.length}장 저장`)}
+ catch(e){console.error(e);toast('저장 실패: '+(e.message||e))}finally{busy(false)}};
+if(!window.pdfjsLib||!window.PDFLib)$('drop').innerHTML='<b>라이브러리를 불러오지 못함</b>인터넷 연결 확인 후 새로고침';
+info();
+</script>
+</body></html>
