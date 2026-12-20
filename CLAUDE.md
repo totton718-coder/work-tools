@@ -19,7 +19,7 @@ GitHub Pages로 배포하고, 첫 화면(index.html)에서 아이콘을 눌러 �
 ## 구조
 ```
 index.html             첫 화면(런처). tools.js를 읽어 아이콘 격자를 그림
-tools.js               도구 목록 (window.TOOLS)
+tools.js               도구 목록 (window.TOOLS). index.html이 ?v=시각을 붙여 매번 새로 받음(브라우저 캐시로 새 도구가 안 보이던 문제)
 common/profile.js      내 정보(부서·직급·이름) 공용 모듈 WorkProfile.get()/set()/isSet()
 common/org.js          서울시설공단 조직 목록 window.SISUL_ORG ("본부>처·실>팀>관리소" 문자열 배열)
 tools/<id>/index.html  저장소 안에 있는 도구 하나
@@ -101,6 +101,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-20: 새 도구(PDF 편집)가 첫 화면에 안 보임 — GitHub Pages 캐시(10분)로 예전 tools.js를 씀. index.html이 tools.js?v=시각으로 매번 새로 받게 함.
 - 2026-12-20: PDF 편집 도구 추가(tools/pdf). smallpdf 기능 중 브라우저만으로 되는 것 골라 사용자가 기본(미리보기 편집·사진→PDF·합치기)+PDF→사진 선택. 압축·쪽 번호·나누기는 보류. 시험: 4쪽 PDF+EXIF 회전 사진으로 삭제·되돌리기·끌어 옮기기·회전·선택 저장·전체 저장·zip 확인.
 - 2026-12-17: Actions가 20분 넘게 멈춘 일(waste 추가 직후, 원인 위치는 출력 버퍼링으로 로그에 안 남음) → 출처마다 5분 제한(signal.alarm, 넘으면 fail·이전 값 유지)과 python -u(로그 즉시 출력) 추가.
 - 2026-12-16: 건설폐기물 중간처리단가 추가(waste, 한국건설자원협회 산출 2026년판, data.cmpi.or.kr 공개 PDF — 사용자가 구글 검색으로 공개 자료 있음 알려 줌). 화면 공통 칸 5번째.

@@ -103,7 +103,7 @@ footer b{color:var(--deep);font-weight:600}
 </form></dialog>
 <script src="common/profile.js"></script>
 <script src="common/org.js"></script>
-<script src="tools.js"></script>
+<script>document.write('<script src="tools.js?v='+Date.now()+'"><\/script>')</script><!-- 도구 목록은 항상 새로 받기(새 도구가 바로 보이게) -->
 <script>
 {
 const ICONS={
