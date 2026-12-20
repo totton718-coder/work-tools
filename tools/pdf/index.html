@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PDF 편집</title>
+<script>/* 페이지가 다 준비되기 전에 놓은 파일도 브라우저가 직접 열지 않게, 받아 뒀다가 준비되면 넣음 */
+window.__early=[];addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!window.__ready&&e.dataTransfer&&e.dataTransfer.files.length)window.__early.push(...e.dataTransfer.files)});</script>
 <style>
 :root{--bg:#eef1f5;--card:#fff;--ink:#1d232b;--sub:#5b6573;--line:#d5dbe3;--blue:#0057b8;--deep:#003a80;--orange:#f15a22}
 *{box-sizing:border-box;min-width:0}
@@ -225,8 +227,8 @@ $('grid').addEventListener('drop',e=>{if(!dragIds)return;e.preventDefault();e.st
 let dc=0;
 window.addEventListener('dragenter',e=>{if(dragIds||!e.dataTransfer.types.includes('Files'))return;dc++;document.body.classList.add('over')});
 window.addEventListener('dragleave',e=>{if(dragIds||!e.dataTransfer.types.includes('Files'))return;if(--dc<=0){dc=0;document.body.classList.remove('over')}});
-window.addEventListener('dragover',e=>{if(!dragIds&&e.dataTransfer.types.includes('Files'))e.preventDefault()});
-window.addEventListener('drop',e=>{if(dragIds||!e.dataTransfer.files.length)return;e.preventDefault();dc=0;document.body.classList.remove('over');
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();if(dragIds||!e.dataTransfer.files.length){dc=0;document.body.classList.remove('over');return}dc=0;document.body.classList.remove('over');
  const t=dropTarget(e);let at=null;if(t)at=pages.findIndex(p=>p.id==t.c.dataset.id)+(t.after?1:0);addFiles(e.dataTransfer.files,at)});
 
 /* ---------- 크게 보기 ---------- */
@@ -272,5 +274,6 @@ $('bImg').onclick=async()=>{const list=sel().length?sel():pages;if(!list.length)
  catch(e){console.error(e);toast('저장 실패: '+(e.message||e))}finally{busy(false)}};
 if(!window.pdfjsLib||!window.PDFLib)$('drop').innerHTML='<b>라이브러리를 불러오지 못함</b>인터넷 연결 확인 후 새로고침';
 info();
+window.__ready=true;if(window.__early.length){addFiles(window.__early);window.__early=[]}
 </script>
 </body></html>
