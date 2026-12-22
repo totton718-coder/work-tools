@@ -8,7 +8,8 @@ window.__early=[];addEventListener('dragover',e=>e.preventDefault());addEventLis
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:linear-gradient(135deg,#003a80,#0057b8 60%,#1a7fd6);color:#fff;padding:16px 20px;border-bottom:4px solid var(--orange)}
+header{background:linear-gradient(135deg,#003a80,#0057b8 60%,#1a7fd6);color:#fff;padding:16px 0;border-bottom:4px solid var(--orange)}
+header .in{max-width:1500px;margin:0 auto;padding:0 16px}
 header a{color:#c9d3e3;font-size:13px;text-decoration:none}
 header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#c9d3e3;font-size:14px}
 main{max-width:1500px;margin:0 auto;padding:12px 16px 60px}
@@ -17,12 +18,44 @@ button:hover{border-color:#9fb3cc}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
 button.pri:hover{background:var(--deep)}
 button:disabled{opacity:.4;cursor:default}
-.tools{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
-.tools .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
-.tools .sp{flex:1}
-.tools select,.tools input[type=text]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
-.tools input[type=text]{width:180px}
-.info{font-size:13px;color:var(--sub);padding:8px 2px 0;display:flex;gap:14px;flex-wrap:wrap}
+.tools{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .sp{flex:1}
+button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools button,dialog button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tools button.txt{background:none;border-color:transparent;color:var(--sub)}
+.tools button.txt:hover{background:#e1e7ef;color:var(--ink)}
+.tools button.save{font-size:16px;padding:9px 26px}
+.selrow{margin-top:10px;min-height:50px;padding:6px 8px 6px 14px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.selrow .cnt{font-weight:700;margin-right:8px}
+.selrow.on{background:#dfebfb;border-color:#9cc0ea}
+.selrow.on .cnt{color:var(--deep)}
+.selrow button.del{color:#c0271a}
+.selrow button.del:hover{border-color:#c0271a}
+.keys{position:relative;font-size:14px}
+.keys summary{list-style:none;cursor:pointer;color:var(--sub);padding:7px 10px;border-radius:8px}
+.keys summary::-webkit-details-marker{display:none}
+.keys summary:hover{background:#eef1f5}
+.keys dl{position:absolute;right:0;top:calc(100% + 8px);margin:0;padding:14px 18px;width:270px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:grid;grid-template-columns:auto 1fr;gap:6px 16px}
+.keys dt{color:var(--sub)}.keys dd{margin:0}
+dialog{border:0;border-radius:14px;padding:22px 24px;width:430px;max-width:calc(100vw - 24px);color:var(--ink);box-shadow:0 16px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,30,50,.4)}
+dialog h2{margin:0 0 16px;font-size:19px}
+.f{display:grid;grid-template-columns:76px 1fr;align-items:center;margin-bottom:12px}
+.f>span{font-size:14px;color:var(--sub)}
+.seg{display:flex;background:#e9edf3;border-radius:9px;padding:3px}
+.seg label{flex:1;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:7px 4px;border-radius:7px;font-size:14px;color:var(--sub)}
+.seg input:checked+span{background:#fff;color:var(--blue);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.seg input:focus-visible+span{outline:2px solid var(--blue)}
+.seg input:disabled+span{opacity:.4;cursor:default}
+.name{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding-right:10px}
+.name:focus-within{border-color:var(--blue)}
+.name input{flex:1;font:inherit;font-size:14px;padding:8px 10px;border:0;outline:0;background:none}
+.name span{font-size:14px;color:var(--sub);white-space:nowrap}
+.dlgb{display:flex;gap:8px;margin-top:20px}
+.dlgb button{padding:10px;font-size:15px;flex:1}.dlgb .pri{flex:2}
 .drop{margin-top:16px;border:2px dashed #9fb0c8;border-radius:14px;padding:60px 20px;text-align:center;background:#f8fafc;color:var(--sub)}
 .drop b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px}
 [hidden]{display:none!important}
@@ -57,31 +90,41 @@ body.over .grid{outline:3px dashed var(--blue);outline-offset:4px;background:#e6
 #band{position:fixed;border:1.5px solid var(--blue);background:rgba(0,87,184,.12);z-index:40;pointer-events:none;display:none}
 body.banding{user-select:none;cursor:crosshair}
 </style><script src="../../common/auth.js"></script></head><body>
-<header><a href="../../">← 업무 도구함</a><h1>PDF 편집</h1><p>미리보기 · 삭제 · 순서 · 회전 · 사진→PDF · 합치기 · PDF→사진</p></header>
+<header><div class="in"><a href="../../">← 업무 도구함</a><h1>PDF 편집</h1><p>미리보기 · 삭제 · 순서 · 회전 · 사진→PDF · 합치기 · PDF→사진</p></div></header>
 <main>
  <div class="tools" id="tools">
-  <button id="bAdd">+ 파일 추가</button>
-  <button id="bBlank" title="선택한 쪽 뒤(없으면 맨 뒤)에 빈 A4">+ 빈 쪽</button>
-  <span class="sep"></span>
-  <button id="bAll" title="Ctrl+A">모두 선택</button>
-  <button id="bL" title="왼쪽으로 회전 (Shift+R)">⟲</button>
-  <button id="bR" title="오른쪽으로 회전 (R)">⟳</button>
-  <button id="bDel" title="Delete">삭제</button>
-  <button id="bUndo" title="Ctrl+Z">되돌리기</button>
-  <button id="bClear">모두 비우기</button>
-  <span class="sp"></span>
-  <select id="qual" title="사진 화질 (PDF 저장 때)"><option value="small">사진: 용량 줄이기</option><option value="orig">사진: 원본 화질</option></select>
-  <select id="fit" title="사진 쪽 크기"><option value="a4">사진: A4 맞춤</option><option value="orig">사진: 원래 크기</option></select>
-  <input type="text" id="fname" placeholder="저장 파일 이름" aria-label="저장 파일 이름">
-  <button id="bImg">사진으로 저장</button>
-  <button id="bSel" class="pri">선택한 쪽 저장</button>
-  <button id="bSave" class="pri">전체 PDF 저장</button>
+  <div class="row">
+   <button id="bAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>파일 추가</button>
+   <button id="bBlank" title="선택한 쪽 뒤(없으면 맨 뒤)에 빈 A4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>빈 쪽</button>
+   <button id="bUndo" class="txt" title="Ctrl+Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg>되돌리기</button>
+   <button id="bClear" class="txt">모두 비우기</button>
+   <span class="sp"></span>
+   <button id="bSave" class="pri save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>저장</button>
+  </div>
+  <div class="row selrow" id="selrow">
+   <span class="cnt" id="cnt"></span>
+   <button id="bL" class="on1" title="Shift+R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6"/><path d="M3.5 10a9 9 0 1 1-.4 4"/></svg>왼쪽 회전</button>
+   <button id="bR" class="on1" title="R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6"/><path d="M20.5 10a9 9 0 1 0 .4 4"/></svg>오른쪽 회전</button>
+   <button id="bDel" class="on1 del" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>삭제</button>
+   <button id="bSel" class="on1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>이 쪽만 저장</button>
+   <button id="bAll" title="Ctrl+A">모두 선택</button>
+   <button id="bNone" class="on1 txt" title="Esc">선택 해제</button>
+   <span class="sp"></span>
+   <details class="keys" id="keys"><summary>단축키</summary><dl>
+    <dt>Shift+클릭</dt><dd>이어서 선택</dd><dt>빈 곳 끌기</dt><dd>여러 쪽 선택</dd><dt>쪽 끌기</dt><dd>순서 이동</dd><dt>두 번 클릭</dt><dd>크게 보기</dd><dt>R · Shift+R</dt><dd>회전</dd><dt>Delete</dt><dd>삭제</dd><dt>Ctrl+Z</dt><dd>되돌리기</dd></dl></details>
+  </div>
  </div>
- <div class="info" id="info"></div>
  <div class="drop" id="drop"><b>PDF·사진을 끌어다 놓기</b>여러 개 한 번에 · JPG·PNG·GIF·BMP·WEBP<div style="margin-top:14px"><button class="pri" id="bPick">파일 선택</button></div></div>
  <div class="grid" id="grid" hidden></div>
  <input type="file" id="file" multiple accept="application/pdf,image/*" hidden>
 </main>
+<dialog id="dlg" aria-labelledby="dlgT"><form id="dform"><h2 id="dlgT">저장</h2>
+ <div class="f"><span>저장할 쪽</span><div class="seg"><label><input type="radio" name="range" value="all" checked><span id="rAll">전체</span></label><label><input type="radio" name="range" value="sel"><span id="rSel">선택</span></label></div></div>
+ <div class="f"><span>형식</span><div class="seg"><label><input type="radio" name="fmt" value="pdf" checked><span>PDF</span></label><label><input type="radio" name="fmt" value="jpg"><span>사진(JPG)</span></label></div></div>
+ <div class="f imgopt"><span>사진 화질</span><div class="seg"><label><input type="radio" name="qual" value="small" checked><span>용량 줄이기</span></label><label><input type="radio" name="qual" value="orig"><span>원본 화질</span></label></div></div>
+ <div class="f imgopt"><span>사진 크기</span><div class="seg"><label><input type="radio" name="fit" value="a4" checked><span>A4 맞춤</span></label><label><input type="radio" name="fit" value="orig"><span>원래 크기</span></label></div></div>
+ <div class="f"><span>파일 이름</span><div class="name"><input type="text" id="fname" aria-label="파일 이름" autocomplete="off"><span id="ext"></span></div></div>
+ <div class="dlgb"><button type="button" id="dNo">취소</button><button class="pri" id="dOk">저장</button></div></form></dialog>
 <div id="busy"><div id="busyMsg">처리 중…</div></div>
 <div id="view"><span class="vn" id="vn"></span><button class="vx" id="vx">닫기 ✕</button><button class="vp" id="vp">‹</button><img id="vimg" alt=""><button class="vq" id="vq">›</button></div>
 <div class="toast" id="toast"></div>
@@ -107,6 +150,7 @@ function sel(){return pages.filter(p=>p.sel)}
 async function addFiles(list,at){
  const fs=[...list].filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)||f.type.startsWith('image/'));
  if(!fs.length){toast('PDF나 사진 파일만 넣을 수 있음');return}
+ if($('dlg').open)$('dlg').close();
  snap();const add=[];
  for(let k=0;k<fs.length;k++){const f=fs[k];busy(`불러오는 중… (${k+1}/${fs.length}) ${f.name}`);
   try{
@@ -161,10 +205,11 @@ function render(){const g=$('grid');const has=pages.length>0;g.hidden=!has;$('dr
   <div class="th"></div><div class="no">${n+1}</div><div class="src" title="${src}">${src}</div></div>`}).join('');
  g.querySelectorAll('.pg').forEach(c=>{const p=pages.find(q=>q.id==c.dataset.id),key=`${p.s}:${p.i}`;if(thumbs.has(key))drawThumb(c);else io.observe(c)});
  info()}
-function info(){const n=sel().length;$('info').innerHTML=pages.length?`<span>전체 ${pages.length}쪽</span><span>선택 ${n}쪽</span><span>클릭 선택 · Shift 범위 · 빈 곳 끌어 여러 쪽 선택 · 쪽 끌어 순서 이동 · 두 번 클릭 크게 보기 · Delete 삭제 · R 회전 · Ctrl+Z 되돌리기</span>`:'';
- const none=!pages.length;['bAll','bL','bR','bDel','bClear','bSave','bImg','bSel'].forEach(b=>$(b).disabled=none);
- $('bSel').disabled=!n;$('bUndo').disabled=!undo.length;$('bAll').textContent=n&&n===pages.length?'선택 해제':'모두 선택';
- $('bImg').textContent=n?`선택 ${n}쪽 사진으로`:'사진으로 저장';
+function info(){const n=sel().length,has=pages.length>0;
+ $('tools').hidden=!has&&!undo.length;$('selrow').hidden=!has;$('selrow').classList.toggle('on',n>0);
+ $('cnt').textContent=n?`${n}쪽 선택`:`전체 ${pages.length}쪽`;
+ document.querySelectorAll('.on1').forEach(b=>b.hidden=!n);$('bAll').hidden=n===pages.length;
+ $('bSave').disabled=$('bClear').disabled=!has;$('bUndo').disabled=!undo.length;
  document.querySelectorAll('.pg').forEach(c=>{const p=pages.find(q=>q.id==c.dataset.id);c.classList.toggle('sel',!!p.sel);c.querySelector('.cb').textContent=p.sel?'✓':''})}
 
 /* ---------- 선택·편집 ---------- */
@@ -178,17 +223,20 @@ function doUndo(){if(!undo.length)return;pages=undo.pop();render()}
 $('bAdd').onclick=$('bPick').onclick=()=>$('file').click();
 $('file').onchange=e=>{const sl=sel(),at=sl.length?pages.indexOf(sl[sl.length-1])+1:null;addFiles(e.target.files,at);e.target.value=''};
 $('bBlank').onclick=()=>{snap();const sl=sel(),at=sl.length?pages.indexOf(sl[sl.length-1])+1:pages.length;pages.splice(at,0,{id:nid++,s:-1,i:0,rot:0,sel:false});render()};
-$('bAll').onclick=()=>{const all=sel().length===pages.length;pages.forEach(p=>p.sel=!all);info()};
-$('bL').onclick=()=>rotate(sel().length?sel():pages,-90);
-$('bR').onclick=()=>rotate(sel().length?sel():pages,90);
-$('bDel').onclick=()=>{const s=sel();if(!s.length)return toast('지울 쪽을 먼저 선택');del(s)};
+$('bAll').onclick=()=>{pages.forEach(p=>p.sel=true);info()};
+$('bNone').onclick=()=>{pages.forEach(p=>p.sel=false);info()};
+$('bL').onclick=()=>rotate(sel(),-90);
+$('bR').onclick=()=>rotate(sel(),90);
+$('bDel').onclick=()=>del(sel());
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#keys'))$('keys').open=false});
 $('bUndo').onclick=doUndo;
 $('bClear').onclick=()=>{if(!pages.length)return;snap();pages=[];render()};
 $('grid').addEventListener('click',e=>{const c=e.target.closest('.pg');if(!c)return;const a=e.target.closest('[data-a]');const p=pages.find(q=>q.id==c.dataset.id);
  if(a){e.stopPropagation();if(a.dataset.a==='d')del([p]);else rotate([p],a.dataset.a==='r'?90:-90);return}
  clickCard(c.dataset.id,e)});
 $('grid').addEventListener('dblclick',e=>{const c=e.target.closest('.pg');if(c&&!e.target.closest('[data-a]'))openView(pages.findIndex(q=>q.id==c.dataset.id))});
-document.addEventListener('keydown',e=>{if($('view').style.display==='flex'){if(e.key==='Escape')closeView();if(e.key==='ArrowLeft')$('vp').click();if(e.key==='ArrowRight')$('vq').click();return}
+document.addEventListener('keydown',e=>{if($('dlg').open)return;
+ if($('view').style.display==='flex'){if(e.key==='Escape')closeView();if(e.key==='ArrowLeft')$('vp').click();if(e.key==='ArrowRight')$('vq').click();return}
  if(e.target.matches('input,select,textarea'))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&pages.length){e.preventDefault();pages.forEach(p=>p.sel=true);info()}
@@ -205,7 +253,7 @@ function bandHits(){const x0=Math.min(bd.x,bd.cx),x1=Math.max(bd.x,bd.cx),y0=Mat
  const hit=new Set();document.querySelectorAll('.pg').forEach(c=>{const r=c.getBoundingClientRect();if(r.right>a0&&r.left<a1&&r.bottom>b0&&r.top<b1)hit.add(+c.dataset.id)});
  for(const p of pages)p.sel=bd.base.has(p.id)||hit.has(p.id);info()}
 document.addEventListener('pointerdown',e=>{if(e.button!==0||!pages.length)return;
- if(e.target.closest('.pg,.tools,button,input,select,a,#view,header'))return;
+ if(e.target.closest('.pg,.tools,button,input,a,#view,header,dialog'))return;
  bd={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,sx:window.scrollX,sy:window.scrollY,moved:false,add:e.ctrlKey||e.metaKey||e.shiftKey,
   base:new Set((e.ctrlKey||e.metaKey||e.shiftKey)?sel().map(p=>p.id):[])};e.preventDefault()});
 document.addEventListener('pointermove',e=>{if(!bd)return;bd.cx=e.clientX;bd.cy=e.clientY;
@@ -255,21 +303,37 @@ $('vp').onclick=()=>openView(vi-1);$('vq').onclick=()=>openView(vi+1);
 /* ---------- 저장 ---------- */
 function outName(ext,suffix=''){let n=($('fname').value||'문서').trim().replace(/[\\/:*?"<>|]/g,'');return n+suffix+'.'+ext}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function buildPdf(list){const {PDFDocument,degrees}=PDFLib;const out=await PDFDocument.create();const fit=$('fit').value;
+async function buildPdf(list){const {PDFDocument,degrees}=PDFLib;const out=await PDFDocument.create();const fit=opt('fit');
  for(let k=0;k<list.length;k++){const p=list[k];if(k%10===0)busy(`PDF 만드는 중… (${k+1}/${list.length})`);
   if(p.s<0){const pg=out.addPage(A4);if(p.rot)pg.setRotation(degrees(p.rot));continue}
   const s=srcs[p.s];
   if(s.type==='pdf'){if(!s.lib)s.lib=await PDFDocument.load(s.bytes,{ignoreEncryption:true});
    const [pg]=await out.copyPages(s.lib,[p.i]);out.addPage(pg);if(p.rot)pg.setRotation(degrees((pg.getRotation().angle+p.rot)%360))}
-  else{const im=await out.embedJpg($('qual').value==='small'?await smallJpg(s.img):s.img.jpg),{w,h}=s.img;
+  else{const im=await out.embedJpg(opt('qual')==='small'?await smallJpg(s.img):s.img.jpg),{w,h}=s.img;
    if(fit==='orig'){const k2=72/96,pg=out.addPage([w*k2,h*k2]);pg.drawImage(im,{x:0,y:0,width:w*k2,height:h*k2});if(p.rot)pg.setRotation(degrees(p.rot))}
    else{const land=w>h,[W,H]=land?[A4[1],A4[0]]:A4,m=20,sc=Math.min((W-2*m)/w,(H-2*m)/h),dw=w*sc,dh=h*sc;
     const pg=out.addPage([W,H]);pg.drawImage(im,{x:(W-dw)/2,y:(H-dh)/2,width:dw,height:dh});if(p.rot)pg.setRotation(degrees(p.rot))}}}
  return out.save()}
 async function savePdf(list,suffix){if(!list.length)return;try{busy('PDF 만드는 중…');const b=await buildPdf(list);download(new Blob([b],{type:'application/pdf'}),outName('pdf',suffix));toast(`${list.length}쪽 저장`)}
  catch(e){console.error(e);toast('저장 실패: '+(e.message||e))}finally{busy(false)}}
-$('bSave').onclick=()=>savePdf(pages,'');
-$('bSel').onclick=()=>savePdf(sel(),'_선택');
+// 저장 창: 쪽 범위·형식·사진 옵션·파일 이름을 한곳에서 고름
+function opt(n){return document.querySelector(`#dform input[name=${n}]:checked`).value}
+function target(){return opt('range')==='sel'?sel():pages}
+function syncDlg(){const list=target(),jpg=opt('fmt')==='jpg';
+ document.querySelectorAll('.imgopt').forEach(d=>d.hidden=jpg||!list.some(p=>p.s>=0&&srcs[p.s].type==='img'));
+ $('ext').textContent=jpg?(list.length===1?`_${pages.indexOf(list[0])+1}.jpg`:'_사진.zip'):(opt('range')==='sel'?'_선택.pdf':'.pdf')}
+function openSave(range){if(!pages.length)return;const n=sel().length;
+ $('rAll').textContent=`전체 ${pages.length}쪽`;$('rSel').textContent=n?`선택 ${n}쪽`:'선택 없음';
+ document.querySelectorAll('#dform input[name=range]').forEach(i=>{i.checked=i.value===range;if(i.value==='sel')i.disabled=!n});
+ document.querySelector('#dform input[value=pdf]').checked=true;
+ syncDlg();$('dlg').showModal();$('dOk').focus()}
+$('bSave').onclick=()=>openSave('all');
+$('bSel').onclick=()=>openSave('sel');
+$('dform').onchange=syncDlg;
+$('dNo').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('pointerdown',e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}});
+$('dform').onsubmit=e=>{e.preventDefault();const list=target();$('dlg').close();
+ if(opt('fmt')==='jpg')saveImg(list);else savePdf(list,opt('range')==='sel'?'_선택':'')};
 // 쪽 → JPG (약 150dpi). 한 쪽이면 JPG 하나, 여러 쪽이면 zip
 async function pageJpg(p){let c;
  if(p.s<0){c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
@@ -277,11 +341,11 @@ async function pageJpg(p){let c;
  else{const pg=await srcs[p.s].doc.getPage(p.i+1),v=pg.getViewport({scale:150/72});c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise}
  if(p.rot){const r=document.createElement('canvas'),q=p.rot%180!==0;r.width=q?c.height:c.width;r.height=q?c.width:c.height;const x=r.getContext('2d');x.translate(r.width/2,r.height/2);x.rotate(p.rot*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);c=r}
  return new Promise(res=>c.toBlob(res,'image/jpeg',0.9))}
-$('bImg').onclick=async()=>{const list=sel().length?sel():pages;if(!list.length)return;
+async function saveImg(list){if(!list.length)return;
  try{if(list.length===1){busy('사진 만드는 중…');download(await pageJpg(list[0]),outName('jpg',`_${pages.indexOf(list[0])+1}`));return}
   const z=new JSZip();for(let k=0;k<list.length;k++){busy(`사진 만드는 중… (${k+1}/${list.length})`);z.file(`${String(pages.indexOf(list[k])+1).padStart(3,'0')}.jpg`,await pageJpg(list[k]))}
   busy('묶는 중…');download(await z.generateAsync({type:'blob'}),outName('zip','_사진'));toast(`${list.length}장 저장`)}
- catch(e){console.error(e);toast('저장 실패: '+(e.message||e))}finally{busy(false)}};
+ catch(e){console.error(e);toast('저장 실패: '+(e.message||e))}finally{busy(false)}}
 if(!window.pdfjsLib||!window.PDFLib)$('drop').innerHTML='<b>라이브러리를 불러오지 못함</b>인터넷 연결 확인 후 새로고침';
 info();
 window.__ready=true;if(window.__early.length){addFiles(window.__early);window.__early=[]}
