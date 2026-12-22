@@ -106,7 +106,6 @@ body.banding{user-select:none;cursor:crosshair}
    <button id="bL" class="on1" title="Shift+R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6"/><path d="M3.5 10a9 9 0 1 1-.4 4"/></svg>왼쪽 회전</button>
    <button id="bR" class="on1" title="R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6"/><path d="M20.5 10a9 9 0 1 0 .4 4"/></svg>오른쪽 회전</button>
    <button id="bDel" class="on1 del" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>삭제</button>
-   <button id="bSel" class="on1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>이 쪽만 저장</button>
    <button id="bAll" title="Ctrl+A">모두 선택</button>
    <button id="bNone" class="on1 txt" title="Esc">선택 해제</button>
    <span class="sp"></span>
@@ -327,8 +326,8 @@ function openSave(range){if(!pages.length)return;const n=sel().length;
  document.querySelectorAll('#dform input[name=range]').forEach(i=>{i.checked=i.value===range;if(i.value==='sel')i.disabled=!n});
  document.querySelector('#dform input[value=pdf]').checked=true;
  syncDlg();$('dlg').showModal();$('dOk').focus()}
-$('bSave').onclick=()=>openSave('all');
-$('bSel').onclick=()=>openSave('sel');
+// 일부만 선택했으면 '선택'이 기본, 선택이 없거나 전부면 '전체'
+$('bSave').onclick=()=>{const n=sel().length;openSave(n&&n<pages.length?'sel':'all')};
 $('dform').onchange=syncDlg;
 $('dNo').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('pointerdown',e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}});
