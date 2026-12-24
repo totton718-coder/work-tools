@@ -2,6 +2,7 @@
  * - Firebase 프로젝트는 소액경비와 같은 sogaek-app (같은 계정, 같은 주소면 로그인 한 번으로 소액경비까지)
  * - 로그인 전에는 화면을 가리고 로그인 창만 보여 줌. 지난번에 로그인했던 PC면 먼저 화면을 보여 주고 뒤에서 확인
  * - 같은 주소의 iframe(원가 기준 보기 창 등)은 바깥 페이지가 확인하므로 건너뜀
+ * - 로그인 관문(gate/worker.js)이 있는 주소에서는 로그인하면 서버 세션도 만들고, 로그아웃하면 지움. GitHub Pages에서는 건너뜀
  * - 쓰는 법: WorkAuth.user (로그인한 사용자, 없으면 null), WorkAuth.onChange(fn), WorkAuth.signOut()
  */
 (function () {
@@ -17,12 +18,14 @@
   };
   var HINT = 'work_auth'; // 지난번 로그인 이메일(화면 먼저 보여 주기용)
 
+  var GATE = !/\.github\.io$/.test(location.hostname); // 서버에서 로그인을 확인하는 주소인지
+
   var subs = [];
   var WA = window.WorkAuth = {
     user: null,
     ready: false,
     onChange: function (fn) { subs.push(fn); if (WA.ready) fn(WA.user); },
-    signOut: function () { try { localStorage.removeItem(HINT); } catch (e) {} if (auth) return auth.signOut(); show(); return Promise.resolve(); }
+    signOut: function () { endSession(); try { localStorage.removeItem(HINT); } catch (e) {} if (auth) return auth.signOut(); show(); return Promise.resolve(); }
   };
 
   // 같은 주소의 iframe이면 바깥 페이지가 확인함
@@ -87,6 +90,23 @@
     var pw = gate && gate.querySelector('#wa-pw'); if (pw) pw.value = '';
     setTimeout(function () { var i = gate && gate.querySelector(hint ? '#wa-pw' : '#wa-email'); if (i) i.focus(); }, 0);
   }
+  // 서버 세션: 페이지를 열 때마다 새로 받아 12시간씩 늘어남
+  function startSession(u) {
+    if (!GATE) return Promise.resolve();
+    return u.getIdToken().then(function (t) { return fetch('/__gate/session', { method: 'POST', body: t }); }).then(function (r) {
+      if (!window.WA_GATE && /^(404|405|501)$/.test(r.status)) return; // 관문 없는 곳(로컬 시험)
+      if (!r.ok) return r.text().then(function (t) { throw new Error(t || '로그인 확인 실패'); });
+    });
+  }
+  function endSession() { if (GATE) return fetch('/__gate/session', { method: 'DELETE', keepalive: true }).catch(function () {}); }
+  // 관문·잠금 화면에서 로그인: 세션을 받은 뒤 원래 열려던 주소를 다시 엶
+  function enter(u) {
+    startSession(u).then(function () {
+      var last = 0; try { last = +sessionStorage.getItem('wa_enter') || 0; sessionStorage.setItem('wa_enter', Date.now()); } catch (e) {}
+      if (window.WA_GATE && Date.now() - last < 5000) { show(); msg('쿠키가 막혀 있음. 브라우저 설정 확인'); return; }
+      location.reload();
+    }).catch(function (e) { auth.signOut().then(function () { msg(e.message); }); });
+  }
   function unlock() { root.classList.remove('wa-lock'); }
   if (!hint) document.addEventListener('DOMContentLoaded', show);
 
@@ -106,8 +126,11 @@
       auth = app.auth();
       auth.onAuthStateChanged(function (u) {
         WA.user = u || null; WA.ready = true;
-        if (u) { try { localStorage.setItem(HINT, u.email || '1'); } catch (e) {} hint = u.email; unlock(); }
-        else { try { localStorage.removeItem(HINT); } catch (e) {} show(); }
+        if (u) { try { localStorage.setItem(HINT, u.email || '1'); } catch (e) {} hint = u.email;
+          if (window.WA_GATE || (GATE && root.classList.contains('wa-lock'))) { enter(u); return; }
+          try { sessionStorage.removeItem('wa_enter'); } catch (e) {}
+          unlock(); startSession(u).catch(function (e) { console.error(e); }); }
+        else { endSession(); try { localStorage.removeItem(HINT); } catch (e) {} show(); }
         subs.forEach(function (fn) { try { fn(WA.user); } catch (e) { console.error(e); } });
       });
     }).catch(function (e) {

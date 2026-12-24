@@ -1,1 +1,4 @@
 __pycache__/
+_site/
+.wrangler/
+.dev.vars

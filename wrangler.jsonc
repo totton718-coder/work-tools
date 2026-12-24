@@ -1,0 +1,10 @@
+{
+  // 로그인 관문이 있는 배포(Cloudflare Workers). 설명은 gate/README.md
+  "name": "work-tools",
+  "main": "gate/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "sh gate/build.sh" },
+  "assets": { "directory": "./_site", "binding": "ASSETS", "run_worker_first": true }
+}
