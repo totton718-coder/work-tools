@@ -1,5 +1,5 @@
 // 로그인 관문: 로그인하지 않으면 화면도 파일도 주지 않음(서버에서 확인).
-//  - 열려 있는 것은 PUBLIC(로그인 스크립트) 하나뿐. 나머지는 전부 세션 쿠키가 있어야 나감
+//  - 열려 있는 것은 PUBLIC(로그인 스크립트·사이트 아이콘)뿐. 나머지는 전부 세션 쿠키가 있어야 나감
 //  - 로그인은 지금 쓰는 Firebase 계정 그대로: common/auth.js가 Firebase ID 토큰을 /__gate/session 에 보내면
 //    구글 공개키로 서명을 확인하고 이 사이트 전용 세션 쿠키(HttpOnly, 12시간)를 만들어 줌
 //  - 설정값: SESSION_SECRET(필수, 32자 이상 임의 문자열), ALLOWED_EMAILS(선택, 쉼표로 구분 — 넣으면 그 계정만)
@@ -7,7 +7,8 @@ const PROJECT = 'sogaek-app';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const COOKIE = '__Host-wt';
 const HOURS = 12;
-const PUBLIC = new Set(['/common/auth.js']);
+const PUBLIC = new Set(['/common/auth.js',
+  ...['tab-32.png', 'tab.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.json'].map((f) => '/common/icon/' + f)]);
 
 const enc = new TextEncoder();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

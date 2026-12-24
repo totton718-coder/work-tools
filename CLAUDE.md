@@ -30,6 +30,7 @@ index.html             첫 화면(런처). tools.js를 읽어 아이콘 격자�
 tools.js               도구 목록 (window.TOOLS). index.html이 ?v=시각을 붙여 매번 새로 받음(브라우저 캐시로 새 도구가 안 보이던 문제)
 gate/                  로그인 관문(Cloudflare Workers, 배포 전). gate/README.md
 common/auth.js         로그인(필수) WorkAuth.user/onChange(fn)/signOut(). 모든 페이지 <head> 끝에서 불러옴. Firebase compat 13.1.0(jsdelivr)
+common/icon/           사이트 아이콘. auth.js가 모든 화면에 넣음(화면마다 따로 넣지 말 것). icon.svg=원본(홈 화면용 PNG), tab.svg=탭용(크게·줄 2개). 관문 PUBLIC에 있는 6개만 로그인 없이 열림
 common/profile.js      내 정보(부서·직급·이름) 공용 모듈 WorkProfile.get()/set()/isSet()
 common/org.js          서울시설공단 조직 목록 window.SISUL_ORG ("본부>처·실>팀>관리소" 문자열 배열)
 tools/<id>/index.html  저장소 안에 있는 도구 하나
@@ -129,6 +130,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-25: 사이트 아이콘 추가(공구함, 사용자가 만든 그림을 SVG로 다시 그림). 탭·휴대폰 홈 화면용. 관문에서는 아이콘 파일 6개만 로그인 전에 열림.
 - 2026-12-25: 로그인 관문 추가(gate/worker.js·build.sh·test.mjs, wrangler.jsonc). common/auth.js는 github.io가 아닌 주소에서만 서버 세션을 만들고 지움(지금 사이트 동작은 그대로). 시험: 로컬 Workers 실행으로 로그인 전 모든 파일 차단·위조 토큰·쿠키 거부·로그인·로그아웃·재로그인·도구 열기 43개 통과(가짜 계정).
 - 2026-12-22: PDF 편집 — 쪽을 선택하고 저장을 누르면 '선택 N쪽'이 기본으로(사용자 지적). 같은 동작이 된 '이 쪽만 저장' 버튼은 삭제.
 - 2026-12-22: PDF 편집 — 상단 버튼 정리(사용자: 눈에 안 들어오고 배치가 거슬림). 파일 줄·선택 줄로 나누고, 저장 관련 6개(화질·크기·이름·사진으로·선택 저장·전체 저장)를 '저장' 버튼 하나와 저장 창으로 합침. 사진 옵션은 사진이 든 PDF 저장 때만 보임. 회전은 선택한 쪽만(예전엔 선택 없으면 전체). 긴 조작 안내 줄은 '단축키' 안으로. 시험: PDF 4쪽+사진으로 회전·전체/선택 PDF·zip·삭제·되돌리기 확인.

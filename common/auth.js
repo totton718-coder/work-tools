@@ -31,6 +31,19 @@
   // 같은 주소의 iframe이면 바깥 페이지가 확인함
   try { if (window.top !== window && window.top.WorkAuth) { WA.ready = true; WA.user = window.top.WorkAuth.user; return; } } catch (e) {}
 
+  // 사이트 아이콘(탭·휴대폰 홈 화면). 모든 화면이 이 파일을 불러오므로 여기서 한 번만 넣음
+  var ICON = new URL('icon/', document.currentScript.src).href;
+  function link(rel, file, attrs) {
+    var l = document.createElement('link'); l.rel = rel; l.href = ICON + file;
+    for (var k in attrs) l.setAttribute(k, attrs[k]);
+    document.head.appendChild(l);
+  }
+  link('icon', 'tab-32.png', { type: 'image/png', sizes: '32x32' });
+  link('icon', 'tab.svg', { type: 'image/svg+xml', sizes: 'any' });
+  link('apple-touch-icon', 'icon-180.png', { sizes: '180x180' });
+  // 홈 화면 바로가기는 첫 화면으로 열리므로 첫 화면에서만
+  if (location.pathname.replace(/index\.html$/, '') === new URL('../../', ICON).pathname) link('manifest', 'manifest.json');
+
   var root = document.documentElement, hint = null;
   try { hint = localStorage.getItem(HINT); } catch (e) {}
   if (!hint) root.classList.add('wa-lock');

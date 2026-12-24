@@ -19,7 +19,8 @@ const get = (path, cookie, e = env) => worker.fetch(new Request(O + path, { head
 const login = async (t, e = env, origin = O) => worker.fetch(new Request(O + '/__gate/session', { method: 'POST', body: await t, headers: { origin } }), e);
 
 for (const p of ['/', '/tools.js', '/tools/cost/data.json', '/common/org.js']) assert.equal((await get(p)).status, 401, p);
-assert.equal((await get('/common/auth.js')).status, 200);
+for (const p of ['/common/auth.js', '/common/icon/tab.svg', '/common/icon/tab-32.png', '/common/icon/icon-180.png', '/common/icon/icon-192.png', '/common/icon/icon-512.png', '/common/icon/manifest.json']) assert.equal((await get(p)).status, 200, p);
+for (const p of ['/common/icon/', '/common/icon/icon.svg', '/common/icon/other.png', '/common/icon/../org.js', '/common/icon/%2e%2e/org.js', '/common/icon/..%2forg.js', '/common/icon/tab.svg/']) assert.equal((await get(p)).status, 401, p);
 assert.equal((await login(token({}, other.privateKey))).status, 401, '다른 키');
 assert.equal((await login(token({ aud: 'x' }))).status, 401, '다른 프로젝트');
 assert.equal((await login(token({ exp: now - 1 }))).status, 401, '만료');
