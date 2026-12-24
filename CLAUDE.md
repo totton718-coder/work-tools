@@ -2,8 +2,8 @@
 
 > **이어서 작업할 때 먼저 읽기 (2026-12-20 Claude 채팅 → Claude Code 인수인계)**
 > - 배포: https://totton718-coder.github.io/work-tools/ (main 브랜치 push → 1~2분 뒤 GitHub Pages 반영. 반영 확인은 Ctrl+F5)
-> - 저장소 안 도구 4개: 서류 서명(tools/sign) · 원가 기준(tools/cost, 매주 Actions 자동 수집) · PDF 편집(tools/pdf) · 소액경비(원본 sogaek/ → 빌드 tools/sogaek, 자세한 건 sogaek/CLAUDE.md). 나머지(웹메일·약속 잡기·PENote)는 바깥 사이트 바로가기.
-> - 최근 작업: PDF 편집 도구 신설·보완(2026-12-20). 사용자 피드백을 받아 바로 고치는 방식으로 진행 중 — 다음 할 일 목록 참고.
+> - 저장소 안 도구 5개: 서류 서명(tools/sign) · 원가 기준(tools/cost, 매주 Actions 자동 수집) · PDF 편집(tools/pdf) · 원가계산(tools/estimate, 1단계) · 소액경비(원본 sogaek/ → 빌드 tools/sogaek, 자세한 건 sogaek/CLAUDE.md). 나머지(웹메일·약속 잡기·PENote)는 바깥 사이트 바로가기.
+> - 최근 작업: 원가계산 1단계(도면 표기+물량표, 2026-12-25). 사용자 피드백을 받아 바로 고치는 방식으로 진행 중 — 다음 할 일 목록 참고.
 > - 사용자는 작업 끝에 이 파일(지금 상태·다음 할 일·작업 기록)을 꼭 갱신하길 원함.
 > - 이 저장소는 Public. 이름·소속·시험 문서·회사 내부 자료는 여기 적지 말고 비공개 저장소 **work-notes**의 `work-tools.md`에 적는다(작업 때 그 저장소도 세션에 붙여 읽기).
 
@@ -44,7 +44,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 ## 새 도구 추가하는 법
 1. `tools/<id>/index.html` 만들기 (id는 영문 소문자). `</head>` 바로 앞에 `<script src="../../common/auth.js"></script>`(로그인 필수, 빠뜨리면 로그인 없이 열림). 상단에 `<a href="../../">← 업무 도구함</a>` 링크 넣기. 내 정보가 필요하면 `<script src="../../common/profile.js"></script>`로 WorkProfile을 쓴다.
 2. `tools.js`에 한 줄 추가: id, name(6자 안팎), desc, url(`tools/<id>/`), icon, color, category, added(오늘 날짜).
-   - icon: pen, mail, calendar, book, bolt, bell, receipt, map, link, wrench, file, camera, chart
+   - icon: pen, mail, calendar, book, bolt, bell, receipt, map, link, wrench, file, camera, chart, calc
    - category: 문서·결재 / 일정·소통 / 시설 / 공부 / 기타
 3. 바깥에 이미 있는 사이트는 url에 전체 주소만 넣으면 된다.
 4. 이 파일 아래 작업 기록에 한 줄 남기기.
@@ -54,6 +54,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 로그인: `work_auth`(지난번 로그인 이메일 — 있으면 화면을 먼저 보여 주고 뒤에서 확인, 로그아웃 시 지움). Firebase 로그인 상태 자체는 IndexedDB firebaseLocalStorageDb(소액경비와 같은 주소면 공유)
 - 런처: `hub_custom`(내가 추가한 바로가기 배열), `hub_hidden`(숨긴 도구 id), `hub_uses`(도구별 누른 횟수)
 - 서류 서명: `sigtool_sig`({url: PNG dataURL, ar: 가로/세로 비}). 예전 `sigtool_org/rank/name`은 work_profile이 없을 때만 읽어 옴
+- 원가계산: IndexedDB `estimate`(projects=작업·표기, files=도면 PDF 원본). localStorage는 안 씀
 
 ## 조직 목록(common/org.js) 갱신
 - 출처: 공단 홈페이지 전화번호 안내 https://www.sisul.or.kr/open_content/main/organization/organizationPhoneList.do
@@ -95,6 +96,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 | sign | 서류 서명 | tools/sign | PDF 서명란(인)·㊞·(서명 또는 인)과 소속·직급·성명 빈칸을 찾아 채움. 스캔본은 표 선·빨간 도장을 지운 뒤 Tesseract로 세 번 판독해 합침: ①표 칸 판독(가로·세로선으로 칸을 찾아 칸마다 3배 확대, PSM 7 — 작은 표 글자에 가장 확실, 브라우저마다 결과가 달라지는 문제 대응) ②페이지 2배 ③원래 크기(PSM 6), 칸 위치는 세로선(행 높이가 낮아도 잡도록 최소 28px, 글자 획은 길이로 걸러냄)으로 잡음. 자주 틀리는 라벨(속촉·청명·적책 등)도 인식. 이미 내 이름이 적힌 칸은 글자 안 넣음. 넣는 글자 크기는 표 칸 높이의 50%(14~36px)로 맞추고 칸 너비를 넘으면 줄임(cellRows). 다른 사람 이름이 있는 줄·이미 도장 찍힌 칸은 건너뜀. pdf.js 3.11.174, pdf-lib 1.17.1, tesseract.js 5.1.1 |
 | cost | 원가 기준 | tools/cost | 맨 위 '품셈 통합 검색': Actions가 매주 모든 PDF(엑셀은 미리보기 PDF)의 쪽별 글자를 tools/cost/search.json(약 5.3MB, BIM단가 상세설명서 부록은 NO_SEARCH로 제외)으로 만들고(check_cost.py build_search, pypdfium2), search.json에 쪽별 항목 제목(h: [위치, 0=장/1=항목, 제목], page_heads가 '1-38 …'·'제N장 …' 줄을 뽑음)도 넣어 결과마다 장 › 항목 제목을 보여 줌. 페이지는 처음 검색창을 누를 때 불러와 브라우저에서 검색(대소문자·띄어쓰기 무시, 여러 단어는 모두 포함). 결과는 자료별로 묶고 검색어가 항목 제목에 든 쪽 위·목차 아래로 정렬, 건설공사는 부문 표시. 누르면 보기 창이 그 쪽(?page=)에서 열리고 검색어 강조(?q=). 위 줄 전기·소방·통신 카드, 아래 '건설공사' 넓은 카드 안에 기계·건축·토목·조경(같은 건설공사 표준품셈, 누르면 해당 부문 첫 쪽: data.json files[].sections, check_cost.py의 pdf_sections가 pypdf로 찾음, viewer.html ?page=) 표준품셈, 조달청 제비율, 표준시장단가, 서울형 품셈의 최신 공고. 카드·원문보기 → 보기 창(PDF는 tools/cost/viewer.html = pdf.js 3.11.174 PDFViewer, 기본 100%·검색·쪽 이동. 크롬 내장 뷰어는 #zoom 무시해서 교체, xlsx는 Actions에서 LibreOffice로 원본 인쇄 모양 PDF(<번호>.preview.pdf)로 변환해 viewer로 보여 주고 열면 표 영역이 화면에 꽉 차게 맞춤(content_box가 찾은 files[].fit → viewer.html ?fit=), hwp는 이름이 같은 PDF가 있으면 목록에서 그 PDF와 한 줄로 합쳐 PDF로 보여 주고 둘 다 받기 가능(twinPdf·fileRows), 없으면 다운로드만, zip은 다운로드만), 파일 다운받기. 최신 첨부파일은 Actions가 tools/cost/files/<id>/<번호>.<확장자>로 저장(사용자 선택: 공개 저장소에 복사해 사이트 안에서 바로 보기) |
 | pdf | PDF 편집 | tools/pdf | PDF·사진을 끌어다 놓으면 쪽 미리보기 격자(쪽 많아도 보이는 것만 그림). 클릭·Shift 선택, 빈 곳에서 끌면 사각형 범위 선택(Ctrl·Shift면 더하기, 화면 끝에서 자동 스크롤, 빈 곳 클릭은 선택 해제), Delete 삭제, R/Shift+R 회전, 끌어서 순서 이동(선택한 쪽 묶음 이동), 두 번 클릭 크게 보기, Ctrl+Z 되돌리기(60단계), 빈 쪽 추가, 쪽 위에 파일 놓으면 그 자리에 끼움. 상단은 두 줄(윗줄=파일 추가·빈 쪽·되돌리기·비우기와 오른쪽 '저장' 하나, 아랫줄=선택 줄: 쪽을 선택했을 때만 회전·삭제가 나옴), 저장 창의 '저장할 쪽'은 일부만 선택했으면 '선택'이 기본, 저장 옵션은 저장 창(dialog)에 모음 — 상단에 버튼·선택 상자를 다시 늘어놓지 말 것. 저장: 전체 PDF·선택한 쪽 PDF(pdf-lib copyPages, 회전 반영)·사진으로(150dpi JPG, 여러 쪽이면 zip). 사진은 EXIF 회전 반영해 JPG로 다시 만들어(긴 변 3000px·화질 92%), PDF 저장 때 기본 '용량 줄이기'(긴 변 2000px·화질 80%, smallJpg, 공문 첨부용 — 사용자 요청 기본값) 또는 '원본 화질' 선택. A4 맞춤(여백 20pt, 가로 사진은 가로 A4) 또는 원래 크기. pdf.js 3.11.174, pdf-lib 1.17.1, JSZip 3.10.1. 서버 전송 없음 |
+| estimate | 원가계산 | tools/estimate | 1단계: 도면 PDF 하나 = 작업 하나. 축척은 쪽마다 두 점+실제 길이(m)로 맞추고, 축척 없는 쪽에서 선을 고르면 축척부터 맞추게 함. 항목(점=개수, 선=길이)을 물량표에서 골라 클릭으로 찍음, 가까운 표기 점에 붙임(Alt 끔), 끌기=화면 이동, 휠=확대. 좌표는 pdf.js viewport(scale 1, 쪽 회전 반영) 기준. 길이는 선마다 0.1m 반올림 후 합산(도면 글자와 합계가 맞게). 실측은 두 군데: 선 하나의 실측(선을 골라 입력, 합계에 반영)과 항목 실측(표에 입력, 합계 대신 씀) → 적용 = 항목 실측 > 선 실측 반영 합계 > 도면값. 새 작업은 최근 작업의 항목 목록을 이어 씀. 계획 도면 PDF: 원본에 직접 얹음(새 PDF로 옮기면 CAD 레이어 정보가 빠짐), 편집 잠금 PDF는 쪽을 그림으로 옮김, 범례·수량표는 한글 글꼴 때문에 그림(PNG)으로 넣음, 표기한 쪽이 여럿이면 쪽별 표+마지막 쪽에 합계. 엑셀은 물량표·상세 시트. pdf.js 3.11.174(isEvalSupported 끔: 이 버전 보안 문제), pdf-lib 1.17.1, ExcelJS 4.4.0(jsdelivr, 누를 때 받음) |
 | mail | 웹메일 | https://mail.sisul.or.kr/ | 바로가기만. 자동 로그인은 브라우저 비밀번호 저장 기능 사용. 확장 프로그램 방식은 만들었다가 여러 직원이 쓰기엔 설치가 번거로워 보류·삭제(필요하면 커밋 51c5fae에서 extensions/mail-login 복원, 크롬 웹 스토어 비공개 등록 검토) |
 | sogaek | 소액경비 | tools/sogaek (원본 sogaek/) | 2026-12-20 별도 저장소 sogaek-app-source(비공개)에서 옮겨 옴. 산출기초조사서·추산 공문·지급결의·사진대지. 도구함 로그인 그대로 Firebase 연동(인증키·업체·서류). 자세한 건 sogaek/CLAUDE.md, 개발 기록은 work-notes/sogaek.md |
 | promise | 약속 잡기 | https://totton718-coder.github.io/promise/ | 별도 저장소 promise, Firebase dept-promise |
@@ -104,7 +106,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - GitHub 저장소 totton718-coder/work-tools(Public), main 브랜치, GitHub Pages(main / root) 켜져 있음.
 - 로그인 필수(common/auth.js). 첫 화면 머리 띠에 로그아웃. 처음 내 정보 입력 창은 로그인 뒤에 열림(먼저 열리면 로그인 창 클릭이 막혔음).
 - 첫 화면: 검색, 분류별 격자, 자주 쓰는 도구, 편집 모드(숨기기·바로가기 추가), 내 정보(부서·직급·이름).
-- 도구: 서류 서명 · 원가 기준(품셈·노임·대가 기준·통합 검색) · PDF 편집 · 소액경비 · 웹메일 · 약속 잡기 · PENote.
+- 도구: 서류 서명 · 원가 기준(품셈·노임·대가 기준·통합 검색) · PDF 편집 · 원가계산(1단계) · 소액경비 · 웹메일 · 약속 잡기 · PENote.
 - 원가 기준 자동 수집: .github/workflows/cost-check.yml이 매주 월 09:00(KST)·스크립트 수정 시 실행 → 결과를 github-actions[bot]이 커밋. 그래서 push 전 항상 `git pull --rebase` 먼저(봇 커밋과 충돌 잦음). 소방(ekffa)만 해외 접속 차단이라 수동 갱신.
 - 작업 알림판·PowerMap은 별도 사이트로 운영하기로 해서 도구함에 넣지 않음.
 
@@ -115,11 +117,11 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 화면 문구는 짧은 라벨만(설명투 문장 금지). 색·머리 띠는 '디자인' 항목대로.
 - 커밋 메시지는 한국어로 짧게. 작업마다 아래 '작업 기록'에 날짜와 한 줄.
 
-## 원가계산 도구 기획 (2026-12-25 채팅에서 정함, 아직 코드 없음)
+## 원가계산 도구 기획 (2026-12-25 채팅에서 정함, 1단계 완료)
 흐름: 도면에 표기 → 물량표 → 품 붙여 일위대가 → 산출내역서 → 공사 원가계산서. 예시 공사는 가로등 신설.
 - 위치: tools/estimate/ (id estimate, 이름 '원가계산', 분류 문서·결재). 사이트에서 바로 조금씩 만들고 사용자가 써 보며 고친다(따로 만들어 나중에 붙이지 않음).
 - AI(API)는 사이트에 넣지 않는다. 사이트는 도면·계산만. 품 추천이 필요하면 사용자가 물량표를 복사해 Claude 채팅·프로젝트에서 묻고, 확인한 값을 사이트에 넣는다.
-- 1단계(먼저 만들 것) — 도면 화면 + 물량표
+- 1단계(완료, tools/estimate) — 도면 화면 + 물량표
   - 도면은 PDF로 받는다(부서마다 CAD·PDF 섞여 있음, CAD는 PDF로 뽑아 씀). pdf.js 3.11.174. DWG·DXF 직접 읽기는 나중.
   - 축척 맞추기: 치수를 아는 선의 두 점을 찍고 실제 길이(m) 입력 → 이후 그리는 선은 길이 자동 표시. 쪽마다 축척 따로.
   - 표기: 점(가로등·분전반·핸드홀 등 개수), 선·꺾은선(관로·케이블 길이). 항목 종류를 고르고 색으로 구분, 고치기·지우기·되돌리기.
@@ -133,7 +135,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 4단계 — 원가계산서(간접노무비·경비·일반관리비·이윤 등 제비율). 조달청 제비율 엑셀은 토목·조경·건축·국가유산용이라 전기공사 제비율 출처는 사용자에게 확인. 사용자 예전 원가계산서·내역서 양식이 있으면 그 양식에 맞춘다.
 
 ## 다음 할 일
-- 원가계산 도구 1단계(도면 화면 + 물량표) 만들기 — 위 '원가계산 도구 기획' 참고. 사용자가 다음 Claude Code 세션에서 시작.
+- 원가계산: 1단계를 사용자가 실제 도면으로 써 보고 피드백 → 보완, 그다음 2단계(품 데이터). 실제 CAD 도면 PDF로는 아직 시험 못 함.
 - 파일까지 로그인으로 막기(2026-12-25 사용자 요청): 로그인 관문(gate/, Cloudflare Workers) 준비·시험 완료, 아직 배포 전. 순서: Cloudflare 연결 → 회사 PC에서 새 주소 확인 → 저장소 비공개. 자세한 건 gate/README.md. 전환 전까지 GitHub Pages는 로그인이 화면만 가림.
 - 전기공사 산출 도구(품셈×노임)·회사 설계 자료 연결은 관문 전환 뒤에.
 - 도구함 로그인·소액경비 편입(2026-12-20 사용자 결정, 순서대로): ① 이 파일에서 개인정보 빼기(완료, 비공개 저장소 work-notes로 옮김) ② 도구함 로그인(완료: 필수, common/auth.js) ③ 소액경비 편입(완료: 원본까지 sogaek/로 옮김 — 사용자가 예전 사이트 운영 안 하기로). 사용자 실제 계정으로 연동(인증키·업체 정보 복원) 확인함. 예전 사이트(sogaek-app.web.app)는 넘기기 설정 없이 그대로 두기로(사용자 결정). 예전 저장소 보관(archive)은 사용자가 원하면 GitHub 설정에서. Firebase 프로젝트 sogaek-app은 로그인·데이터가 있어 지우면 안 됨. 이메일·비밀번호 로그인은 Firebase 승인 도메인 추가 없이 됨(확인).
@@ -148,6 +150,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-25: 원가계산 도구 1단계(tools/estimate) — 도면 PDF 표기·축척·실측·물량표·엑셀·복사·계획 도면 PDF. 시험: 만든 PDF 3쪽(회전된 쪽·원점이 다른 쪽·A1 포함)으로 길이·되돌리기·저장 후 다시 열기·PDF 위치·로그인 전 잠김 확인.
 - 2026-12-25: 원가계산 도구 기획 정리(채팅) — 도면 PDF 표기 → 물량표부터, API 없이. 코드 변경 없음.
 - 2026-12-25: 사이트 아이콘을 '네 칸 도구함'으로 교체(사용자가 시안 4개 중 선택: 배경 없이, 개성 있게). 탭은 투명, 휴대폰 홈 화면은 흰 바탕.
 - 2026-12-25: 사이트 아이콘 추가(공구함, 사용자가 만든 그림을 SVG로 다시 그림). 탭·휴대폰 홈 화면용. 관문에서는 아이콘 파일 6개만 로그인 전에 열림.
