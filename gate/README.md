@@ -2,7 +2,7 @@
 
 로그인하지 않으면 화면도 파일도 열리지 않게 서버에서 확인하는 배포. 계정은 지금 쓰는 Firebase(sogaek-app) 이메일·비밀번호 그대로.
 
-- `worker.js` 모든 요청을 먼저 받음. 세션 쿠키가 없으면 401(로그인 화면). 열려 있는 파일은 `common/auth.js` 하나
+- `worker.js` 모든 요청을 먼저 받음. 세션 쿠키가 없으면 401(로그인 화면). 열려 있는 파일은 `common/auth.js`와 사이트 아이콘(`common/icon/`의 정해진 6개)뿐
 - `build.sh` 배포할 것(index.html·tools.js·common·tools)만 `_site/`로 복사. 원본·메모는 올라가지 않음
 - `../wrangler.jsonc` 배포 설정. `run_worker_first`를 끄면 파일이 그대로 열리므로 바꾸지 말 것
 - 시험: `node gate/test.mjs`
