@@ -34,7 +34,7 @@
   // 사이트 아이콘(탭·휴대폰 홈 화면). 모든 화면이 이 파일을 불러오므로 여기서 한 번만 넣음
   var ICON = new URL('icon/', document.currentScript.src).href;
   function link(rel, file, attrs) {
-    var l = document.createElement('link'); l.rel = rel; l.href = ICON + file;
+    var l = document.createElement('link'); l.rel = rel; l.href = ICON + file + '?v=2'; // 그림을 바꾸면 숫자를 올림(manifest.json도)
     for (var k in attrs) l.setAttribute(k, attrs[k]);
     document.head.appendChild(l);
   }

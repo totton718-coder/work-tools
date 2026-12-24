@@ -30,7 +30,7 @@ index.html             첫 화면(런처). tools.js를 읽어 아이콘 격자�
 tools.js               도구 목록 (window.TOOLS). index.html이 ?v=시각을 붙여 매번 새로 받음(브라우저 캐시로 새 도구가 안 보이던 문제)
 gate/                  로그인 관문(Cloudflare Workers, 배포 전). gate/README.md
 common/auth.js         로그인(필수) WorkAuth.user/onChange(fn)/signOut(). 모든 페이지 <head> 끝에서 불러옴. Firebase compat 13.1.0(jsdelivr)
-common/icon/           사이트 아이콘. auth.js가 모든 화면에 넣음(화면마다 따로 넣지 말 것). icon.svg=원본(홈 화면용 PNG), tab.svg=탭용(크게·줄 2개). 관문 PUBLIC에 있는 6개만 로그인 없이 열림
+common/icon/           사이트 아이콘. auth.js가 모든 화면에 넣음(화면마다 따로 넣지 말 것). icon.svg=홈 화면용 PNG의 원본(흰 바탕: 투명이면 검게 채우는 폰이 있음), tab.svg=탭용(투명). 그림을 바꾸면 auth.js·manifest.json의 ?v= 숫자 올리기. 관문 PUBLIC에 있는 6개만 로그인 없이 열림
 common/profile.js      내 정보(부서·직급·이름) 공용 모듈 WorkProfile.get()/set()/isSet()
 common/org.js          서울시설공단 조직 목록 window.SISUL_ORG ("본부>처·실>팀>관리소" 문자열 배열)
 tools/<id>/index.html  저장소 안에 있는 도구 하나
@@ -130,6 +130,7 @@ scripts/check_cost.py  원가 기준자료 게시판 확인 → tools/cost/data.
 - 새로 필요한 업무 도구를 찾아 tools/ 아래에 추가
 
 ## 작업 기록
+- 2026-12-25: 사이트 아이콘을 '네 칸 도구함'으로 교체(사용자가 시안 4개 중 선택: 배경 없이, 개성 있게). 탭은 투명, 휴대폰 홈 화면은 흰 바탕.
 - 2026-12-25: 사이트 아이콘 추가(공구함, 사용자가 만든 그림을 SVG로 다시 그림). 탭·휴대폰 홈 화면용. 관문에서는 아이콘 파일 6개만 로그인 전에 열림.
 - 2026-12-25: 로그인 관문 추가(gate/worker.js·build.sh·test.mjs, wrangler.jsonc). common/auth.js는 github.io가 아닌 주소에서만 서버 세션을 만들고 지움(지금 사이트 동작은 그대로). 시험: 로컬 Workers 실행으로 로그인 전 모든 파일 차단·위조 토큰·쿠키 거부·로그인·로그아웃·재로그인·도구 열기 43개 통과(가짜 계정).
 - 2026-12-22: PDF 편집 — 쪽을 선택하고 저장을 누르면 '선택 N쪽'이 기본으로(사용자 지적). 같은 동작이 된 '이 쪽만 저장' 버튼은 삭제.
